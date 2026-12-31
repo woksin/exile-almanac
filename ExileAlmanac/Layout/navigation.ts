@@ -30,6 +30,7 @@ export const navigation: NavigationGroup[] = [
         { path: '/filter', label: 'Loot filter' }
     ] },
     { title: 'Look back', items: [
+        { path: '/look-back', label: 'Look back' },
         { path: '/league', label: 'Your league' },
         { path: '/capsules', label: 'Time capsules' },
         { path: '/weeks', label: 'Weeks' },

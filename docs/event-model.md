@@ -27,6 +27,8 @@ Every event is something that happened, in the player's words. What a screen sho
 | Resistances (character name) | `PanelResistancesNoted`, `ResistanceSourcesNoted` | Gear screen |
 | Search | `SearchSaved`, `SearchDiscarded` | Searches screen |
 | Time capsule | `CapsuleSealed`, `CapsuleOpened` | Time capsules screen |
+| Thought | `ThoughtWrittenDown` | Look back screen |
+| Something to try | `SomethingToTryChosen`, `TryingEnded` | Look back screen |
 
 ## Decisions worth knowing
 
@@ -55,3 +57,4 @@ Every event is something that happened, in the player's words. What a screen sho
 - **A capsule keeps its note back.** The read model for the screen leaves the note empty until `CapsuleOpened`. Then and now are both worked out from the events up to that moment, so nothing is copied into the capsule.
 - **The export is the event log itself**, one event per line in the order recorded, between a header with the format's version and a footer with the count. Raise the version when an older reader would misread a line.
 - **A visit to the almanac is not an event.** The browser remembers when it last showed the almanac. The "Since you were last here" briefing is a query from that moment, shown after a pause of four hours or more.
+- **Looking back records only the player's words.** What stands out is worked out again each time from `Timeline`, map runs and the death patterns, so it is not an event. One rule serves every number: outside the middle 80 percent of earlier stretches of three days with play. A try keeps its start and its number's name, never a result, because later play and corrections change both sides.

@@ -5,6 +5,7 @@ import { MyCharacters } from '../../Journal/Characters/Listing/Listing';
 import { useMarket } from '../../Market/useMarket';
 import { Page } from '../../Ui/Page';
 import { Notice, QueryView } from '../../Ui/QueryView';
+import { daySeconds, keepLeagueStart, readLeagueStart } from '../leagueStart';
 import { mentionsName, type StoryCard, tellStory, withoutNames } from './cards';
 import { pictureHeight, pictureWidth, type Picture } from './pictures';
 import { savePicture } from './savePicture';
@@ -12,7 +13,6 @@ import { type LeagueStory, StoryOfLeague } from './Story';
 
 // A query without a league is never sent; the server takes this one to mean the league used last.
 const latest = 'latest';
-const startKey = 'almanac.league-start';
 
 const Drawing = ({ picture }: { picture: Picture }) => (
     <svg className='tale-picture' viewBox={`0 0 ${pictureWidth} ${pictureHeight}`} aria-hidden='true'>
@@ -67,12 +67,11 @@ const Tale = ({ story, names }: { story: LeagueStory; names: string[] }) => {
 
 export const StoryPage = () => {
     const { league } = useMarket();
-    const [start, setStart] = useState(() => localStorage.getItem(startKey) ?? '');
-    const from = new Date(`${start}T00:00`).getTime();
-    const [story] = StoryOfLeague.use({ league: league || latest, since: Number.isFinite(from) ? Math.max(0, from / 1000) : 0 });
+    const [start, setStart] = useState(readLeagueStart);
+    const [story] = StoryOfLeague.use({ league: league || latest, since: daySeconds(start) });
     const [characters] = MyCharacters.use();
     const names = useMemo(() => characters.data?.length > 0 ? characters.data.map(character => character.id) : [], [characters.data]);
-    const choose = (value: string) => { localStorage.setItem(startKey, value); setStart(value); };
+    const choose = (value: string) => { keepLeagueStart(value); setStart(value); };
     return (
         <Page title='Your league' lead='What the almanac remembers of it. Every card can be saved as a picture; that happens in this browser and is sent nowhere.' actions={
             <div className='field'>
