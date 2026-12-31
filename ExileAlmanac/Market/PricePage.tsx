@@ -61,7 +61,7 @@ export const PricePage = () => {
     const item = history.data?.[0];
     const line = prices.data?.find(candidate => candidate.id === itemId);
     return (
-        <Page title={item?.name ?? 'Price'} lead={item && [categoryLabel(item.category), league].filter(Boolean).join(', ')} actions={<><Link to='/prices'>All prices</Link><UnitPicker /></>}>
+        <Page title={item?.name ?? 'Price'} lead={item && [categoryLabel(item.category), league].filter(Boolean).join(', ')} actions={<><Link to={`/exchange/${encodeURIComponent(itemId)}`}>How it trades</Link><Link to='/prices'>All prices</Link><UnitPicker /></>}>
             <QueryView result={history} empty={<Notice title='No price for this item' actions={<Link to='/prices'>See all prices</Link>}>Too little of it was traded in {league || 'this league'} since the almanac started following prices.</Notice>}>
                 {([known]) => (
                     <>

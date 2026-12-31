@@ -6,13 +6,19 @@ export const navigation: NavigationGroup[] = [
         { path: '/sessions', label: 'Sessions' },
         { path: '/characters', label: 'Characters' },
         { path: '/campaign', label: 'Campaign' },
+        { path: '/builds', label: 'Builds' },
         { path: '/maps', label: 'Maps' },
         { path: '/deaths', label: 'Deaths' }
     ] },
     { title: 'Economy', items: [
         { path: '/prices', label: 'Prices' },
+        { path: '/exchange', label: 'Exchange' },
         { path: '/worth', label: 'Worth' },
         { path: '/sales', label: 'Sales' }
+    ] },
+    { title: 'Items', items: [
+        { path: '/items', label: 'Notebook' },
+        { path: '/gear', label: 'Gear' }
     ] },
     { title: 'Workbench', items: [
         { path: '/crafts', label: 'Crafts' },
@@ -20,9 +26,16 @@ export const navigation: NavigationGroup[] = [
         { path: '/filter', label: 'Loot filter' }
     ] },
     { title: 'Look back', items: [
+        { path: '/league', label: 'Your league' },
+        { path: '/capsules', label: 'Time capsules' },
         { path: '/weeks', label: 'Weeks' },
+        { path: '/hindsight', label: 'Hindsight' },
         { path: '/explorer', label: 'Explorer' },
         { path: '/ask', label: 'Ask your almanac' }
     ] },
-    { title: 'Setup', items: [{ path: '/log', label: 'Game log' }] }
+    { title: 'Setup', items: [
+        { path: '/log', label: 'Game log' },
+        { path: '/now', label: 'Second screen' },
+        { path: '/keeping', label: 'Keeping' }
+    ] }
 ];

@@ -4,6 +4,8 @@ import type { Money } from '../Market/units';
 import { failure } from '../Ui/failure';
 import { formatDateTime, formatDuration } from '../Ui/format';
 import { PriceInput, type RealUnit } from '../Ui/PriceInput';
+import { standingNote } from './Bests/times';
+import { TimeToggle } from './Bests/TimeToggle';
 import type { MapRun } from './Runs/Listing/Listing';
 import { NoteRun } from './Runs/Noting/Noting';
 
@@ -34,12 +36,12 @@ export const RunRow = ({ run, money }: { run: MapRun; money: Money }) => {
                 <td><strong>{run.areaName}</strong>{run.note && <p className='quiet'>{run.note}</p>}</td>
                 <td className='r'>{run.areaLevel}</td>
                 <td>{formatDateTime(run.startedAt)}</td>
-                <td className='r'>{formatDuration(run.seconds)}</td>
+                <td className='r'>{formatDuration(run.seconds)}{standingNote[run.standing] && <p className='quiet'>{standingNote[run.standing]}</p>}</td>
                 <td className='r'>{run.entries}</td>
                 <td className='r bad'>{run.deaths || ''}</td>
                 <td>{run.strategy}</td>
                 <td className='r'>{run.hasYield ? money.format(run.yieldDivine) : ''}</td>
-                <td className='r'><Button text size='small' label={run.hasYield ? 'Edit' : 'Note yield'} aria-label={`Note what ${run.areaName} gave`} aria-expanded={editing} onClick={() => editing ? setEditing(false) : open()} /></td>
+                <td className='r'><Button text size='small' label={run.hasYield ? 'Edit' : 'Note'} aria-label={`Note what ${run.areaName} gave, or whether its time counts`} aria-expanded={editing} onClick={() => editing ? setEditing(false) : open()} /></td>
             </tr>
             {editing && (
                 <tr><td colSpan={9}>
@@ -47,6 +49,7 @@ export const RunRow = ({ run, money }: { run: MapRun; money: Money }) => {
                         <PriceInput id={`yield-${run.id}`} label='What it gave' amount={amount} unit={unit} onAmount={setAmount} onUnit={setUnit} />
                         <div className='field' style={{ flex: '1 1 14rem' }}><label htmlFor={`note-${run.id}`}>Note (optional)</label><input id={`note-${run.id}`} className='plain' maxLength={500} value={note} onChange={event => setNote(event.target.value)} /></div>
                         <Button type='submit' label='Save' />
+                        <TimeToggle id={run.id} name={run.areaName} standing={run.standing} />
                     </form>
                     {message && <p role='alert' className='bad'>{message}</p>}
                 </td></tr>

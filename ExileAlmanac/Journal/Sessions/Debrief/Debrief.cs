@@ -1,4 +1,5 @@
 using System.Globalization;
+using ExileAlmanac.Atlas.Bests;
 using ExileAlmanac.Atlas.Runs.Listing;
 using ExileAlmanac.Journal.Areas;
 using ExileAlmanac.Journal.Characters.Listing;
@@ -63,8 +64,8 @@ static class DebriefFromHistory
             .AsLiveQuery();
 
     static IObservable<DebriefLog> ReadLog(IReadModels models) =>
-        models.Observe<PlaySession>().CombineLatest(models.Observe<ClaimedCharacter>(), (sessions, claims) => new DebriefLog(
-            Timeline.Build(sessions, claims), sessions.Where(session => session.EndedAt is null).Select(session => session.Id.Value).ToHashSet()));
+        models.Observe<PlaySession>().CombineLatest(models.Observe<ClaimedCharacter>(), models.Observe<TimeMark>(), (sessions, claims, marks) => new DebriefLog(
+            Timeline.Build(sessions, claims), sessions.Where(session => session.EndedAt is null).Select(session => session.Id.Value).ToHashSet(), [.. marks]));
 
     static PlayDebrief Build(DebriefPeriod period, IEnumerable<IEnumerable<Visit>> periods, DebriefHistory history)
     {
@@ -79,7 +80,7 @@ static class DebriefFromHistory
         var runs = IdentifiedRuns(history.Log);
         return new(
             period.Id, period.Date, history.League, [.. current.Select(visit => visit.Character).Where(name => name.Length > 0).Distinct(StringComparer.Ordinal)],
-            current.Any(visit => visit.CharacterAssumed || visit.Character.Length == 0), totals.Seconds, MapRun.Build(current, [], []).Count(), totals.Deaths,
+            current.Any(visit => visit.CharacterAssumed || visit.Character.Length == 0), totals.Seconds, MapRun.Build(current, [], [], []).Count(), totals.Deaths,
             entries, PlayComparison.Find(totals, period.IsPartial ? [] : prior, runs, history.Log.Visits, window),
             prior.Length >= PlayComparison.MinimumSample, period.IsPartial, HeldPriceMove.During(current, history.Prices, history.Counts));
     }
@@ -88,8 +89,8 @@ static class DebriefFromHistory
     {
         // Exclude entire runs: dropping only incomplete or assumed visits would invent a faster time.
         var uncertain = log.Visits.Where(visit => !UsesIdentifiedPlay(visit, log.OpenSessions)).ToArray();
-        var uncertainRuns = MapRun.Build(uncertain, [], []).Select(run => run.Id).ToHashSet(StringComparer.Ordinal);
-        return MapRun.Build(log.Visits, [], []).Where(run => !uncertainRuns.Contains(run.Id));
+        var uncertainRuns = MapRun.Build(uncertain, [], [], []).Select(run => run.Id).ToHashSet(StringComparer.Ordinal);
+        return MapRun.Build(log.Visits, [], [], log.Marks).Where(run => run.Standing.MayBeBest() && !uncertainRuns.Contains(run.Id));
     }
 
     static bool UsesIdentifiedPlay(Visit visit, HashSet<Guid> openSessions) =>
@@ -110,7 +111,7 @@ static class DebriefFromHistory
 
     sealed record DebriefPeriod(string Id, string Date, Visit[] Visits, bool IsWeek = false, bool IsPartial = false);
 
-    sealed record DebriefLog(Visit[] Visits, HashSet<Guid> OpenSessions);
+    sealed record DebriefLog(Visit[] Visits, HashSet<Guid> OpenSessions, TimeMark[] Marks);
 
     sealed record DebriefHistory(DebriefLog Log, string League, IEnumerable<PriceList> Prices, VaultCount[] Counts);
 

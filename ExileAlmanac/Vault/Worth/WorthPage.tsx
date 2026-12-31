@@ -48,6 +48,7 @@ export const WorthPage = () => {
     if (!worth.isPerforming && !prices.isPerforming && (prices.data?.length ?? 0) === 0) {
         return <Page title='Worth'><Notice title='Prices come first' actions={<Link to='/prices'>Go to prices</Link>}>The vault is valued with the prices the almanac follows, and it has none yet.</Notice></Page>;
     }
+    if (!vault && worth.isPerforming) return <Page title='Worth'><p className='quiet' role='status'>Loading…</p></Page>;
     const last = vault?.history[vault.history.length - 1];
     return (
         <Page title='Worth' lead={`What you own in ${league || 'this league'}, and whether it grew because you earned more or because prices moved.`} actions={<UnitPicker />}>

@@ -1,0 +1,15 @@
+/* The second screen: read from an arm's length away, so everything scales with the window. */
+.now { min-height: 100vh; box-sizing: border-box; padding: clamp(1.25rem, 4vmin, 4rem) clamp(1.25rem, 5vw, 6rem); display: flex; flex-direction: column; gap: clamp(1.25rem, 5vmin, 4rem); }
+.now h1 { font-size: clamp(2.4rem, 9vw, 8.5rem); line-height: 1; overflow-wrap: anywhere; }
+.now-place { color: var(--chalk-2); font-size: clamp(1.1rem, 2.4vw, 2rem); margin-bottom: 0.4em; }
+.now-time { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 1.5rem; margin-top: 0.15em; font-size: clamp(1.2rem, 2.8vw, 2.4rem); color: var(--chalk-2); }
+.now-time strong { font-family: var(--display); font-weight: 400; font-size: clamp(3.5rem, 14vw, 12rem); line-height: 1; color: var(--kind, var(--chalk)); font-variant-numeric: lining-nums tabular-nums; }
+.now dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, clamp(8rem, 18vw, 16rem)), 1fr)); gap: clamp(1rem, 3vmin, 2.5rem); border-top: 3px double var(--rule-strong); padding-top: clamp(1rem, 3vmin, 2rem); }
+.now dt { color: var(--chalk-2); font-size: clamp(1rem, 1.8vw, 1.5rem); }
+.now dd { font-family: var(--display); font-size: clamp(2rem, 5vw, 4.5rem); line-height: 1.1; font-variant-numeric: lining-nums tabular-nums; }
+.now dd small { display: block; font-family: var(--text); font-size: clamp(0.95rem, 1.5vw, 1.3rem); color: var(--chalk-2); }
+.now-back { margin-top: auto; font-size: 1rem; }
+
+/* In OBS nothing but the text may be painted, and it has to stay readable over the game. */
+:root.see-through, .see-through body, .see-through .cratis-theme { color-scheme: normal !important; background: transparent !important; }
+.see-through .now { text-shadow: 0 0 2px #000, 0 1px 6px #000, 0 0 18px #000a; --chalk-2: #d5dcdd; }
