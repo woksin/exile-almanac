@@ -5,6 +5,7 @@ import { Section } from '../../Ui/Page';
 import { Notice, QueryView } from '../../Ui/QueryView';
 import { type GrownTree, TreesOfCharacter } from './Growing';
 import { buildScene, Kind, kindNames, loadTree, type NodeState, type Scene, search, type TreeData, type TreeNode } from './tree';
+import { Planner } from '../TreePlans/Planner';
 import { describeNode, TreeCanvas, type TreeHandle } from './TreeCanvas';
 
 const passives = (count: number) => `${formatWhole(count)} ${count === 1 ? 'passive' : 'passives'}`;
@@ -41,7 +42,7 @@ const Taken = ({ scene, state, title, selected, onChoose }: { scene: Scene; stat
     );
 };
 
-const Grown = ({ versions, tree }: { versions: GrownTree[]; tree: TreeData }) => {
+const Grown = ({ versions, tree, onPlan }: { versions: GrownTree[]; tree: TreeData; onPlan: (version: GrownTree) => void }) => {
     const [chosenId, setChosenId] = useState('');
     const [comparedId, setComparedId] = useState('previous');
     const [selected, setSelected] = useState<TreeNode>();
@@ -92,6 +93,7 @@ const Grown = ({ versions, tree }: { versions: GrownTree[]; tree: TreeData }) =>
                         onKeyDown={event => { if (event.key === 'Enter' && matches.length > 0) { event.preventDefault(); go(event.shiftKey ? -1 : 1); } }} />
                 </div>
                 {matches.length > 0 && <Button size='small' variant='outline' tone='neutral' label='Next match' onClick={() => go(1)} />}
+                <Button size='small' label='Plan from this version' onClick={() => onPlan(version)} />
             </div>
             <p role='status'>
                 {versions.length === 1 && `${label(version)}. `}{numbers}{scene.moved > 0 && `, ${formatWhole(scene.moved)} now for another weapon set`}.
@@ -124,6 +126,7 @@ const OpenTree = ({ character }: { character: string }) => {
     const [tree, setTree] = useState<TreeData>();
     const [failed, setFailed] = useState(false);
     const [attempt, setAttempt] = useState(0);
+    const [plan, setPlan] = useState<{ from?: GrownTree }>();
     useEffect(() => {
         let gone = false;
         loadTree().then(data => { if (!gone) setTree(data); }, () => { if (!gone) setFailed(true); });
@@ -133,16 +136,28 @@ const OpenTree = ({ character }: { character: string }) => {
         return <Notice title='The passive tree could not be loaded' failed actions={<Button size='small' variant='outline' label='Try again' onClick={() => { setFailed(false); setAttempt(attempt + 1); }} />}>Check that the almanac is running, then try again.</Notice>;
     }
     if (!tree) return <p className='quiet' role='status'>Loading the tree…</p>;
-    return <QueryView result={versions} empty={<p className='quiet'>Save a version above to see its tree.</p>}>{all => <Grown versions={all} tree={tree} />}</QueryView>;
+    if (plan) {
+        return (
+            <>
+                <p><Button size='small' variant='outline' tone='neutral' label='Back to the saved versions' onClick={() => setPlan(undefined)} /></p>
+                <Planner character={character} tree={tree} versions={versions.data} from={plan.from} />
+            </>
+        );
+    }
+    return (
+        <QueryView result={versions} empty={<><p className='quiet'>Save a version above to see its tree, or plan one from an empty tree.</p><Button size='small' label='Plan on an empty tree' onClick={() => setPlan({})} /></>}>
+            {all => <Grown versions={all} tree={tree} onPlan={from => setPlan({ from })} />}
+        </QueryView>
+    );
 };
 
 /** The passive tree of a character's build, loaded when it is first opened. */
 export const TreeSection = ({ character }: { character: string }) => {
     const [open, setOpen] = useState(false);
     return (
-        <Section title='Passive tree' note='What each version took, and what changed between two of them.'>
+        <Section title='Passive tree' note='What each version took, and a plan for what to take next.'>
             <details onToggle={event => { if (event.target === event.currentTarget) setOpen(event.currentTarget.open); }}>
-                <summary>Draw the tree</summary>
+                <summary>Draw the tree or plan on it</summary>
                 {open && <div style={{ marginTop: '0.8rem' }}><OpenTree character={character} /></div>}
             </details>
         </Section>
