@@ -11,6 +11,7 @@ export const navigation: NavigationGroup[] = [
         { path: '/builds', label: 'Builds' },
         { path: '/maps', label: 'Maps' },
         { path: '/drops', label: 'Drops' },
+        { path: '/waystones', label: 'Waystones' },
         { path: '/deaths', label: 'Deaths' }
     ] },
     { title: 'Economy', items: [

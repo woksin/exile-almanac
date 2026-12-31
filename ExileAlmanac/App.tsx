@@ -5,6 +5,7 @@ import { BusyIndicatorDialog, ConfirmationDialog } from '@cratis/components/Dial
 import { AskPage } from './Ask/AskPage';
 import { AtlasPage } from './Atlas/AtlasPage';
 import { DropsPage } from './Atlas/Drops/DropsPage';
+import { WaystonesPage } from './Atlas/Waystones/WaystonesPage';
 import { BuildsPage } from './Builds/BuildsPage';
 import { CampaignPage } from './Campaign/CampaignPage';
 import { LevellingPage } from './Campaign/Levelling/LevellingPage';
@@ -64,6 +65,7 @@ const App = () => (
                     <Route path='/sales' element={<SalesPage />} />
                     <Route path='/maps' element={<AtlasPage />} />
                     <Route path='/drops' element={<DropsPage />} />
+                    <Route path='/waystones' element={<WaystonesPage />} />
                     <Route path='/campaign' element={<CampaignPage />} />
                     <Route path='/levelling' element={<LevellingPage />} />
                     <Route path='/items' element={<NotebookPage />} />

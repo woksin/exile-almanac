@@ -21,6 +21,7 @@ Every event is something that happened, in the player's words. What a screen sho
 | Drop log | `DropLoggingStarted`, `DropLoggingStopped` | Drops screen |
 | Drop | `DropFound`, `DropMoved`, `DropLoggedByMistake` | Drops screen |
 | Map run, drops | `RunDropsMissed`, `RunDropsCounted` | Drops screen |
+| Waystone rule | `WaystoneRuleAdded`, `WaystoneRuleRemoved` | Waystones screen |
 | Build version | `BuildSaved`, `BuildDiscarded` | Builds screen |
 | Craft | `CraftPlanned`, `CraftPlanAbandoned`, `CraftStarted`, `CraftBaseChosen`, `CraftMaterialSpent`, `CraftFinished` | Crafts screen |
 | Notebook item | `ItemKept`, `ItemNoted`, `ItemOriginCorrected`, `KeptItemDiscarded`, `ItemPutOn`, `ItemTakenOff` | Notebook and Gear screens |
@@ -55,3 +56,4 @@ Every event is something that happened, in the player's words. What a screen sho
 - **A capsule keeps its note back.** The read model for the screen leaves the note empty until `CapsuleOpened`. Then and now are both worked out from the events up to that moment, so nothing is copied into the capsule.
 - **The export is the event log itself**, one event per line in the order recorded, between a header with the format's version and a footer with the count. Raise the version when an older reader would misread a line.
 - **A visit to the almanac is not an event.** The browser remembers when it last showed the almanac. The "Since you were last here" briefing is a query from that moment, shown after a pause of four hours or more.
+- **A pasted waystone is not recorded, only the player's rules are.** The verdict is what those rules say, each weighing the same, never a claim about the game. A rule keeps # for each number, so it holds whatever was rolled. The copied text does not name the map, so the player picks it.
