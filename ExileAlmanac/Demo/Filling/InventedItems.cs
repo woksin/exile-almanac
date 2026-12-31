@@ -59,5 +59,5 @@ internal static class InventedItems
     static string Rare(string kind, string name, string @base, int level, params string[] lines) =>
         $"Item Class: {kind}\nRarity: Rare\n{name}\n{@base}\n--------\nItem Level: {level}\n--------\n{string.Join('\n', lines)}";
 
-    static string Stack(string name, int count) => $"Item Class: Stackable Currency\nRarity: Currency\n{name}\n--------\nStack Size: {count}/20";
+    internal static string Stack(string name, int count) => $"Item Class: Stackable Currency\nRarity: Currency\n{name}\n--------\nStack Size: {count}/20";
 }
