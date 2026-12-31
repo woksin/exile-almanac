@@ -35,7 +35,7 @@ internal static class BossArenas
     internal static bool Contains(string code) => _pinnacle.Contains(code) || _named.Contains(code);
 
     /// <summary>Whether a try is in a boss arena.</summary>
-    /// <param name="id">The try.</param>
+    /// <param name="tryId">The try's identity.</param>
     /// <returns><see langword="true"/> when it is.</returns>
-    internal static bool Holds(BossTryId id) => Contains(id.Value.Split(':')[0]);
+    internal static bool Holds(string tryId) => Contains(tryId.Split(':')[0]);
 }

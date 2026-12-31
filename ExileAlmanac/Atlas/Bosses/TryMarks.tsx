@@ -1,6 +1,6 @@
 import { formatDate } from '../../Ui/format';
 import { formatClock } from '../Bests/times';
-import type { BossTry } from './Fights/BossTry';
+import type { BossTry } from './Fights/Fights';
 
 /** One mark per try, oldest first. The table below the marks says the same in words. */
 export const TryMarks = ({ name, tries }: { name: string; tries: BossTry[] }) => {

@@ -3,7 +3,7 @@ import { Button } from '@cratis/components/Common';
 import { failure } from '../../Ui/failure';
 import { formatDateTime } from '../../Ui/format';
 import { formatClock } from '../Bests/times';
-import type { BossTry } from './Fights/BossTry';
+import type { BossTry } from './Fights/Fights';
 import { TakeBackBossDefeat } from './TakingBack/TakingBack';
 import { RecordBossDefeat } from './Winning/Winning';
 
