@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { NoteHere } from '../../Campaign/Levelling/NoteHere';
 import { kindStyle } from '../../Ui/areaKinds';
 import { formatDateTime, formatDuration, plural } from '../../Ui/format';
 import { useNow } from '../../Ui/useNow';
@@ -31,6 +32,7 @@ export const WhereaboutsBar = () => {
             <span>{plural(here.areas, 'area')}</span>
             {here.levels > 0 && <span>{plural(here.levels, 'level')} gained</span>}
             {here.deaths > 0 && <span className='bad'>{plural(here.deaths, 'death')}</span>}
+            <NoteHere />
         </div>
     );
 };

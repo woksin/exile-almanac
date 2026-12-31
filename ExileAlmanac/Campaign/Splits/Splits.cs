@@ -59,8 +59,7 @@ public record CampaignSplits(
 
     static CampaignSplits Compare(CharacterCampaign campaign, CharacterCampaign[] earlier, Dictionary<string, int> fastest)
     {
-        // Only a campaign seen from start to end has a total to be fastest by. Without one, take the one that got furthest.
-        var best = earlier.Where(other => other.Complete).MinBy(other => other.Acts.Sum(act => act.Seconds)) ?? earlier.MaxBy(other => other.Areas.Count(area => area.Comparable));
+        var best = CharacterCampaign.Best(earlier);
         var running = 0;
         var areas = campaign.Areas.Select(area =>
         {

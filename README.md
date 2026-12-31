@@ -12,6 +12,7 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 | --- | --- |
 | Today, Sessions | Each day drawn as a line from midnight to midnight, coloured by where you were. Open a session to see every area. |
 | Characters, Campaign | Level against time played, act and area times split against your own earlier characters, and permanent rewards one got and another did not. |
+| Levelling guide | Your current character against one you played before, in the order that one went: when it got to each area, at what level, and what it took that this one has not. Notes you write on an area come back when any character enters it. |
 | Builds | Versions of a character's build from Path of Building codes: what changed in gems, items and passives, and how you played before and after. |
 | Maps | Every map from first portal to last, with your fastest, usual and latest time in each. Name a strategy and compare maps per hour, deaths and yield. |
 | Deaths | What led up to each death and what the level cost, patterns measured against time played, and the causes and lessons you write down. |
