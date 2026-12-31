@@ -3,7 +3,7 @@ import { formatAmount, plural } from '../../Ui/format';
 import { Page, Section } from '../../Ui/Page';
 import { Notice, QueryView } from '../../Ui/QueryView';
 import { UnitPicker } from '../UnitPicker';
-import type { Money } from '../units';
+import { moneyFrom, useUnit, type Money } from '../units';
 import { useMarket } from '../useMarket';
 import { BusiestItems } from './Busiest/Busiest';
 import { FindItem } from './FindItem';
@@ -40,6 +40,10 @@ const Loops = ({ money }: { money: Money }) => {
 export const ExchangePage = () => {
     const { source, league, prices, money } = useMarket();
     const [busiest] = BusiestItems.use();
+    const [unit] = useUnit();
+    // Averages of the day are shown in the day's average orbs. Current rates would price an Exalted Orb at 1.1 of itself.
+    const averages = (busiest.data ?? []).map(item => ({ id: item.id, divine: item.divineEach }));
+    const ofTheDay = moneyFrom([...averages, ...(prices.data ?? [])], unit);
     return (
         <Page title='Exchange' lead={`The last day of finished hours on the currency exchange in ${league || 'the followed league'}.`} actions={<UnitPicker />}>
             {source && !source.reachable && <Notice failed title='The exchange history did not answer'>What is shown is what was read before. The almanac tries again every five minutes.</Notice>}
@@ -55,8 +59,8 @@ export const ExchangePage = () => {
                                     <tbody>{rows.map(item => (
                                         <tr key={item.id}>
                                             <td><Link to={`/exchange/${encodeURIComponent(item.id)}`}>{item.name}</Link></td>
-                                            <td className='r'>{money.format(item.divineEach)}</td>
-                                            <td className='r'>{money.format(item.divinePerHour)}</td>
+                                            <td className='r'>{ofTheDay.format(item.divineEach)}</td>
+                                            <td className='r'>{ofTheDay.format(item.divinePerHour)}</td>
                                             <td className='r quiet'>{hoursOfTrade(item.hoursOnOffer)}</td>
                                         </tr>
                                     ))}</tbody>
