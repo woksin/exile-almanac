@@ -1,0 +1,57 @@
+import { Button } from '@cratis/components/Common';
+import { plural } from '../../Ui/format';
+import type { CheckedLine, CheckedWaystone } from './Checking/Checking';
+import { TierMark } from './TierMark';
+import { WaystoneWish } from './WaystoneWish';
+
+/** What the player's own rules say. It never says whether a waystone is good or dangerous. */
+const verdict = ({ toAvoid, toLookFor, unidentified }: CheckedWaystone, hasRules: boolean) => {
+    if (toAvoid > 0 && toLookFor > 0) return { tone: 'avoid', text: `Your rules say both: ${toAvoid} to avoid, ${toLookFor} to look for` };
+    if (toAvoid > 0) return { tone: 'avoid', text: toAvoid === 1 ? 'Your rule says avoid' : `${toAvoid} of your rules say avoid` };
+    if (toLookFor > 0) return { tone: 'look', text: toLookFor === 1 ? 'Your rule says look for this' : `${toLookFor} of your rules say look for this` };
+    if (unidentified) return { tone: '', text: 'Not identified, so your rules cannot judge it yet' };
+    return { tone: '', text: hasRules ? 'None of your rules is about this one' : 'You have no rules yet' };
+};
+
+const toneOf = (line: CheckedLine) =>
+    line.hits.some(hit => hit.wish === WaystoneWish.avoid) ? 'avoid' : line.hits.length > 0 ? 'look' : '';
+
+const Line = ({ line, onRule }: { line: CheckedLine; onRule: (text: string) => void }) => (
+    <li className={`stone-line ${toneOf(line)}`}>
+        <div>
+            <span>{line.text}</span>
+            {line.hits.map(hit => (
+                <p key={String(hit.ruleId)} className={hit.wish === WaystoneWish.avoid ? 'bad' : 'good'}>
+                    Your rule says {hit.wish === WaystoneWish.avoid ? 'avoid' : 'look for'}{hit.reason ? <>: <q>{hit.reason}</q></> : ''}
+                </p>
+            ))}
+        </div>
+        {line.hits.length === 0 && <Button text size='small' label='Make a rule' aria-label={`Make a rule from ${line.text}`} onClick={() => onRule(line.pattern)} />}
+    </li>
+);
+
+export const StoneCard = ({ stone, of, hasRules, onRule }: { stone: CheckedWaystone; of: number; hasRules: boolean; onRule: (text: string) => void }) => {
+    const { tone, text } = verdict(stone, hasRules);
+    const about = [stone.rarity, stone.corrupted && 'corrupted', stone.unidentified && 'not identified'].filter(Boolean).join(', ');
+    return (
+        <li className={`stone ${tone}`}>
+            <header>
+                <div>
+                    <h3>{stone.name}</h3>
+                    <p className='quiet'>{stone.tier > 0 ? `Tier ${stone.tier}` : 'Tier not in the text'}{about && `, ${about}`}</p>
+                </div>
+                <TierMark tier={stone.tier} />
+            </header>
+            <p className='stone-verdict'>{of > 1 && <span className='quiet'>Place {stone.rank} of {of}. </span>}{text}</p>
+            {stone.modifiers.length > 0
+                ? <ul aria-label={`Modifiers of ${stone.name}`}>{stone.modifiers.map((line, index) => <Line key={index} line={line} onRule={onRule} />)}</ul>
+                : <p className='quiet'>{stone.unidentified ? 'Identify it and copy it again to see its modifiers.' : 'No modifiers.'}</p>}
+            {stone.properties.length > 0 && (
+                <details open={stone.properties.some(line => line.hits.length > 0)}>
+                    <summary>{plural(stone.properties.length, 'property', 'properties')}</summary>
+                    <ul aria-label={`Properties of ${stone.name}`}>{stone.properties.map((line, index) => <Line key={index} line={line} onRule={onRule} />)}</ul>
+                </details>
+            )}
+        </li>
+    );
+};

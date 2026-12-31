@@ -4,6 +4,7 @@ import { Button } from '@cratis/components/Common';
 import { failure } from '../../Ui/failure';
 import { formatDateTime, formatDuration, plural } from '../../Ui/format';
 import { KindLabel } from '../../Ui/KindLabel';
+import { AreaKind } from '../Areas/AreaKind';
 import { ExplainDeath } from './Explaining/Explaining';
 import { NextStep } from './Stories/NextStep';
 import type { DeathStory } from './Stories/Stories';
@@ -41,6 +42,10 @@ const next = ({ next: step, nextAreaName, backAfterSeconds }: DeathStory) => {
     }
 };
 
+/** Opens the waystone rules with this death as the reason and its map picked. */
+const ruleFor = ({ areaName, cause, lesson }: DeathStory) =>
+    `/waystones?${new URLSearchParams({ map: areaName, reason: [`Died in ${areaName}${cause && `: ${cause}`}`, lesson].filter(Boolean).join('. ').slice(0, 300) }).toString()}`;
+
 const Fact = ({ label, children }: { label: string; children: React.ReactNode }) => <div><dt className='quiet' style={{ fontSize: '0.92rem' }}>{label}</dt><dd>{children}</dd></div>;
 
 export const DeathEntry = ({ death, causes }: { death: DeathStory; causes: string[] }) => {
@@ -76,7 +81,12 @@ export const DeathEntry = ({ death, causes }: { death: DeathStory; causes: strin
                 <Fact label='What you did next'>{next(death)}</Fact>
             </dl>
             {death.cause && <p><strong>{death.cause}</strong>{death.lesson && <>. <span className='quiet'>{death.lesson}</span></>}</p>}
-            {!editing && <Button text size='small' label={death.cause ? 'Edit cause' : 'Write what killed you'} aria-label={`${death.cause ? 'Edit the cause of' : 'Write what caused'} the death in ${death.areaName}, ${formatDateTime(death.at)}`} onClick={open} />}
+            {!editing && (
+                <div className='page-actions'>
+                    <Button text size='small' label={death.cause ? 'Edit cause' : 'Write what killed you'} aria-label={`${death.cause ? 'Edit the cause of' : 'Write what caused'} the death in ${death.areaName}, ${formatDateTime(death.at)}`} onClick={open} />
+                    {death.kind === AreaKind.map && <Link to={ruleFor(death)} aria-label={`Make a waystone rule from the death in ${death.areaName}, ${formatDateTime(death.at)}`}>Make a waystone rule</Link>}
+                </div>
+            )}
             {editing && (
                 <form className='bar' onSubmit={event => void submit(event)}>
                     <div className='field' style={{ flex: '1 1 12rem' }}>

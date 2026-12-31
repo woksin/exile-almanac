@@ -1,0 +1,35 @@
+.waystone-paste { max-width: 60rem; }
+.waystone-paste textarea { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.85rem; }
+
+/* A waystone is a thing you hold, so unlike the sections it has a body: a tablet with its top corners cut. */
+.stones { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 23rem), 1fr)); gap: 1.25rem; align-items: start; }
+.stone { --tone: var(--rule-strong); display: grid; gap: 0.8rem; padding: 1.1rem 1.2rem 1.2rem; min-width: 0; background: linear-gradient(var(--ink-2), var(--ink-1) 9rem); border-top: 3px solid var(--tone); clip-path: polygon(1.1rem 0, calc(100% - 1.1rem) 0, 100% 1.1rem, 100% 100%, 0 100%, 0 1.1rem); }
+.stone.avoid, .stone-line.avoid { --tone: var(--vermilion); }
+.stone.look, .stone-line.look { --tone: var(--verdigris); }
+.stone > header { display: flex; justify-content: space-between; gap: 1rem; padding: 0 0.3rem; }
+.stone h3 { font-size: 1.55rem; line-height: 1.15; overflow-wrap: anywhere; }
+.stone-verdict { font-family: var(--display); font-size: 1.2rem; line-height: 1.25; padding: 0.5rem 0.3rem; border-block: 1px solid var(--rule); }
+.stone-verdict .quiet { font-family: var(--text); font-size: 1rem; }
+.stone.avoid .stone-verdict { color: var(--vermilion); }
+.stone.look .stone-verdict { color: var(--verdigris); }
+.stone summary { cursor: pointer; width: fit-content; color: var(--chalk-2); }
+.tier-mark { flex: none; fill: var(--brass); }
+
+.stone-line { --tone: transparent; display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; padding: 0.3rem 0 0.3rem 0.7rem; border-left: 3px solid var(--tone); margin-top: 2px; }
+.stone-line > div { min-width: 0; overflow-wrap: anywhere; }
+.stone-line > :not(div) { flex: none; }
+.stone-line:is(.avoid, .look) { background: color-mix(in srgb, var(--tone) 9%, transparent); padding-block: 0.45rem; padding-right: 0.5rem; }
+.stone-line p { font-size: 0.95rem; }
+
+.rule-list + .rule-list { margin-top: 1.2rem; }
+.rule-list h3 { font-size: 1.2rem; margin-bottom: 0.3rem; }
+.rule-form { display: grid; gap: 0.9rem; }
+.rule-form fieldset { display: flex; gap: 1.5rem; border: 0; margin: 0; padding: 0; }
+.rule-form fieldset label { display: inline-flex; align-items: center; gap: 0.45rem; min-height: 2.2rem; cursor: pointer; }
+.rule-form input[type='radio'] { width: 1.1rem; height: 1.1rem; accent-color: var(--verdigris); }
+.rule-range { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.9rem; }
+.rule-range input { width: 100%; }
+
+.earlier-runs { margin: 1rem 0 0.6rem; }
+.earlier-runs li { display: flex; flex-wrap: wrap; gap: 0.1rem 1.2rem; padding: 0.45rem 0; border-bottom: 1px solid var(--rule); }
+.earlier-runs q { flex-basis: 100%; color: var(--chalk-2); }
