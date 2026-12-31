@@ -12,6 +12,7 @@ public class when_checking_recognized_lines : Specification
         _reader.Read("2026/01/02 19:00:00 ***** LOG FILE OPENING *****");
         _reader.Read("2026/01/02 19:00:01 123 123abc [INFO Client 987] Generating level 10 area \"G1_11\" with seed 1");
         _reader.Read("2026/01/02 19:00:02 123 123abc [DEBUG Client 987] [SCENE] Set Source [Hunting Grounds]");
+        _reader.Read("2026/01/02 19:00:03 123 123abc [INFO Client 987] [SCENE] Set Source [(null)]");
         _reader.Read("2026/01/02 19:00:03 123 123abc [INFO Client 987] : River (Witch) is now level 12");
         _reader.Read("2026/01/02 19:00:04 123 123abc [INFO Client 987] : River has been slain.");
         _reader.Read("2026/01/02 19:00:05 123 123abc [INFO Client 987] : River has received 10 to Spirit.");

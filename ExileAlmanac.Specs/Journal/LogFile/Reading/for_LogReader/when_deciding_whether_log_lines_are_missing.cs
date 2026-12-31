@@ -59,11 +59,15 @@ public class when_deciding_whether_log_lines_are_missing : Specification
         {
             Read(session * 60, Area);
             if (session < earlier)
-                Read(session * 60 + 1, Header + ": River has been slain.");
+            {
+                Read(session * 60 + 1, Header + "[SCENE] Set Source [Hunting Grounds]");
+                Read(session * 60 + 2, Header + ": River has been slain.");
+                Read(session * 60 + 3, Header + ": River has received 10 to Spirit.");
+            }
         }
 
         var findings = _reader.Check.Findings;
-        findings.Contains(new LogFinding(LogFindingKind.MissingRecently, LogLineKind.Death, 5)).ShouldEqual(warn);
-        findings.Any(item => item.Line == LogLineKind.Reward).ShouldBeFalse();
+        findings.Contains(new LogFinding(LogFindingKind.MissingRecently, LogLineKind.AreaName, 5)).ShouldEqual(warn);
+        findings.Any(item => item.Line is LogLineKind.Death or LogLineKind.Reward).ShouldBeFalse();
     }
 }

@@ -96,7 +96,9 @@ internal sealed partial class LogDiagnostics
         // The 1.0 log format confirmed in poe2brain issue 19 includes [SCENE] Set Source [Hunting Grounds].
         if (scene && AreaName().IsMatch(text))
         {
-            Seen(LogLineKind.AreaName, at);
+            // The game sets these while it loads.
+            if (!Placeholder().IsMatch(text))
+                Seen(LogLineKind.AreaName, at);
             return;
         }
 
@@ -128,8 +130,9 @@ internal sealed partial class LogDiagnostics
         if (_nearMisses > 0)
             findings.Add(new(LogFindingKind.NearMisses));
 
-        // An opening is not expected after a pause, and the current session may still be in progress.
-        for (var i = (int)LogLineKind.Area; i < _tallies.Length; i++)
+        // Only areas come with every session. Rewards end with the campaign, and levels and deaths grow rare on their own.
+        // The current session may still be in progress.
+        for (var i = (int)LogLineKind.Area; i <= (int)LogLineKind.AreaName; i++)
         {
             if ((_seenInSession & (1 << i)) == 0 && _tallies[i].MissingRecently(_finishedSessions))
                 findings.Add(new(LogFindingKind.MissingRecently, _kinds[i], RecentSessions));
@@ -208,6 +211,9 @@ internal sealed partial class LogDiagnostics
 
     [GeneratedRegex(@"^\[SCENE\] Set Source \[[^\[\]\r\n]+\]$")]
     private static partial Regex AreaName();
+
+    [GeneratedRegex(@"\[(\(null\)|\(unknown\)|Act \d+)\]$")]
+    private static partial Regex Placeholder();
 
     long Count(LogLineKind kind) => _tallies[(int)kind].Count;
 
