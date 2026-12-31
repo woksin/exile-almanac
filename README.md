@@ -10,6 +10,8 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 
 ![Planning on the tree: the shortest route to the passives you want](docs/screenshots/planner.png)
 
+**[Try it in the browser](https://www.woksin.com/exile-almanac/demo/)** with invented play, before you install anything.
+
 ## What it does
 
 | Screen | What you get |

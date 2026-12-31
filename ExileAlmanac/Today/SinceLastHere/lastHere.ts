@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
 // Kept in this browser only. Opening a page is not something the almanac records.
-const key = 'exile-almanac.last-here';
+export const lastHereKey = 'exile-almanac.last-here';
 // Away this long, and the next look gets a new briefing. Shorter breaks are the same evening.
 const longPause = 4 * 3600000;
 const heartbeat = 60000;
@@ -16,12 +16,12 @@ interface Memory {
 const listeners = new Set<() => void>();
 
 const read = (): Memory | undefined => {
-    try { return JSON.parse(localStorage.getItem(key) ?? 'null') ?? undefined; }
+    try { return JSON.parse(localStorage.getItem(lastHereKey) ?? 'null') ?? undefined; }
     catch { return undefined; }
 };
 
 const write = (memory: Memory) => {
-    localStorage.setItem(key, JSON.stringify(memory));
+    localStorage.setItem(lastHereKey, JSON.stringify(memory));
     listeners.forEach(listener => listener());
 };
 
