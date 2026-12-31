@@ -74,7 +74,7 @@ sealed class MarketTools(AlmanacQueries almanac)
 
     static JsonObject Sale(JsonObject row, string link)
     {
-        var sale = row.Cite(link, "id", "league", "state", "soldDivine", "closedAt");
+        var sale = row.Cite(link, "id", "league", "state", "soldDivine", "closedAt").Say("state", Words.SaleState);
         if (row["item"] is JsonObject item)
             sale["item"] = item.Cite(link, "name", "class", "rarity", "base", "level", "stack");
         var lastAsk = row["asked"].Objects().LastOrDefault();

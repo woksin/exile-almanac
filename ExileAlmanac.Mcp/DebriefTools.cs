@@ -54,7 +54,7 @@ sealed class DebriefTools(AlmanacQueries almanac)
         var summary = note.Cite(link, "id", "date", "characters", "characterUncertain", "seconds", "maps", "deaths", "hasPriorPeriods", "isPartial");
         summary["priceLeague"] = note.Text("league");
         summary["comparisons"] = new JsonArray([.. note["comparisons"].Objects().Select(change => change.Cite(link,
-            "measure", "name", "level", "recorded", "typical", "sample", "newBest"))]);
+            "measure", "name", "level", "recorded", "typical", "sample", "newBest").Say("measure", Words.ComparedMeasure))]);
         summary["priceMoves"] = new JsonArray([.. note["priceMoves"].Objects().Select(move => move.Cite(
             almanac.Link($"/prices/{Uri.EscapeDataString(move.Text("itemId"))}"), "itemId", "name", "at", "before", "after"))]);
         page["summary"] = summary;
