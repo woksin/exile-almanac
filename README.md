@@ -65,6 +65,8 @@ No game log at hand? This writes three weeks of invented play, which you can upl
 python3 demo/make-log.py > Client.txt
 ```
 
+When the prices are in, `python3 demo/add-trade.py` adds an invented vault count, sales and a craft.
+
 For frontend work, run `corepack yarn dev` in `ExileAlmanac/` beside the app.
 
 ## How it is built
