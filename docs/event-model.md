@@ -4,9 +4,9 @@ Every event is something that happened, in the player's words. What a screen sho
 
 | Stream | Events | Written by |
 | --- | --- | --- |
-| Log file | `LogFileChosen`, `LogFileForgotten` | Game log screen |
+| Log file | `LogFileChosen`, `LogFileForgotten`, `DeathLineRecognised`, `DeathLineTakenBack` | Game log screen |
 | Character (its name) | `CharacterClaimed`, `CharacterReleased` | Game log and Character screens |
-| Play session (its start time) | `PlaySessionStarted`, `AreaEntered`, `CharacterLevelReached`, `CharacterSlain`, `RewardReceived`, `PlaySessionEnded` | Reading the log |
+| Play session (its start time) | `PlaySessionStarted`, `AreaEntered`, `CharacterLevelReached`, `CharacterSlain`, `DeathsReadFromRecognisedLine`, `RecognisedDeathsTakenBack`, `RewardReceived`, `PlaySessionEnded` | Reading the log |
 | Price source | `LeagueChosen` | Prices screen |
 | Price list (league and category) | `PricesMoved` | Price collector |
 | Price watch | `PriceWatchSet`, `PriceTargetReached`, `PriceWatchDropped` | Price screen; the target by a reactor, when prices move and when a watch is set |
@@ -39,6 +39,7 @@ Every event is something that happened, in the player's words. What a screen sho
 ## Decisions worth knowing
 
 - **Reading a log again adds only what is new.** A session is identified by when it started, and `RecordPlay` leaves out entries that are already recorded.
+- **The player can teach a death line.** The choice is recorded without the character name. Matching notices from claimed characters are added to their sessions. Taking the choice back removes only deaths read using it.
 - **A name is stored only once it is claimed.** The log names party members too. Claiming a character reads the log again and adds what was left out before.
 - **The log never says who is being played.** `Timeline` works it out from the names around each area and marks a guess as assumed. Sessions, maps, campaign, deaths, weeks and the explorer all build on `Timeline`, so they agree.
 - **Prices are recorded when they move**, by 2% or more, not every hour. They are stored in Divine Orbs and converted when shown.

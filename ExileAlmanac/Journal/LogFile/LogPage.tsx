@@ -10,6 +10,8 @@ import { CurrentLogFollowing, type LogFollowing } from './Following/Following';
 import { LogState } from './Following/LogState';
 import { ForgetLogFile } from './Forgetting/Forgetting';
 import { LogCheckSection } from './Reading/LogCheckSection';
+import { LogFindingKind } from './Reading/LogFindingKind';
+import { DeathLineSection } from './RecognisingDeaths/DeathLineSection';
 
 const usualPlaces = [
     ['Steam', 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt'],
@@ -103,6 +105,9 @@ export const LogPage = () => {
     const [characters] = MyCharacters.use();
     const [forget] = ForgetLogFile.use();
     const status = following.data;
+    // English death lines need no teaching, so the question would only be in the way there.
+    const otherLanguage = [status?.followedCheck, status?.importedCheck].some(check =>
+        check?.findings.some(finding => finding.kind === LogFindingKind.nonEnglishLevels || finding.kind === LogFindingKind.possibleNonEnglish));
     const mine = new Set((characters.data ?? []).map(character => character.id));
     const followed = status?.state !== undefined && status.state !== LogState.notChosen;
     return (
@@ -142,6 +147,7 @@ export const LogPage = () => {
                     </div>
                 )}
             </Section>
+            {!following.isPerforming && status && (status.deathWording || otherLanguage) && <DeathLineSection wording={status.deathWording} candidates={status.deathCandidates ?? []} />}
         </Page>
     );
 };

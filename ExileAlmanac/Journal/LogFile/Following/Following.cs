@@ -2,6 +2,7 @@ using System.Text;
 using ExileAlmanac.Journal.Characters.Claiming;
 using ExileAlmanac.Journal.LogFile.Choosing;
 using ExileAlmanac.Journal.LogFile.Reading;
+using ExileAlmanac.Journal.LogFile.RecognisingDeaths;
 using ExileAlmanac.Keeping.Restoring;
 
 namespace ExileAlmanac.Journal.LogFile.Following;
@@ -15,6 +16,9 @@ public sealed class LogFollower(LogLibrary library, IServiceScopeFactory scopes,
     long _offset;
     string _partial = string.Empty;
     DateTimeOffset _lastRecorded;
+    Guid? _deathLineId;
+    string? _deathWording;
+    DateTimeOffset _lastDeathReview;
 
     /// <inheritdoc/>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -47,10 +51,22 @@ public sealed class LogFollower(LogLibrary library, IServiceScopeFactory scopes,
     async Task Check(CancellationToken cancellationToken)
     {
         await using var scope = scopes.CreateAsyncScope();
-        var chosen = await scope.ServiceProvider.GetRequiredService<IReadModels>().GetInstanceById<ChosenLogFile>(LogFileId.ThisMachine.Value);
+        var models = scope.ServiceProvider.GetRequiredService<IReadModels>();
+        var chosen = await models.GetInstanceById<ChosenLogFile>(LogFileId.ThisMachine.Value);
         var path = chosen?.Path ?? string.Empty;
-        if (path != _path)
+        var deathLine = await DeathLineChoice.Current(models);
+        var changed = _lastDeathReview == default || _deathLineId != deathLine?.LineId;
+        if (changed || DateTimeOffset.UtcNow - _lastDeathReview > TimeSpan.FromMinutes(1))
+        {
+            await library.ReviewDeathLine(deathLine, changed, cancellationToken);
+            _lastDeathReview = DateTimeOffset.UtcNow;
+        }
+        if (changed || path != _path)
+        {
+            _deathLineId = deathLine?.LineId;
+            _deathWording = deathLine?.Wording;
             Restart(path);
+        }
         if (path.Length == 0)
         {
             library.Report(LogState.NotChosen, path);
@@ -73,7 +89,7 @@ public sealed class LogFollower(LogLibrary library, IServiceScopeFactory scopes,
     void Restart(string path)
     {
         _path = path;
-        _reader = new(TimeZoneInfo.Local);
+        _reader = new(TimeZoneInfo.Local, _deathWording);
         _offset = 0;
         _partial = string.Empty;
         _lastRecorded = default;
@@ -135,6 +151,10 @@ public record LogFollowing(LogState State, string Path, DateTimeOffset? ReadAt, 
     /// <summary>Gets the check for the last uploaded file.</summary>
     public LogCheck? ImportedCheck { get; init; }
 
+    public string? DeathWording { get; init; }
+
+    public DeathLineCandidate[] DeathCandidates { get; init; } = [];
+
     /// <summary>Gets the local time zone used to read the log's timestamps.</summary>
     public string TimeZone => TimeZoneInfo.Local.Id;
 
@@ -150,6 +170,7 @@ public record LogFollowing(LogState State, string Path, DateTimeOffset? ReadAt, 
     public static ISubject<LogFollowing> CurrentLogFollowing(LogLibrary library) =>
         library.Status.Select(status => new LogFollowing(status.State, status.Path, status.ReadAt, status.Names)
         {
-            FollowedCheck = status.FollowedCheck, ImportedCheck = status.ImportedCheck
+            FollowedCheck = status.FollowedCheck, ImportedCheck = status.ImportedCheck,
+            DeathWording = status.DeathWording, DeathCandidates = status.DeathCandidates
         }).AsLiveQuery();
 }

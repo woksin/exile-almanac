@@ -34,7 +34,8 @@ public enum LogFindingKind
     NoLevels,
     PossibleNonEnglish,
     NearMisses,
-    MissingRecently
+    MissingRecently,
+    NonEnglishLevels
 }
 
 /// <summary>A finding, with the kind of line and session window if it went missing.</summary>
@@ -64,6 +65,7 @@ internal sealed partial class LogDiagnostics
     int _campaignAreas;
     long _nearMisses;
     long _unmatchedNotices;
+    bool _localizedLevels;
 
     internal void Seen(LogLineKind kind, DateTimeOffset at)
     {
@@ -75,6 +77,12 @@ internal sealed partial class LogDiagnostics
         tally.LastAt = at;
         _seenInSession |= 1 << (int)kind;
         _lastMatch = at;
+    }
+
+    internal void SeenLevel(bool localized, DateTimeOffset at)
+    {
+        _localizedLevels |= localized;
+        Seen(LogLineKind.Level, at);
     }
 
     internal void SeenArea(string code, DateTimeOffset at)
@@ -113,7 +121,7 @@ internal sealed partial class LogDiagnostics
             _examples.Add(Redacted(text, notice));
     }
 
-    internal LogCheck Snapshot()
+    internal LogCheck Snapshot(IEnumerable<DeathNotice>? deaths = null)
     {
         var findings = new List<LogFinding>();
         var areas = Count(LogLineKind.Area);
@@ -121,8 +129,10 @@ internal sealed partial class LogDiagnostics
             findings.Add(new(LogFindingKind.NoAreas));
 
         var levels = Count(LogLineKind.Level);
-        var otherEnglish = Count(LogLineKind.Death) + Count(LogLineKind.Reward);
-        if (areas >= 5 && levels + otherEnglish == 0 && _unmatchedNotices >= 12)
+        var englishNotices = Count(LogLineKind.Death) + Count(LogLineKind.Reward);
+        if (_localizedLevels)
+            findings.Add(new(LogFindingKind.NonEnglishLevels));
+        else if (areas >= 5 && levels + englishNotices == 0 && _unmatchedNotices >= 12)
             findings.Add(new(LogFindingKind.PossibleNonEnglish));
         else if (_campaignAreas >= CampaignAreasToCheck && levels == 0)
             findings.Add(new(LogFindingKind.NoLevels));
@@ -138,13 +148,23 @@ internal sealed partial class LogDiagnostics
                 findings.Add(new(LogFindingKind.MissingRecently, _kinds[i], RecentSessions));
         }
 
+        LogLineCount[] counts = [.. _tallies.Select((tally, index) => new LogLineCount(_kinds[index], tally.Count, tally.LastAt))];
+        if (deaths is not null)
+        {
+            var index = (int)LogLineKind.Death;
+            var count = counts[index];
+            foreach (var death in deaths)
+                count = count with { Count = count.Count + 1, LastAt = count.LastAt is { } last && last > death.At ? last : death.At };
+            counts[index] = count;
+        }
+
         return new(
-            [.. _tallies.Select((tally, index) => new LogLineCount(_kinds[index], tally.Count, tally.LastAt))],
+            counts,
             [.. findings],
             [.. _examples.Distinct(StringComparer.Ordinal)]);
     }
 
-    static bool IsSystemNotice(ReadOnlySpan<char> text)
+    internal static bool IsSystemNotice(ReadOnlySpan<char> text)
     {
         if (!text.StartsWith(": ", StringComparison.Ordinal))
             return false;
@@ -155,7 +175,7 @@ internal sealed partial class LogDiagnostics
         return !(space < 0 ? body : body[..space]).Contains(':');
     }
 
-    static bool IsClientHeader(ReadOnlySpan<char> header)
+    internal static bool IsClientHeader(ReadOnlySpan<char> header)
     {
         var bracket = header.IndexOf('[');
         if (bracket < 0 || header[..bracket].ContainsAnyExcept(" 0123456789abcdefABCDEF"))
