@@ -50,3 +50,4 @@ Every event is something that happened, in the player's words. What a screen sho
 - **The league story counts play from a day the player chooses.** The log never names a league, so only prices, counts, sales and crafts are known to belong to one. A card with too little behind it is left out.
 - **A capsule keeps its note back.** The read model for the screen leaves the note empty until `CapsuleOpened`. Then and now are both worked out from the events up to that moment, so nothing is copied into the capsule.
 - **The export is the event log itself**, one event per line in the order recorded, between a header with the format's version and a footer with the count. Raise the version when an older reader would misread a line.
+- **A visit to the almanac is not an event.** The browser remembers when it last showed the almanac. The "Since you were last here" briefing is a query from that moment, shown after a pause of four hours or more.
