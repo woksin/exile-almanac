@@ -28,7 +28,7 @@ public class when_a_session_is_still_open : Specification
 
     async Task Because()
     {
-        var result = await _almanac.Perform(nameof(PlayDebrief.DebriefForSession), new QueryArguments { ["sessionId"] = _id.Value.ToString(), ["league"] = "Standard" });
+        var result = await _almanac.Perform(nameof(PlayDebrief.DebriefForSession), new QueryArguments { ["sessionId"] = _id.Value.ToString() });
         result.IsSuccess.ShouldBeTrue();
         _note = ((IEnumerable<PlayDebrief>)result.Data).Single();
     }
@@ -38,6 +38,9 @@ public class when_a_session_is_still_open : Specification
 
     [Fact] void should_not_compare_ongoing_play_time_with_finished_sessions() =>
         (_note.IsPartial, _note.HasPriorPeriods, _note.Seconds, _note.Comparisons.Length).ShouldEqual((true, true, 3600, 0));
+
+    [Fact] void should_not_require_a_market_league_to_debrief_play() =>
+        (_note.League, _note.PriceMoves.Length).ShouldEqual((string.Empty, 0));
 
     void Destroy() => _almanac.Dispose();
 

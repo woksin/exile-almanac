@@ -18,11 +18,11 @@ public record PlayDebrief(
     DebriefEntry[] Entries, PlayComparison[] Comparisons, bool HasPriorPeriods, bool IsPartial, HeldPriceMove[] PriceMoves)
 {
     /// <summary>Debriefs one session. The chosen league is used only for vault prices.</summary>
-    public static ISubject<IEnumerable<PlayDebrief>> DebriefForSession(Guid sessionId, string league, IReadModels models) =>
+    public static ISubject<IEnumerable<PlayDebrief>> DebriefForSession(Guid sessionId, IReadModels models, string league = "") =>
         DebriefFromHistory.ForSession(models, sessionId, league);
 
     /// <summary>Debriefs one local Monday-to-Sunday week, using its Monday as the id.</summary>
-    public static ISubject<IEnumerable<PlayDebrief>> DebriefForWeek(string weekId, string league, IReadModels models, TimeProvider clock) =>
+    public static ISubject<IEnumerable<PlayDebrief>> DebriefForWeek(string weekId, IReadModels models, TimeProvider clock, string league = "") =>
         DebriefFromHistory.ForWeek(models, clock, weekId, league);
 }
 

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
@@ -25,13 +26,17 @@ sealed class AlmanacQueries(LoopbackAddress address) : IDisposable
         return source is JsonObject row ? row.Text("league") : string.Empty;
     }
 
+    internal Task<JsonObject[]> FirstRows(Query query, int limit, CancellationToken cancellationToken, params (string Name, string Value)[] arguments) =>
+        Rows(query, cancellationToken, [.. arguments, ("pageSize", (CitedRows.Clamp(limit) + 1).ToString(CultureInfo.InvariantCulture))]);
+
     internal async Task<JsonObject[]> Rows(Query query, CancellationToken cancellationToken, params (string Name, string Value)[] arguments) =>
         (await Read(query, cancellationToken, arguments)).Objects();
 
     async Task<JsonNode?> Read(Query query, CancellationToken cancellationToken, params (string Name, string Value)[] arguments)
     {
-        var parameters = string.Join('&', arguments.Select(argument => $"{Uri.EscapeDataString(argument.Name)}={Uri.EscapeDataString(argument.Value)}"));
-        var path = query.Path + (parameters.Length == 0 ? string.Empty : $"?{parameters}");
+        var parameters = arguments.Where(argument => argument.Value.Length > 0)
+            .Select(argument => $"{Uri.EscapeDataString(argument.Name)}={Uri.EscapeDataString(argument.Value)}");
+        var path = $"{query.Path}?{string.Join('&', parameters.Prepend("waitForFirstResult=true&waitForFirstResultTimeout=8"))}";
         try
         {
             using var response = await _http.GetAsync(path, cancellationToken);

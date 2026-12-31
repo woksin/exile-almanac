@@ -9,9 +9,11 @@ static class CitedRows
     internal const int DefaultLimit = 20;
     const int MaxLimit = 100;
 
+    internal static int Clamp(int requested) => Math.Clamp(requested, 1, MaxLimit);
+
     internal static JsonObject Page<T>(string link, IEnumerable<T> matches, int limit, Func<T, JsonObject> cite)
     {
-        var applied = Math.Clamp(limit, 1, MaxLimit);
+        var applied = Clamp(limit);
         var window = matches.Take(applied + 1).ToArray();
         return new()
         {

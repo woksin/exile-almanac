@@ -10,7 +10,7 @@ sealed class PlayTools(AlmanacQueries almanac)
     [Description("List the latest recorded sessions, with time by type of area, maps, deaths and levels. The log can only infer who was playing and does not identify a league.")]
     public async Task<JsonObject> RecentSessions(int limit = CitedRows.DefaultLimit, CancellationToken cancellationToken = default)
     {
-        var rows = await almanac.Rows(Query.Sessions, cancellationToken);
+        var rows = await almanac.FirstRows(Query.Sessions, limit, cancellationToken);
         return CitedRows.Page(almanac.Link("/sessions"), rows, limit, row => row.Cite(almanac.Link($"/sessions/{Uri.EscapeDataString(row.Text("id"))}"),
             "id", "startedAt", "endedAt", "characters", "characterAssumed", "areas", "maps", "deaths", "levelsGained", "highestLevel",
             "campaignSeconds", "mapSeconds", "townSeconds", "otherSeconds"));
@@ -20,7 +20,7 @@ sealed class PlayTools(AlmanacQueries almanac)
     [Description("List player-claimed characters with levels, logged play time, maps, and deaths. Characters not claimed by the player are not listed; some visits may have been attributed by inference.")]
     public async Task<JsonObject> Characters(int limit = CitedRows.DefaultLimit, CancellationToken cancellationToken = default)
     {
-        var rows = await almanac.Rows(Query.Characters, cancellationToken);
+        var rows = await almanac.FirstRows(Query.Characters, limit, cancellationToken);
         return CitedRows.Page(almanac.Link("/characters"), rows, limit, row => row.Cite(almanac.Link($"/characters/{Uri.EscapeDataString(row.Text("id"))}"),
             "id", "class", "level", "deaths", "playedSeconds", "townSeconds", "maps", "firstSeenAt", "lastSeenAt", "lastArea"));
     }

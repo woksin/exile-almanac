@@ -14,7 +14,7 @@ sealed record LoopbackAddress(Uri Origin, IPAddress[] Addresses)
         address = null;
         if (!Uri.TryCreate(text, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https"))
             return false;
-        if (uri.AbsolutePath != "/" || uri.UserInfo.Length > 0 || uri.Query.Length > 0 || uri.Fragment.Length > 0 || uri.Port == 0)
+        if (!IsPlainOrigin(uri))
             return false;
 
         if (uri.IdnHost == "localhost")
@@ -56,6 +56,8 @@ sealed record LoopbackAddress(Uri Origin, IPAddress[] Addresses)
             throw;
         }
     }
+
+    static bool IsPlainOrigin(Uri uri) => uri.AbsolutePath == "/" && uri.UserInfo.Length == 0 && uri.Query.Length == 0 && uri.Fragment.Length == 0 && uri.Port > 0;
 
     static bool IsLoopback(IPAddress ip) => IPAddress.IsLoopback(ip.IsIPv4MappedToIPv6 ? ip.MapToIPv4() : ip);
 }

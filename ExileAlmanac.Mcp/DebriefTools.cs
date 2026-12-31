@@ -19,7 +19,7 @@ sealed class DebriefTools(AlmanacQueries almanac)
         var link = almanac.Link($"/sessions/{id}");
         var selected = await almanac.League(league, cancellationToken);
         var rows = await almanac.Rows(Query.SessionDebrief, cancellationToken, ("sessionId", id.ToString()), ("league", selected));
-        return Summarize(rows.FirstOrDefault(), link, selected, limit, week: false);
+        return Summarize(rows.FirstOrDefault(), link, limit, _ => link);
     }
 
     [McpServerTool(Name = "week_debrief", ReadOnly = true, Destructive = false, OpenWorld = false, UseStructuredContent = true)]
@@ -30,7 +30,7 @@ sealed class DebriefTools(AlmanacQueries almanac)
     {
         if (string.IsNullOrWhiteSpace(weekId))
         {
-            var weeks = await almanac.Rows(Query.Weeks, cancellationToken);
+            var weeks = await almanac.FirstRows(Query.Weeks, 1, cancellationToken);
             if (weeks.Length == 0)
                 return Empty(almanac.Link("/weeks"), limit);
             weekId = weeks[0].Text("id");
@@ -41,18 +41,18 @@ sealed class DebriefTools(AlmanacQueries almanac)
         var link = almanac.Link($"/weeks#week-{weekId}");
         var selected = await almanac.League(league, cancellationToken);
         var rows = await almanac.Rows(Query.WeekDebrief, cancellationToken, ("weekId", weekId), ("league", selected));
-        return Summarize(rows.FirstOrDefault(), link, selected, limit, week: true);
+        return Summarize(rows.FirstOrDefault(), link, limit, entry =>
+            almanac.Link($"/sessions/{Uri.EscapeDataString(entry.Text("sessionId"))}"));
     }
 
-    JsonObject Summarize(JsonObject? note, string link, string league, int limit, bool week)
+    JsonObject Summarize(JsonObject? note, string link, int limit, Func<JsonObject, string> entryLink)
     {
         if (note is null)
             return Empty(link, limit);
-        var page = CitedRows.Page(link, note["entries"].Objects(), limit, entry => entry.Cite(
-            week ? almanac.Link($"/sessions/{Uri.EscapeDataString(entry.Text("sessionId"))}") : link,
+        var page = CitedRows.Page(link, note["entries"].Objects(), limit, entry => entry.Cite(entryLink(entry),
             "sessionId", "at", "name", "seconds", "deaths", "levels", "rewards"));
         var summary = note.Cite(link, "id", "date", "characters", "characterUncertain", "seconds", "maps", "deaths", "hasPriorPeriods", "isPartial");
-        summary["priceLeague"] = league;
+        summary["priceLeague"] = note.Text("league");
         summary["comparisons"] = new JsonArray([.. note["comparisons"].Objects().Select(change => change.Cite(link,
             "measure", "name", "level", "recorded", "typical", "sample", "newBest"))]);
         summary["priceMoves"] = new JsonArray([.. note["priceMoves"].Objects().Select(move => move.Cite(
