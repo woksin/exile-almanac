@@ -17,7 +17,7 @@ public record CorrectWaystoneRun(OpenedWaystoneId WaystoneId, MapRunId RunId)
 public class CorrectWaystoneRunValidator : CommandValidator<CorrectWaystoneRun>
 {
     public CorrectWaystoneRunValidator() =>
-        RuleFor(command => command.RunId).Must(run => !string.IsNullOrWhiteSpace(run?.Value)).WithMessage("Choose a map.");
+        RuleFor(command => command.RunId).Must(run => !string.IsNullOrWhiteSpace(run)).WithMessage("Choose a map.");
 }
 
 [EventType("waystone-run-corrected")]

@@ -1,5 +1,5 @@
 import { plural } from '../../Ui/format';
-import { RateDifference } from '../../Journal/Deaths/Patterns/Patterns';
+import { RateDifference } from '../../Journal/Deaths/Patterns/RateDifference';
 import type { ModifierToll } from './Toll/Toll';
 
 /** The plain counts, which come before anything worked out from them. */

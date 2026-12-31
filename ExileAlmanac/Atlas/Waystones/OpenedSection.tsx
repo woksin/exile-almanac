@@ -7,7 +7,8 @@ import { Notice, QueryView } from '../../Ui/QueryView';
 import { useNow } from '../../Ui/useNow';
 import { AllRuns, type MapRun } from '../Runs/Listing/Listing';
 import { CorrectWaystoneRun } from './Correcting/Correcting';
-import { WaystoneFate, WaystonesOpened, type WaystoneUse } from './Opened/Opened';
+import { WaystonesOpened, type WaystoneUse } from './Opened/Opened';
+import { WaystoneFate } from './Opened/WaystoneFate';
 import { TakeBackWaystone } from './TakingBack/TakingBack';
 
 const step = 5;
