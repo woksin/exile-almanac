@@ -1,5 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-    <Sdk Name="Aspire.AppHost.Sdk" Version="13.6.5" />
+    <Sdk Name="Aspire.AppHost.Sdk" Version="17.0.2" />
 
     <PropertyGroup>
         <OutputType>Exe</OutputType>
@@ -16,8 +16,9 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="Aspire.Hosting.AppHost" Version="13.6.5" />
-        <PackageReference Include="Cratis.Chronicle.Aspire" Version="19.284.0" />
+        <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.2" />
+        <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.2" />
+        <PackageReference Include="Cratis.Chronicle.Aspire" Version="19.285.0" />
     </ItemGroup>
 
 

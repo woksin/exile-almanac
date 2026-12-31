@@ -1058,7 +1058,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@tailwindcss/vite@npm:^4.3.3":
+"@tailwindcss/vite@npm:^4.3.5":
   version: 4.3.5
   resolution: "@tailwindcss/vite@npm:4.3.5"
   dependencies:
@@ -1117,7 +1117,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/react-dom@npm:^19.2.7":
+"@types/react-dom@npm:^19.3.0":
   version: 19.3.0
   resolution: "@types/react-dom@npm:19.3.0"
   peerDependencies:
@@ -1126,7 +1126,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@types/react@npm:^19.2.18":
+"@types/react@npm:^19.3.4":
   version: 19.3.4
   resolution: "@types/react@npm:19.3.4"
   dependencies:
@@ -1285,7 +1285,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@typescript/native@npm:typescript@^7.0.2":
+"@typescript/native@npm:typescript@^7.1.2":
   version: 7.1.2
   resolution: "typescript@npm:7.1.2"
   dependencies:
@@ -1516,7 +1516,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@vitejs/plugin-react@npm:^6.1.1":
+"@vitejs/plugin-react@npm:^6.4.0":
   version: 6.4.0
   resolution: "@vitejs/plugin-react@npm:6.4.0"
   dependencies:
@@ -1793,7 +1793,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"eslint@npm:^10.10.0":
+"eslint@npm:^10.17.0":
   version: 10.17.0
   resolution: "eslint@npm:10.17.0"
   dependencies:
@@ -1893,26 +1893,26 @@ __metadata:
     "@cratis/fundamentals": "npm:7.42.0"
     "@fontsource/alegreya-sans": "npm:^6.0.1"
     "@fontsource/im-fell-english": "npm:^6.0.0"
-    "@tailwindcss/vite": "npm:^4.3.3"
-    "@types/react": "npm:^19.2.18"
-    "@types/react-dom": "npm:^19.2.7"
-    "@typescript/native": "npm:typescript@^7.0.2"
-    "@vitejs/plugin-react": "npm:^6.1.1"
-    eslint: "npm:^10.10.0"
-    pixi.js: "npm:^8.20.0"
-    react: "npm:^19.2.8"
-    react-dom: "npm:^19.2.8"
+    "@tailwindcss/vite": "npm:^4.3.5"
+    "@types/react": "npm:^19.3.4"
+    "@types/react-dom": "npm:^19.3.0"
+    "@typescript/native": "npm:typescript@^7.1.2"
+    "@vitejs/plugin-react": "npm:^6.4.0"
+    eslint: "npm:^10.17.0"
+    pixi.js: "npm:^8.24.0"
+    react: "npm:^19.3.1"
+    react-dom: "npm:^19.3.1"
     react-icons: "npm:^5.7.0"
-    react-router-dom: "npm:^7.18.3"
+    react-router-dom: "npm:^7.18.8"
     reflect-metadata: "npm:^0.2.2"
     rxjs: "npm:^7.8.2"
-    tailwindcss: "npm:^4.3.3"
+    tailwindcss: "npm:^4.3.5"
     ts-deepmerge: "npm:^8.0.0"
-    tslib: "npm:^2.8.1"
+    tslib: "npm:^2.9.1"
     tsyringe: "npm:4.10.0"
     typescript: "npm:@typescript/typescript6@^6.0.2"
     usehooks-ts: "npm:^3.1.1"
-    vite: "npm:^8.2.2"
+    vite: "npm:^8.4.5"
   languageName: unknown
   linkType: soft
 
@@ -2603,7 +2603,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"pixi.js@npm:^8.20.0":
+"pixi.js@npm:^8.24.0":
   version: 8.24.0
   resolution: "pixi.js@npm:8.24.0"
   dependencies:
@@ -2700,7 +2700,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-dom@npm:^19.2.8":
+"react-dom@npm:^19.3.1":
   version: 19.3.1
   resolution: "react-dom@npm:19.3.1"
   dependencies:
@@ -2720,7 +2720,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-router-dom@npm:^7.18.3":
+"react-router-dom@npm:^7.18.8":
   version: 7.18.8
   resolution: "react-router-dom@npm:7.18.8"
   dependencies:
@@ -2767,7 +2767,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react@npm:^19.2.8":
+"react@npm:^19.3.1":
   version: 19.3.1
   resolution: "react@npm:19.3.1"
   checksum: 10c0/f0ed036d1223562c09c8347858ca712733ea6e27a30db709ee9c3f3f176d3e9e767afce735d59956addf3d030102e256bba82dea635fc1bdb0e01107e98fef10
@@ -2904,7 +2904,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tailwindcss@npm:4.3.5, tailwindcss@npm:^4.3.3":
+"tailwindcss@npm:4.3.5, tailwindcss@npm:^4.3.5":
   version: 4.3.5
   resolution: "tailwindcss@npm:4.3.5"
   checksum: 10c0/a02a1759cc3aaad5d9b5da7919bc2d5570432960e0f933be752185ced814fc8a193885effd9628bc3067c81552c13293e469b8e46e5a43b148dbfc97f00b5994
@@ -2965,7 +2965,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tslib@npm:^2.0.0, tslib@npm:^2.1.0, tslib@npm:^2.4.0, tslib@npm:^2.8.0, tslib@npm:^2.8.1":
+"tslib@npm:^2.0.0, tslib@npm:^2.1.0, tslib@npm:^2.4.0, tslib@npm:^2.8.0, tslib@npm:^2.8.1, tslib@npm:^2.9.1":
   version: 2.9.1
   resolution: "tslib@npm:2.9.1"
   checksum: 10c0/8ff46e7a4d19fa62c23483c89cf5ccc3906e742ef6e6d60bd3826b686143b300b4f6f04161cc1cf31a6b11fe70e1058ae4d4e4a108b5c68326d469684736a83c
@@ -3063,7 +3063,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"vite@npm:^8.2.2":
+"vite@npm:^8.4.5":
   version: 8.4.6
   resolution: "vite@npm:8.4.6"
   dependencies:
