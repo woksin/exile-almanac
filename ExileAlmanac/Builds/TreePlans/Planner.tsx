@@ -38,8 +38,7 @@ export const Planner = ({ character, tree, versions, from }: PlannerProps) => {
     const now = useMemo(() => withoutDropped(ground, drops), [ground, drops]);
     const targets = useMemo(() => wanted.flatMap(id => ground.at.get(id) ?? []), [ground, wanted]);
     const { route, searching, failed } = useRoute(now.graph, targets);
-    // While a new route is searched for, the one before stays, but only as long as it belongs to this tree.
-    const way = useMemo(() => (route?.passives ?? none).filter(index => index < ground.scene.nodes.length), [route, ground]);
+    const way = route?.passives ?? none;
     const scene = useMemo(() => plannedScene(tree, grown, ground, way, drops, now.loose, wants), [tree, grown, ground, way, drops, now, wants]);
     const added = useMemo(() => way.map(index => ground.scene.nodes[index]), [way, ground]);
     const lost = useMemo(() => scene.nodes.filter(node => node.state === 'removed'), [scene]);
@@ -130,7 +129,7 @@ export const Planner = ({ character, tree, versions, from }: PlannerProps) => {
             <h3>Keep the plan</h3>
             <KeepForm disabled={searching || failed || (added.length === 0 && dropped.length === 0)} plan={{
                 character, class: grown.class, ascendancy: grown.ascendancy, level: grown.level, wanted, dropped, taken: grown.passives,
-                route: added.map(node => ({ id: node.id, otherId: node.otherId }))
+                planned: added.map(node => ({ id: node.id, otherId: node.otherId }))
             }} />
             <p className='quiet'>The plan covers the main tree. Ascendancy passives, and points for one weapon set alone, are left as they are. Locked passives are not walked through until what unlocks them is taken.</p>
         </>

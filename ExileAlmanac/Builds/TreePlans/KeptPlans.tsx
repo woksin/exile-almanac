@@ -8,9 +8,9 @@ import { DropTreePlan } from './Dropping';
 import { PlansOfCharacter, type TreePlan } from './Listing';
 import { ProgressOfCharacter, type TreePlanProgress } from './Progress';
 
-const progressText = (plan: TreePlan, progress: TreePlanProgress | undefined) => plan.route.length === 0
+const progressText = (plan: TreePlan, progress: TreePlanProgress | undefined) => plan.planned.length === 0
     ? 'Only drops passives'
-    : progress && progress.taken > 0 ? `${progress.taken} of ${progress.planned} taken by version ${progress.version}` : `${plan.route.length} to take, none in a version saved since`;
+    : progress && progress.taken > 0 ? `${progress.taken} of ${progress.planned} taken by version ${progress.version}` : `${plan.planned.length} to take, none in a version saved since`;
 
 const Kept = ({ plan, progress, onOpen }: { plan: TreePlan; progress?: TreePlanProgress; onOpen: (plan: TreePlan) => void }) => {
     const [message, setMessage] = useState('');

@@ -4,7 +4,7 @@ import { Guid } from '@cratis/fundamentals';
 import { failure } from '../../Ui/failure';
 import { KeepTreePlan } from './Keeping';
 
-export type PlanToKeep = Pick<KeepTreePlan, 'character' | 'class' | 'ascendancy' | 'level' | 'wanted' | 'route' | 'dropped' | 'taken'>;
+export type PlanToKeep = Pick<KeepTreePlan, 'character' | 'class' | 'ascendancy' | 'level' | 'wanted' | 'planned' | 'dropped' | 'taken'>;
 
 export const KeepForm = ({ plan, disabled }: { plan: PlanToKeep; disabled: boolean }) => {
     const [name, setName] = useState('');

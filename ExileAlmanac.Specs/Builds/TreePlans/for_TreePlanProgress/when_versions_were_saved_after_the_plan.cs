@@ -8,9 +8,9 @@ namespace ExileAlmanac.Specs.Builds.TreePlans.for_TreePlanProgress;
 public class when_versions_were_saved_after_the_plan : Specification
 {
     static readonly DateTimeOffset _at = new(2026, 12, 20, 12, 0, 0, TimeSpan.Zero);
-    TreePlan _plan;
-    TreePlanProgress _progress;
-    TreePlanProgress _untouched;
+    TreePlan _plan = null!;
+    TreePlanProgress _progress = null!;
+    TreePlanProgress _untouched = null!;
 
     void Establish() => _plan = new(Guid.NewGuid(), "Wayfarer", "Cold", "Witch", string.Empty, 72, [4], [new(2, 0), new(3, 30), new(4, 0)], [], [new(1, 0)], _at);
 

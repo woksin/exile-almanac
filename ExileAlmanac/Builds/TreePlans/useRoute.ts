@@ -18,5 +18,7 @@ export const useRoute = (graph: Graph, wanted: number[]) => {
         search.postMessage({ graph, wanted });
     }, [graph, wanted]);
     const current = answer?.graph === graph && answer.wanted === wanted;
-    return { route: answer?.route, searching: !current, failed: current && !answer.route };
+    // Positions only mean something in the tree they were found in.
+    const sameTree = answer?.graph.neighbours === graph.neighbours;
+    return { route: sameTree ? answer?.route : undefined, searching: !current, failed: current && !answer.route };
 };

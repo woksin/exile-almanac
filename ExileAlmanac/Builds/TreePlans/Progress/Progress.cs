@@ -30,12 +30,12 @@ public record TreePlanProgress(Guid Id, int Taken, int Planned, int Version)
             .Where(numbered => numbered.Version.SavedAt > plan.KeptAt && numbered.Version.Build.Class == plan.Class)
             .Select(numbered => (numbered.Number, Taken: TakenBy(plan, numbered.Version)))
             .OrderByDescending(numbered => numbered.Taken).ThenBy(numbered => numbered.Number).FirstOrDefault();
-        return new(plan.Id.Value, best.Taken, plan.Route.Length, best.Taken > 0 ? best.Number : 0);
+        return new(plan.Id.Value, best.Taken, plan.Planned.Length, best.Taken > 0 ? best.Number : 0);
     }
 
     static int TakenBy(TreePlan plan, BuildVersion version)
     {
         var passives = version.Build.Passives.Select(passive => passive.Id).ToHashSet();
-        return plan.Route.Count(planned => passives.Contains(planned.Id) || (planned.OtherId != 0 && passives.Contains(planned.OtherId)));
+        return plan.Planned.Count(planned => passives.Contains(planned.Id) || (planned.OtherId != 0 && passives.Contains(planned.OtherId)));
     }
 }
