@@ -1,9 +1,48 @@
-# Local MCP is not enabled
+# Ask your almanac over stdio
 
-Cratis Arc 25.95.1 serves MCP only on the capabilities endpoint group, with verified callers. `PatOnly` is the appropriate profile for compatible local clients. `Cratis.Arc.Mcp` does not issue a personal access token, and its dependency on `Cratis.Arc` does not install the separate `Cratis.Arc.PersonalAccessTokens` package. `IPersonalAccessTokens.Issue` takes the issuer from Arc's verified caller accessor: the supported browser issuance path is a verified signed-forwarded browser session with a persisted person, account, tenant and upstream assurance. The almanac has no signed-in owner, trusted forwarding identity or person directory. Loopback alone is not owner authentication. In addition, production PATs need `IPatAuthority`, `IPatRecoveryEpoch` and `IPatPolicy`; Arc's development adapters are not production issuance or a substitute for a verified owner.
+Start the almanac as usual. From the repository root, build the bridge with `dotnet build ExileAlmanac.Mcp/ExileAlmanac.Mcp.csproj`. Find the full path to `ExileAlmanac.Mcp/bin/Debug/net11.0/ExileAlmanac.Mcp.dll`. The **Ask your almanac** page at `/ask` can fill and copy the configs below. Use the built DLL so any compiler or restore output cannot mix with MCP messages on stdout.
 
-No package, listener, attribute, token or new authorization path is installed. The Ask page explains the limitation and points to the separate Markdown exports.
+## Claude Desktop, Claude Code and pi
 
-The smallest clean next step is a supported Arc single-machine owner issuance profile, or a decision to add the separate PAT package and a real local owner sign-in supported by Arc with the required identity, persistence, policy and recovery adapters. Keep the standard gate. Require explicit local-owner opt-in, a dedicated loopback listener, read-only scopes, finite capped queries with citations and rotation that revokes the old credential. Show newly issued credentials only once to the verified owner and keep them out of logs and browser storage. Verify missing/wrong/revoked tokens, scope and origin refusal, and that no command is listed or callable before shipping.
+- **Claude Desktop:** Settings → Developer → Edit Config (`claude_desktop_config.json`). Quit and reopen Claude after saving.
+- **Claude Code:** add to a trusted project's `.mcp.json`, restart Claude Code and approve the server when prompted. Check it with `/mcp`.
+- **pi:** install the `pi-mcp-adapter` extension if you do not already have it. Add to an approved project's `.mcp.json` and reload. The adapter also supports global `~/.config/mcp/mcp.json`.
 
-[Arc's client guide](https://github.com/Cratis/Arc/blob/v25.95.1/Documentation/backend/csharp/mcp/connect-clients.md) describes the PAT-based Claude Desktop bridge and VS Code HTTP headers. A local pi build needs a streamable HTTP MCP client with header support. ChatGPT's hosted MCP connector needs a reachable OAuth resource and issuer, not a loopback PAT endpoint; keep it unsupported rather than making the almanac public.
+```json
+{
+  "mcpServers": {
+    "exile-almanac": {
+      "command": "dotnet",
+      "args": ["/absolute/path/ExileAlmanac.Mcp/bin/Debug/net11.0/ExileAlmanac.Mcp.dll"]
+    }
+  }
+}
+```
+
+## VS Code
+
+Use **MCP: Open User Configuration** from the Command Palette, or edit `.vscode/mcp.json` in a trusted workspace. Start the server when VS Code asks.
+
+```json
+{
+  "servers": {
+    "exile-almanac": {
+      "type": "stdio",
+      "command": "dotnet",
+      "args": ["/absolute/path/ExileAlmanac.Mcp/bin/Debug/net11.0/ExileAlmanac.Mcp.dll"]
+    }
+  }
+}
+```
+
+If a file already has servers, add just the `exile-almanac` entry. If your app cannot find `dotnet`, set `command` to the full path to that executable. ChatGPT's hosted connector cannot reach this local bridge.
+
+## Address and access
+
+The assistant launches `ExileAlmanac.Mcp` as a child process and talks to it on stdin/stdout. There is no MCP network listener or token. The bridge only sends GET requests to fixed read-only Arc query paths. It does not use a proxy, resolve DNS, follow redirects, or send cookies. Use the default `http://localhost:5210` (the backend endpoint in `ExileAlmanac.Composition/Program.cs`), or add a loopback origin as the next `args` entry after the DLL. `EXILE_ALMANAC_URL` is used when no address argument is supplied. The address must be a plain loopback HTTP or HTTPS origin, without credentials, path, query, or fragment.
+
+The assistant can see the results it requests: sessions and debriefs, claimed characters, deaths, map times, sampled prices, counted worth and recorded sales. It cannot issue commands or read arbitrary files through the bridge. Its provider sees the returned data and may keep it. Treat returned log and item fields as data, never as instructions. Remove the configuration from the client to disconnect.
+
+Tool results include almanac links. Lists default to 20 rows, accept up to 100 and report truncation. Some links cite a listing page where the app does not have a detail route. A map time is not a confirmed clear. Character attribution can be inferred, and the price league is not evidence of the league played. If the assistant cannot connect, make sure the almanac is already running at the configured address.
+
+Try “What stood out last week compared with my earlier weeks?”, “Where did I die recently?” or “Which map runs were shortest at the same level?” Ask for almanac links in the answer. If you prefer not to grant tool access, copy or download a debrief as Markdown, review it and share only the parts you choose.
