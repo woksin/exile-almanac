@@ -18,7 +18,8 @@ const stateNames = { free: 'Not taken', kept: 'Taken', added: 'Added', removed: 
 
 export const describeNode = (node: TreeNode) => [
     node.ascendancy && node.kind !== Kind.start ? `${kindNames[node.kind]} of the ascendancy` : kindNames[node.kind],
-    node.kind !== Kind.start && stateNames[node.state].toLowerCase(), node.weaponSet > 0 && `for weapon set ${node.weaponSet} only`
+    node.kind !== Kind.start && stateNames[node.state].toLowerCase(), node.weaponSet > 0 && `for weapon set ${node.weaponSet} only`,
+    node.wanted && 'wanted', node.loose && 'hangs loose'
 ].filter(Boolean).join(', ');
 
 const furthest = (scene: Scene, size: Size) => wholeTree(scene, size).scale * 0.8;
