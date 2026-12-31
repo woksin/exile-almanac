@@ -1,5 +1,5 @@
 {
-  "SourceRevision": "17798a6cbe0079ad36cc5be52c964e2d55085d47",
+  "SourceRevision": "10b2a550f002d889411a878fef48f4babf9cfedc",
   "Files": [
     {
       "Source": "agents/browser-operator.md",
@@ -254,7 +254,7 @@
     {
       "Source": "harnesses/cursor/hooks.json",
       "Destination": "harnesses/cursor/hooks.json",
-      "Hash": "1A7F98878852CA8B5F81F83E19DA666242C7B1B58C0A49D5DDB7C3C694DCE8C5"
+      "Hash": "7F67ED83D822607694E7DB579B8B66BC890084602312A3F526103C56567BC098"
     },
     {
       "Source": "harnesses/cursor/hooks.mjs",
@@ -584,7 +584,7 @@
     {
       "Source": "hooks/scripts/cratis-guard-writes.sh",
       "Destination": "hooks/scripts/cratis-guard-writes.sh",
-      "Hash": "9C8379103D57A16B97F091DE618F404884EC3915D4102AFD7721AF1351F6ED9A"
+      "Hash": "E8349DEA960FB87F1DF7984EB2E695393D206A35DAABDF6A04CC3F8E123E9329"
     },
     {
       "Source": "hooks/scripts/cratis-pattern-scan.sh",
@@ -4028,6 +4028,12 @@
       "PreserveExisting": false
     },
     {
+      "Path": ".cursor/hooks.json",
+      "Target": "../.cratis/ai/harnesses/cursor/hooks.json",
+      "IsDirectory": false,
+      "PreserveExisting": true
+    },
+    {
       "Path": ".cursor/rules",
       "Target": "../.cratis/ai/harnesses/cursor/rules",
       "IsDirectory": true,
@@ -4098,6 +4104,12 @@
       "Target": "../.cratis/ai/harnesses/opencode/agents",
       "IsDirectory": true,
       "PreserveExisting": false
+    },
+    {
+      "Path": ".opencode/plugins/cratis-ai.js",
+      "Target": "../../.cratis/ai/harnesses/opencode/plugins/cratis-ai.js",
+      "IsDirectory": false,
+      "PreserveExisting": true
     },
     {
       "Path": ".opencode/skills",
@@ -4227,5 +4239,6 @@
   "McpExtensions": [
     "pi/screenplay"
   ],
+  "WrittenByCli": "3.196.0",
   "FileHashVersion": 2
 }
