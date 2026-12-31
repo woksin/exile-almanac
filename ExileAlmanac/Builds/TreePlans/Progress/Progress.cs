@@ -41,7 +41,7 @@ public record TreePlanProgress(Guid Id, int Taken, int Planned, int Version)
     /// <param name="plan">The plan.</param>
     /// <param name="tree">The tree by the log.</param>
     /// <returns>The passives, in the plan's order.</returns>
-    public static int[] ByLog(TreePlan plan, LoggedTree tree)
+    internal static int[] ByLog(TreePlan plan, LoggedTree tree)
     {
         var picked = tree.Order.Where(click => click.At > plan.KeptAt).Select(click => click.Passive).ToHashSet();
         return [.. plan.Planned.Where(planned => CharacterTree.Spot(planned.Id) is { } spot && picked.Contains(spot)).Select(planned => planned.Id)];

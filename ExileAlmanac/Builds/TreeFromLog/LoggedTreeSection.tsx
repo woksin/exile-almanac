@@ -8,8 +8,7 @@ import { buildScene, loadTree, type TreeData, type TreeNode } from '../Growing/t
 import { describeNode, TreeCanvas } from '../Growing/TreeCanvas';
 import { PassiveNames } from '../PassiveNames';
 import { DoubtKind } from './DoubtKind';
-import { type LoggedTree, TreeByLog } from './TreeFromLog';
-import type { LoggedTreeStep } from './LoggedTreeStep';
+import { type LoggedTree, type LoggedTreeStep, TreeByLog } from './TreeFromLog';
 
 const nowhere = '00000000-0000-0000-0000-000000000000';
 const counted = (count: number, one: string, many: string) => `${formatWhole(count)} ${count === 1 ? one : many}`;
