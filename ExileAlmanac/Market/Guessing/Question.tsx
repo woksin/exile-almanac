@@ -23,6 +23,42 @@ const RealPrice = ({ line, money }: { line: PriceLine; money: Money }) => (
     </li>
 );
 
+const markOf = (right: boolean, isChosen: boolean) => {
+    if (right) return isChosen ? '✓ Your answer, right' : '✓ Right answer';
+    return isChosen ? '✗ Your answer' : '';
+};
+
+const Choice = ({ question, index, text, chosen, onChoose }: { question: PriceQuestion; index: number; text: string; chosen?: number; onChoose: (index: number) => void }) => {
+    const right = isRight(question, index);
+    const mark = chosen === undefined ? '' : markOf(right, index === chosen);
+    const good = index === 0 ? question.first : question.second;
+    return (
+        <li>
+            <button type='button' className={mark && (right ? 'right' : 'wrong')} disabled={chosen !== undefined} onClick={() => onChoose(index)}>
+                <kbd aria-hidden='true'>{index + 1}</kbd>
+                <span>{text}{question.kind === QuestionKind.worthMore && <small>{categoryLabel(good.category)}</small>}</span>
+                {mark && <em>{mark}</em>}
+            </button>
+        </li>
+    );
+};
+
+const steps: Record<string, number | undefined> = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
+
+/** Moves the focus along the choices; from outside them it goes to the first or the last. */
+const moveFocus = (list: HTMLElement | null, step: number) => {
+    const buttons = [...list?.querySelectorAll('button') ?? []];
+    const current = buttons.findIndex(button => button === document.activeElement);
+    const from = current < 0 && step < 0 ? 0 : current;
+    buttons[(from + step + buttons.length) % buttons.length]?.focus();
+};
+
+const resultOf = (question: PriceQuestion, chosen: number) => {
+    if (isRight(question, chosen)) return `Right. ${answerOf(question)}`;
+    const wrongBy = question.kind === QuestionKind.howMany ? ` Your range was at least ${formatAmount(question.timesOff[chosen])} times off.` : '';
+    return `Not this time. ${answerOf(question)}${wrongBy}`;
+};
+
 interface QuestionProps {
     question: PriceQuestion;
     number: number;
@@ -46,22 +82,12 @@ export const Question = ({ question, number, of, money, onNext }: QuestionProps)
         if (answered || event.altKey || event.ctrlKey || event.metaKey) return;
         const digit = Number(event.key);
         if (digit >= 1 && digit <= choices.length) { event.preventDefault(); setChosen(digit - 1); return; }
-        const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[event.key];
+        const step = steps[event.key];
         if (!step) return;
         event.preventDefault();
-        const buttons = [...choiceList.current?.querySelectorAll('button') ?? []];
-        const current = buttons.findIndex(button => button === document.activeElement);
-        const next = current < 0 ? (step > 0 ? 0 : buttons.length - 1) : (current + step + buttons.length) % buttons.length;
-        buttons[next]?.focus();
+        moveFocus(choiceList.current, step);
     };
 
-    const markOf = (choice: number) => {
-        if (!answered) return '';
-        if (isRight(question, choice)) return choice === chosen ? '✓ Your answer, right' : '✓ Right answer';
-        return choice === chosen ? '✗ Your answer' : '';
-    };
-
-    const wrongBy = answered && !comparing && !isRight(question, chosen) ? ` Your range was at least ${formatAmount(question.timesOff[chosen])} times off.` : '';
     return (
         <section className='section guess' aria-labelledby={`${aboutId}-title`} onKeyDown={press}>
             <p className='quiet'>Question {number} of {of}</p>
@@ -70,20 +96,9 @@ export const Question = ({ question, number, of, money, onNext }: QuestionProps)
             </h2>
             {!comparing && <p id={aboutId} className='guess-good'>{question.first.name} <small>{categoryLabel(question.first.category)}</small></p>}
             <ol ref={choiceList} className='guess-choices'>
-                {choices.map((choice, index) => {
-                    const mark = markOf(index);
-                    return (
-                        <li key={choice}>
-                            <button type='button' className={mark && (isRight(question, index) ? 'right' : 'wrong')} disabled={answered} onClick={() => setChosen(index)}>
-                                <kbd aria-hidden='true'>{index + 1}</kbd>
-                                <span>{choice}{comparing && <small>{categoryLabel((index === 0 ? question.first : question.second).category)}</small>}</span>
-                                {mark && <em>{mark}</em>}
-                            </button>
-                        </li>
-                    );
-                })}
+                {choices.map((text, index) => <Choice key={text} question={question} index={index} text={text} chosen={chosen} onChoose={setChosen} />)}
             </ol>
-            <p role='status' className='guess-result'>{answered && `${isRight(question, chosen) ? 'Right.' : 'Not this time.'} ${answerOf(question)}${wrongBy}`}</p>
+            <p role='status' className='guess-result'>{answered && resultOf(question, chosen)}</p>
             {answered ? (
                 <>
                     <ul className='guess-prices'>
