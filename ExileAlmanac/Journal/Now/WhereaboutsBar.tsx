@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { NoteHere } from '../../Campaign/Levelling/NoteHere';
+import { CurrentShownPlay } from '../../Demo/Showing/Showing';
 import { kindStyle } from '../../Ui/areaKinds';
 import { formatDateTime, formatDuration, plural } from '../../Ui/format';
 import { useNow } from '../../Ui/useNow';
@@ -7,8 +8,10 @@ import { CurrentWhereabouts } from './Now';
 
 export const WhereaboutsBar = () => {
     const [result] = CurrentWhereabouts.use();
+    const [shown] = CurrentShownPlay.use();
     const now = useNow();
     const here = result.data?.[0];
+    if (!here && shown.data?.invented) return null;
     if (!here) {
         return <div className='whereabouts'>{!result.isPerforming && <span>Nothing recorded yet. <Link to='/log'>Point the almanac at your game log</Link></span>}</div>;
     }

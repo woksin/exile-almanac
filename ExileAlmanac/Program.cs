@@ -2,6 +2,7 @@ using Cratis.Arc;
 using Cratis.Chronicle;
 using ExileAlmanac.Demo;
 using ExileAlmanac.Demo.Filling;
+using ExileAlmanac.Demo.Showing;
 using ExileAlmanac.Journal.LogFile.Following;
 using ExileAlmanac.Journal.LogFile.Importing;
 using ExileAlmanac.Keeping.Exporting;
@@ -29,6 +30,7 @@ builder.Services.PostConfigure<ArcOptions>(o => o.Query.AllowedWebSocketOrigins 
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton(demo);
+builder.Services.AddSingleton<DemoProgress>();
 if (demo.On)
     builder.Services.AddHostedService<DemoFiller>();
 builder.Services.AddSingleton<LogLibrary>();

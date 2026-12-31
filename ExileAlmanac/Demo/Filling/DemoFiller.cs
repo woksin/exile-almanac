@@ -6,6 +6,7 @@ using ExileAlmanac.Atlas.Bosses;
 using ExileAlmanac.Atlas.Bosses.Winning;
 using ExileAlmanac.Atlas.Runs.Noting;
 using ExileAlmanac.Campaign.Levelling.Noting;
+using ExileAlmanac.Demo.Showing;
 using ExileAlmanac.Gear.Keeping;
 using ExileAlmanac.Gear.PuttingOn;
 using ExileAlmanac.Gear.Resistances.Sources;
@@ -40,7 +41,7 @@ namespace ExileAlmanac.Demo.Filling;
 /// with something it looks for before it starts, so another start adds nothing.
 /// </summary>
 public sealed class DemoFiller(
-    IServiceScopeFactory scopes, LogLibrary library, PriceBoard board, TimeProvider clock, IHostApplicationLifetime lifetime, ILogger<DemoFiller> logger) : BackgroundService
+    IServiceScopeFactory scopes, LogLibrary library, PriceBoard board, DemoProgress progress, TimeProvider clock, IHostApplicationLifetime lifetime, ILogger<DemoFiller> logger) : BackgroundService
 {
     internal static readonly Guid Plan = Id("plan");
     internal static readonly Guid LastSale = Id($"sale {InventedItems.Sales.Length - 1}");
@@ -67,6 +68,7 @@ public sealed class DemoFiller(
 
         if (!(await All<SessionPlan>()).Any(plan => plan.Id.Value == Plan))
             await WriteDownPlay(path, moment, cancellationToken);
+        progress.Reach(DemoStep.WaitingForPrices);
         if (!(await All<Sale>()).Any(sale => sale.Id.Value == LastSale))
             await Trade(cancellationToken);
     }
@@ -93,6 +95,7 @@ public sealed class DemoFiller(
         try
         {
             await Fill(cancellationToken);
+            progress.Reach(DemoStep.Written);
             return true;
         }
         catch (Exception error) when (!cancellationToken.IsCancellationRequested)

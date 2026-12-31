@@ -1,6 +1,8 @@
 using Cratis.Arc.Commands;
 using Cratis.Chronicle.ReadModels;
+using ExileAlmanac.Demo;
 using ExileAlmanac.Demo.Filling;
+using ExileAlmanac.Demo.Showing;
 using ExileAlmanac.Journal.LogFile.Choosing;
 using ExileAlmanac.Journal.LogFile.Following;
 using ExileAlmanac.Journal.Plans.Listing;
@@ -19,6 +21,7 @@ public class when_the_almanac_is_filled_already : Specification
     readonly ICommandPipeline _pipeline = Substitute.For<ICommandPipeline>();
     LogLibrary _library = null!;
     PriceBoard _board = null!;
+    readonly DemoProgress _progress = new(new(true));
     ServiceProvider _services = null!;
     DemoFiller _filler = null!;
 
@@ -32,7 +35,7 @@ public class when_the_almanac_is_filled_already : Specification
         var scopes = _services.GetRequiredService<IServiceScopeFactory>();
         _library = new(scopes, TimeProvider.System, NullLogger<LogLibrary>.Instance);
         _board = new();
-        _filler = new(scopes, _library, _board, TimeProvider.System, Substitute.For<IHostApplicationLifetime>(), NullLogger<DemoFiller>.Instance);
+        _filler = new(scopes, _library, _board, _progress, TimeProvider.System, Substitute.For<IHostApplicationLifetime>(), NullLogger<DemoFiller>.Instance);
     }
 
     Task Because() => _filler.Fill(CancellationToken.None);
@@ -46,6 +49,7 @@ public class when_the_almanac_is_filled_already : Specification
         _filler.Dispose();
         _library.Dispose();
         _board.Dispose();
+        _progress.Dispose();
         _services.Dispose();
     }
 }
