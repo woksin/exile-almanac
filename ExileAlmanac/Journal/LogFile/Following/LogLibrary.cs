@@ -20,7 +20,14 @@ public enum LogState
 /// <param name="Path">The followed path, or empty.</param>
 /// <param name="ReadAt">When new lines were last read.</param>
 /// <param name="Names">Every name the logs mention.</param>
-public record LogStatus(LogState State, string Path, DateTimeOffset? ReadAt, MentionedName[] Names);
+public record LogStatus(LogState State, string Path, DateTimeOffset? ReadAt, MentionedName[] Names)
+{
+    /// <summary>Gets the check for the file being followed.</summary>
+    public LogCheck? FollowedCheck { get; init; }
+
+    /// <summary>Gets the check for the last uploaded file.</summary>
+    public LogCheck? ImportedCheck { get; init; }
+}
 
 /// <summary>
 /// Holds the logs read since the application started and records what they say. Names stay in memory only, so a party
@@ -30,6 +37,7 @@ public sealed class LogLibrary(IServiceScopeFactory scopes, TimeProvider clock, 
 {
     static readonly TimeSpan _quietBeforeEnd = TimeSpan.FromMinutes(15);
     readonly SemaphoreSlim _recording = new(1, 1);
+    readonly Lock _statusChanges = new();
     readonly BehaviorSubject<LogStatus> _status = new(new(LogState.NotChosen, string.Empty, null, []));
     LogReader? _followed;
     LogReader? _imported;
@@ -46,7 +54,10 @@ public sealed class LogLibrary(IServiceScopeFactory scopes, TimeProvider clock, 
     {
         _followed = reader;
         await Record(reader, null, cancellationToken);
-        _status.OnNext(new(LogState.Following, path, clock.GetUtcNow(), Names()));
+        Publish(status => status with
+        {
+            State = LogState.Following, Path = path, ReadAt = clock.GetUtcNow(), Names = Names(), FollowedCheck = reader.Check
+        });
     }
 
     /// <summary>Takes in a log handed over by the player and records it.</summary>
@@ -57,7 +68,7 @@ public sealed class LogLibrary(IServiceScopeFactory scopes, TimeProvider clock, 
     {
         _imported = reader;
         await Record(reader, null, cancellationToken);
-        _status.OnNext(_status.Value with { Names = Names() });
+        Publish(status => status with { Names = Names(), ImportedCheck = reader.Check });
     }
 
     /// <summary>Goes through the logs again after a name was claimed, to add what was left out about it.</summary>
@@ -77,8 +88,10 @@ public sealed class LogLibrary(IServiceScopeFactory scopes, TimeProvider clock, 
     {
         if (state == LogState.NotChosen)
             _followed = null;
-        if (_status.Value.State != state || _status.Value.Path != path)
-            _status.OnNext(_status.Value with { State = state, Path = path, Names = Names() });
+        Publish(status => status.State == state && status.Path == path ? status : status with
+        {
+            State = state, Path = path, Names = Names(), FollowedCheck = path == status.Path ? status.FollowedCheck : null
+        });
     }
 
     /// <inheritdoc/>
@@ -86,6 +99,17 @@ public sealed class LogLibrary(IServiceScopeFactory scopes, TimeProvider clock, 
     {
         _recording.Dispose();
         _status.Dispose();
+    }
+
+    void Publish(Func<LogStatus, LogStatus> change)
+    {
+        lock (_statusChanges)
+        {
+            var current = _status.Value;
+            var next = change(current);
+            if (next != current)
+                _status.OnNext(next);
+        }
     }
 
     MentionedName[] Names() =>

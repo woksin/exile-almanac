@@ -9,6 +9,7 @@ import { ChooseLogFile } from './Choosing/Choosing';
 import { CurrentLogFollowing, type LogFollowing } from './Following/Following';
 import { LogState } from './Following/LogState';
 import { ForgetLogFile } from './Forgetting/Forgetting';
+import { LogCheckSection } from './Reading/LogCheckSection';
 
 const usualPlaces = [
     ['Steam', 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt'],
@@ -70,7 +71,7 @@ const ImportForm = () => {
             }
             if (!response.ok) throw new Error();
             const { sessions, names } = await response.json() as { sessions: number; names: unknown[] };
-            setMessage(sessions === 0 ? 'That file has no areas in it. Is it Path of Exile 2’s Client.txt, from the English game?' : `Read ${plural(sessions, 'session')} and ${plural(names.length, 'character name')}.`);
+            setMessage(sessions === 0 ? 'No play was recognized in that file. Check that it is Path of Exile 2’s Client.txt.' : `Read ${plural(sessions, 'session')} and ${plural(names.length, 'character name')}.`);
         } catch {
             setMessage('The file could not be read. Check that it is under 1 GB and try again.');
         } finally {
@@ -122,6 +123,7 @@ export const LogPage = () => {
                 )}
                 <div style={{ marginTop: '1.25rem' }}><ImportForm /></div>
             </Section>
+            <LogCheckSection followed={status?.followedCheck} imported={status?.importedCheck} loading={following.isPerforming} failed={following.hasExceptions || !following.isAuthorized} />
             <Section title='Which characters are yours?' note='Levels, deaths and rewards are only recorded for characters you pick.'>
                 {!status?.names?.length ? <p className='quiet'>Names appear here once a log has been read.</p> : (
                     <div className='table-scroll'>
