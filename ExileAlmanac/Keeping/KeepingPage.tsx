@@ -17,7 +17,7 @@ export const KeepingPage = () => (
                 <ul className='facts' style={{ maxWidth: '65ch' }}>
                     <li>Everything is stored on this machine, in Chronicle, the event store the almanac runs beside itself.</li>
                     <li>If you started the almanac as the README describes, that is a Docker volume with a name that ends in <code>chronicle-data</code>. You can find it with <code>docker volume ls</code>. Removing that volume removes your history.</li>
-                    <li>A few settings stay in this browser only: the currency prices are shown in, the prices in your loot filter, and the day your league story starts. They are not in the file.</li>
+                    <li>A few settings stay in this browser only: the currency prices are shown in, the prices in your loot filter, and the day your league story counts from. They are not in the file.</li>
                     <li>Your game log is only read, never changed or moved. You choose it on the <Link to='/log'>Game log</Link> page.</li>
                 </ul>
             </Section>

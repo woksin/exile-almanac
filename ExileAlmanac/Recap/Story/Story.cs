@@ -127,6 +127,9 @@ public record LeagueStory(
     DayPlayed[] Days, DayPlayed? BestDay, DayPlayed? WorstDay, PlaceSeen? First, PlaceSeen? Last, FavouritePlace? Favourite, DeadliestPlace? Deadliest, LongestSession? Longest,
     Climb[] Climbs, RichestCount? Richest, BestSale? Sale, DearestCraft? Craft, PriceMeanwhile? Divine, PriceMeanwhile? Mirror)
 {
+    /// <summary>Stands for the league with the latest count, sale, craft or price, for when none is chosen.</summary>
+    internal const string Latest = "latest";
+
     const string MirrorOfKalandra = "CurrencyDuplicate";
     const int FewestDays = 3;
     const int FewestSessions = 3;
@@ -135,7 +138,7 @@ public record LeagueStory(
     const int Hour = 3600;
 
     /// <summary>The story so far; empty until something was played.</summary>
-    /// <param name="league">The league whose prices, counts, sales and crafts belong to it.</param>
+    /// <param name="league">The league whose prices, counts, sales and crafts belong to it; "latest" takes the one with the latest of those.</param>
     /// <param name="since">Count from this moment, in seconds since 1970; 0 counts everything.</param>
     /// <param name="models">The read models.</param>
     /// <returns>At most one, again after every change.</returns>
@@ -152,6 +155,9 @@ public record LeagueStory(
             return [];
 
         PriceList[] prices = [.. lists];
+        if (league == Latest)
+            league = LatestOf(ledgers, sales, crafts, prices);
+
         MapRun[] runs = [.. MapRun.Build(visits, [], [])];
         Visit[] outside = [.. visits.Where(visit => visit.Area.Kind is not (AreaKind.Town or AreaKind.Hideout))];
         var from = visits[0].EnteredAt;
@@ -174,6 +180,15 @@ public record LeagueStory(
                 Meanwhile(Quotes.History(prices, league, Goods.Divine), from), Meanwhile(mirror, from))
         ];
     }
+
+    // What the player recorded says more about which league they play than the prices that were collected.
+    static string LatestOf(IEnumerable<VaultLedger> ledgers, IEnumerable<Sale> sales, IEnumerable<Craft> crafts, PriceList[] prices) =>
+        ledgers.Where(ledger => ledger.Counts.Length > 0).Select(ledger => (League: ledger.Id.Value, ledger.Counts[^1].At))
+            .Concat(sales.Select(sale => (sale.League, At: sale.ClosedAt ?? sale.Asked[^1].At)))
+            .Concat(crafts.Select(craft => (craft.League, At: craft.FinishedAt ?? craft.StartedAt)))
+            .OrderByDescending(used => used.At).Select(used => used.League).FirstOrDefault()
+        ?? prices.OrderByDescending(list => list.Items.SelectMany(item => item.Recent).Select(point => point.At).DefaultIfEmpty().Max()).FirstOrDefault()?.League
+        ?? string.Empty;
 
     static DayPlayed[] DaysOf(Visit[] visits, MapRun[] runs)
     {
