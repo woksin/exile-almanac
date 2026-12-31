@@ -1,6 +1,7 @@
 using ExileAlmanac.Journal.Characters;
 using ExileAlmanac.Journal.LogFile.RecognisingDeaths;
 using ExileAlmanac.Journal.Sessions.Listing;
+using ExileAlmanac.Journal.Sessions.PassiveClicks;
 
 namespace ExileAlmanac.Journal.Sessions.Recording;
 
@@ -41,13 +42,19 @@ public record RecordPlay(PlaySessionId SessionId, DateTimeOffset StartedAt, Play
     /// <summary>Gets any additional deaths recognised with that wording.</summary>
     public PlayEntry[] RecognisedDeaths { get; init; } = [];
 
-    public IEnumerable<object> Handle(PlaySession? session)
+    /// <summary>Gets the clicks on the passive tree, in the log's order.</summary>
+    public PassiveClick[] PassiveClicks { get; init; } = [];
+
+    public IEnumerable<object> Handle(PlaySession? session, SessionPassiveClicks? clicked)
     {
         var events = new List<object>();
         if (session is null)
             events.Add(new PlaySessionStarted(StartedAt));
 
         events.AddRange(Entries.Where(entry => session?.HasNative(entry) is not true).Select(ToEvent));
+        events.AddRange(SessionPassiveClicks.NewOf(PassiveClicks, clicked).Select(click => click.TakenBack
+            ? (object)new PassiveTakenBack(click.PassiveId, click.Name, click.At)
+            : new PassivePicked(click.PassiveId, click.Name, click.At)));
 
         if (DeathLineId is { } lineId)
         {
@@ -86,6 +93,12 @@ public class RecordPlayValidator : CommandValidator<RecordPlay>
         {
             entry.RuleFor(value => value.Kind).Equal(PlayEntryKind.Death);
             entry.RuleFor(value => value.Subject).NotEmpty().MaximumLength(128);
+        });
+        RuleFor(command => command.PassiveClicks).NotNull();
+        RuleForEach(command => command.PassiveClicks).ChildRules(click =>
+        {
+            click.RuleFor(value => value.PassiveId).NotEmpty().MaximumLength(100);
+            click.RuleFor(value => value.Name).NotNull().MaximumLength(200);
         });
         RuleForEach(command => command.Entries).ChildRules(entry =>
         {

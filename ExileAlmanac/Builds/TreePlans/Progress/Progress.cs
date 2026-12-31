@@ -1,4 +1,5 @@
 using ExileAlmanac.Builds.Listing;
+using ExileAlmanac.Builds.TreeFromLog;
 using ExileAlmanac.Builds.TreePlans.Listing;
 
 namespace ExileAlmanac.Builds.TreePlans.Progress;
@@ -11,13 +12,16 @@ namespace ExileAlmanac.Builds.TreePlans.Progress;
 [ReadModel]
 public record TreePlanProgress(Guid Id, int Taken, int Planned, int Version)
 {
+    /// <summary>Gets the passives of its route that were picked after the plan was kept, going by the clicks in the game log.</summary>
+    public int[] PickedByLog { get; init; } = [];
+
     /// <summary>The progress of every plan for a character.</summary>
     /// <param name="character">The character.</param>
     /// <param name="models">The read models.</param>
     /// <returns>The progress, again after every change.</returns>
     public static ISubject<IEnumerable<TreePlanProgress>> ProgressOfCharacter(string character, IReadModels models) =>
-        models.Observe<TreePlan>().CombineLatest(models.Observe<BuildVersion>(), (plans, versions) => (IEnumerable<TreePlanProgress>)[.. plans
-            .Where(plan => plan.Character == character).Select(plan => Of(plan, versions))]).AsLiveQuery();
+        models.Observe<TreePlan>().CombineLatest(models.Observe<BuildVersion>(), LoggedTree.Observe(character, models), (plans, versions, tree) => (IEnumerable<TreePlanProgress>)[.. plans
+            .Where(plan => plan.Character == character).Select(plan => Of(plan, versions) with { PickedByLog = ByLog(plan, tree) })]).AsLiveQuery();
 
     /// <summary>Finds the version saved after the plan that has most of it, the first of them when several have as much.</summary>
     /// <param name="plan">The plan.</param>
@@ -31,6 +35,16 @@ public record TreePlanProgress(Guid Id, int Taken, int Planned, int Version)
             .Select(numbered => (numbered.Number, Taken: TakenBy(plan, numbered.Version)))
             .OrderByDescending(numbered => numbered.Taken).ThenBy(numbered => numbered.Number).FirstOrDefault();
         return new(plan.Id.Value, best.Taken, plan.Planned.Length, best.Taken > 0 ? best.Number : 0);
+    }
+
+    /// <summary>Finds the planned passives that the log says were picked since the plan was kept and are still in the tree.</summary>
+    /// <param name="plan">The plan.</param>
+    /// <param name="tree">The tree by the log.</param>
+    /// <returns>The passives, in the plan's order.</returns>
+    public static int[] ByLog(TreePlan plan, LoggedTree tree)
+    {
+        var picked = tree.Order.Where(click => click.At > plan.KeptAt).Select(click => click.Passive).ToHashSet();
+        return [.. plan.Planned.Where(planned => CharacterTree.Spot(planned.Id) is { } spot && picked.Contains(spot)).Select(planned => planned.Id)];
     }
 
     static int TakenBy(TreePlan plan, BuildVersion version)

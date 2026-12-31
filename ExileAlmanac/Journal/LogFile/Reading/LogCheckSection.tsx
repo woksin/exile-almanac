@@ -12,7 +12,9 @@ const lineNames: Record<LogLineKind, string> = {
     [LogLineKind.areaName]: 'Area name',
     [LogLineKind.level]: 'Level reached',
     [LogLineKind.death]: 'Death',
-    [LogLineKind.reward]: 'Reward'
+    [LogLineKind.reward]: 'Reward',
+    [LogLineKind.passivePicked]: 'Passive picked',
+    [LogLineKind.passiveTakenBack]: 'Passive taken back'
 };
 
 const findingText = ({ kind, line, sessions }: LogFinding) => {

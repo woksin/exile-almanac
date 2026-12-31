@@ -24,7 +24,9 @@ public enum LogLineKind
     AreaName,
     Level,
     Death,
-    Reward
+    Reward,
+    PassivePicked,
+    PassiveTakenBack
 }
 
 /// <summary>The reason to question how a log was read.</summary>

@@ -4,6 +4,7 @@ using ExileAlmanac.Journal.Characters.Listing;
 using ExileAlmanac.Journal.LogFile.Reading;
 using ExileAlmanac.Journal.LogFile.RecognisingDeaths;
 using ExileAlmanac.Journal.Sessions;
+using ExileAlmanac.Journal.Sessions.PassiveClicks;
 using ExileAlmanac.Journal.Sessions.Recording;
 
 namespace ExileAlmanac.Journal.LogFile.Following;
@@ -204,6 +205,7 @@ public sealed class LogLibrary(IServiceScopeFactory scopes, TimeProvider clock, 
             var line = await DeathLineChoice.Current(models);
             var deaths = (line?.Wording is { } wording ? reader.RecognisedDeaths(wording, own) : []).ToLookup(notice => notice.StartedAt);
             var recorded = (await models.GetInstances<Sessions.Listing.PlaySession>()).ToDictionary(session => session.Id.Value);
+            var clicked = (await models.GetInstances<SessionPassiveClicks>()).ToDictionary(session => session.Id.Value);
             foreach (var session in reader.Sessions)
             {
                 var id = PlaySessionId.For(session.StartedAt);
@@ -215,14 +217,16 @@ public sealed class LogLibrary(IServiceScopeFactory scopes, TimeProvider clock, 
                 ];
                 PlayEntry[] learned = [.. deaths[session.StartedAt].Select(notice => new PlayEntry(PlayEntryKind.Death, notice.At, notice.Name))
                     .Where(death => known?.HasNative(death) is not true && (known?.DeathLineId != line?.LineId || known?.RecognisedDeaths.Contains(death) is not true)).Distinct()];
+                // The line names nobody. The client only writes the player's own clicks, so they wait until a character is claimed.
+                PassiveClick[] clicks = own.Count == 0 ? [] : SessionPassiveClicks.NewOf(session.PassiveClicks, clicked.GetValueOrDefault(id.Value));
                 var over = !session.IsLast || clock.GetUtcNow() - session.LastSeenAt > _quietBeforeEnd;
                 DateTimeOffset? ended = over && known?.EndedAt != session.LastSeenAt ? session.LastSeenAt : null;
-                if (entries.Length == 0 && learned.Length == 0 && ended is null)
+                if (entries.Length == 0 && learned.Length == 0 && clicks.Length == 0 && ended is null)
                     continue;
 
                 var result = await pipeline.Execute(new RecordPlay(id, session.StartedAt, entries, ended)
                 {
-                    DeathLineId = line?.LineId, RecognisedDeaths = learned
+                    DeathLineId = line?.LineId, RecognisedDeaths = learned, PassiveClicks = session.PassiveClicks is { Count: > 0 } all && clicks.Length > 0 ? [.. all] : []
                 }, cancellationToken: cancellationToken);
                 if (!result.IsSuccess)
                     LogLibraryMessages.SessionNotRecorded(logger, session.StartedAt);

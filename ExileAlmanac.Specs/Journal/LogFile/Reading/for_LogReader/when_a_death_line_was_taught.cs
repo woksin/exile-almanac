@@ -49,7 +49,7 @@ public class when_a_death_line_was_taught : Specification
         {
             DeathLineId = choice.LineId,
             RecognisedDeaths = [.. deaths.Select(death => new PlayEntry(PlayEntryKind.Death, death.At, death.Name))]
-        }.Handle(prior).Single();
+        }.Handle(prior, null).Single();
         var after = PlaySession.Reduce(recorded, prior)!;
         var takenBack = (RecognisedDeathsTakenBack)new TakeBackRecognisedDeaths(id, choice.LineId).Handle(after).Single();
 

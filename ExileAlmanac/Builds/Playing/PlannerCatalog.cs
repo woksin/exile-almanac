@@ -20,6 +20,7 @@ static partial class PlannerCatalog
     }.ToFrozenDictionary(StringComparer.Ordinal);
 
     internal static string? Passive(int number) => _passives.GetValueOrDefault(number)?[0];
+    internal static IEnumerable<(int Number, string Id, string Name)> Passives => _passives.Select(passive => (passive.Key, passive.Value[0], passive.Value[1]));
     internal static string? GemKind(string? id) => id is null ? null : _gems.GetValueOrDefault(id);
     internal static string? Inventory(string slot) => _inventory.GetValueOrDefault(slot);
     internal static string? Ascendancy(string name) => _ascendancies.GetValueOrDefault(name);
