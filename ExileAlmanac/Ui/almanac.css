@@ -77,8 +77,22 @@ h1, h2, h3 { font-family: var(--display); font-weight: 400; text-wrap: balance; 
 
 /* Shell */
 .shell { display: grid; grid-template-columns: 13.5rem minmax(0, 1fr); min-height: 100vh; }
-.rail { position: sticky; top: 0; height: 100vh; overflow-y: auto; box-sizing: border-box; padding: 1.25rem 0 1rem; border-right: 1px solid var(--rule); display: flex; flex-direction: column; gap: 1.1rem; }
-.rail-name { font-family: var(--display); font-size: 1.55rem; line-height: 1; padding: 0 1.25rem 0.4rem; color: var(--chalk); text-decoration: none; }
+.rail { position: sticky; top: 0; height: 100vh; box-sizing: border-box; padding: 1.25rem 0 0; border-right: 1px solid var(--rule); display: flex; flex-direction: column; gap: 0.9rem; }
+.rail-bar { display: flex; flex-direction: column; gap: 0.6rem; padding: 0 1.25rem; }
+.rail-button { font: inherit; color: var(--chalk); background: var(--ink-0); border: 1px solid #6b8193; border-radius: 3px; padding: 0.35rem 0.6rem; cursor: pointer; }
+.rail-button:hover { background: var(--ink-2); }
+.rail-find { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; }
+.rail-find kbd { font: inherit; font-size: 0.85rem; color: var(--chalk-2); }
+.rail-toggle { display: none; }
+/* The shade at the top or bottom edge says there is more to scroll to; the covers, which move with the list, hide it at the ends. */
+.rail-menu { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; display: flex; flex-direction: column; gap: 1.1rem; padding-bottom: 1rem;
+    background:
+        linear-gradient(var(--ink-0) 40%, transparent) top / 100% 2.5rem no-repeat local,
+        linear-gradient(transparent, var(--ink-0) 60%) bottom / 100% 2.5rem no-repeat local,
+        linear-gradient(var(--rule-strong), transparent) top / 100% 0.9rem no-repeat scroll,
+        linear-gradient(transparent, var(--rule-strong)) bottom / 100% 0.9rem no-repeat scroll; }
+.rail-menu > * { flex: none; }
+.rail-name { font-family: var(--display); font-size: 1.55rem; line-height: 1; color: var(--chalk); text-decoration: none; }
 .rail h2 { font-family: var(--text); font-size: 0.85rem; color: var(--chalk-3); padding: 0 1.25rem 0.2rem; }
 .rail a.rail-link { display: block; padding: 0.28rem 1.25rem; color: var(--chalk-2); text-decoration: none; font-size: 1.05rem; border-left: 3px solid transparent; }
 .rail a.rail-link:hover { color: var(--chalk); background: var(--ink-1); }
@@ -145,13 +159,15 @@ svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
 
 @media (max-width: 860px) {
     .shell { grid-template-columns: minmax(0, 1fr); }
-    .rail { position: static; height: auto; flex-direction: row; flex-wrap: nowrap; overflow-x: auto; align-items: center; gap: 0.25rem; padding: 0.6rem 0.75rem; border-right: 0; border-bottom: 1px solid var(--rule); }
-    .rail-name { padding: 0 0.75rem 0 0; white-space: nowrap; font-size: 1.3rem; }
-    .rail section { display: flex; }
-    .rail h2, .rail footer { display: none; }
+    .rail { position: static; height: auto; padding: 0; gap: 0; border-right: 0; border-bottom: 1px solid var(--rule); }
+    .rail-bar { flex-direction: row; align-items: center; gap: 0.5rem; padding: 0.6rem 0.75rem; }
+    .rail-name { margin-right: auto; white-space: nowrap; font-size: 1.3rem; }
+    .rail-find kbd { display: none; }
+    .rail-toggle { display: block; }
+    .rail-menu { display: none; }
+    .rail-menu.open { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 1rem 0.5rem; overflow: visible; padding: 0.75rem 0 1rem; border-top: 1px solid var(--rule); background: none; }
+    .rail footer { display: none; }
     .page-foot { display: block; padding: 1.5rem 1rem; color: var(--chalk-2); font-size: 0.8rem; }
-    .rail a.rail-link { padding: 0.4rem 0.6rem; border-left: 0; border-bottom: 3px solid transparent; white-space: nowrap; }
-    .rail a.rail-link.active { border-bottom-color: var(--verdigris); }
     .page, .whereabouts { padding-left: 1rem; padding-right: 1rem; }
     .page-head h1 { font-size: 2rem; }
     .columns.wide-first { grid-template-columns: minmax(0, 1fr); }
@@ -188,3 +204,13 @@ code { font-size: 0.92em; background: var(--ink-2); padding: 0.1em 0.35em; borde
 .hour-bars .track span { flex: 1; background: var(--verdigris); }
 .hour-bars .hour { display: block; height: 1.4rem; font-size: 0.8rem; color: var(--chalk-2); white-space: nowrap; }
 .section > p + .table-scroll { margin-top: 0.9rem; }
+
+.find { display: grid; gap: 0.5rem; }
+.find input { width: 100%; }
+.find-note { color: var(--chalk-2); font-size: 0.95rem; }
+.find-list { list-style: none; margin: 0; padding: 0; max-height: min(24rem, 55vh); overflow-y: auto; }
+.find-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.4rem 0.6rem; border-left: 3px solid transparent; cursor: pointer; }
+.find-list li[aria-selected='true'] { background: var(--ink-2); border-left-color: var(--verdigris); }
+.find-name { min-width: 0; overflow-wrap: anywhere; }
+.find-name small { color: var(--chalk-2); font-size: 0.9rem; margin-left: 0.6rem; }
+.find-kind { color: var(--chalk-3); font-size: 0.85rem; white-space: nowrap; }

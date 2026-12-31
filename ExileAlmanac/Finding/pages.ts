@@ -1,0 +1,80 @@
+import { navigation } from '../Layout/navigation';
+
+export interface FoundPage { path: string; label: string; group: string }
+
+export const pages: FoundPage[] = navigation.flatMap(group => group.items.map(item => ({ ...item, group: group.title })));
+
+/** Other words a player might type when looking for a page. */
+const words: Record<string, string[]> = {
+    '/': ['home', 'start', 'dashboard'],
+    '/sessions': ['history', 'play time', 'played'],
+    '/characters': ['levels', 'class', 'my characters'],
+    '/campaign': ['acts', 'story', 'splits', 'levelling'],
+    '/builds': ['path of building', 'pob', 'passive tree', 'skills'],
+    '/maps': ['atlas', 'waystones', 'runs', 'strategies'],
+    '/deaths': ['died', 'rip', 'killed'],
+    '/prices': ['currency', 'market', 'value', 'divine', 'exalt', 'watches'],
+    '/exchange': ['currency exchange', 'trade', 'flip', 'volume'],
+    '/worth': ['net worth', 'stash', 'wealth', 'count'],
+    '/sales': ['sold', 'selling', 'listings', 'offers'],
+    '/items': ['notebook', 'saved items', 'compare'],
+    '/gear': ['equipment', 'resistances', 'worn', 'slots'],
+    '/crafts': ['crafting', 'projects'],
+    '/searches': ['trade search', 'regex', 'stash search'],
+    '/filter': ['loot filter', 'drops'],
+    '/league': ['season', 'recap', 'summary'],
+    '/capsules': ['snapshot', 'memories'],
+    '/weeks': ['weekly', 'recap'],
+    '/hindsight': ['regret', 'what if', 'sold too early'],
+    '/explorer': ['events', 'data', 'pivot', 'charts'],
+    '/log': ['client.txt', 'import', 'log file', 'settings'],
+    '/now': ['obs', 'overlay', 'stream', 'tablet', 'phone'],
+    '/keeping': ['backup', 'export', 'delete', 'privacy']
+};
+
+// The same rule as Ranking.cs: starts with, then a word starts with, then contains.
+const rankOf = (name: string, typed: string) => {
+    const lower = name.toLowerCase();
+    let found = lower.indexOf(typed);
+    if (found <= 0) return found === 0 ? 0 : 3;
+    for (; found >= 0; found = lower.indexOf(typed, found + 1)) {
+        if (!/[\p{L}\p{N}]/u.test(lower[found - 1])) return 1;
+    }
+    return 2;
+};
+
+export const matchingPages = (text: string) => {
+    const typed = text.trim().toLowerCase();
+    if (!typed) return [];
+    return pages
+        .map(page => ({ page, rank: Math.min(...[page.label, ...words[page.path] ?? []].map(name => rankOf(name, typed))) }))
+        .filter(match => match.rank < 3)
+        .sort((first, second) => first.rank - second.rank)
+        .slice(0, 8)
+        .map(match => match.page);
+};
+
+const storageKey = 'exile-almanac.pages-opened';
+const remembered = 6;
+
+const openedPaths = (): string[] => {
+    try {
+        const stored: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]');
+        return Array.isArray(stored) ? stored.filter((path): path is string => typeof path === 'string') : [];
+    } catch {
+        return [];
+    }
+};
+
+export const rememberPage = (path: string) => {
+    if (!pages.some(page => page.path === path)) return;
+    try {
+        localStorage.setItem(storageKey, JSON.stringify([path, ...openedPaths().filter(other => other !== path)].slice(0, remembered + 1)));
+    } catch {
+        // Without storage there is simply nothing to suggest.
+    }
+};
+
+/** The pages last opened in this browser, newest first, leaving out the one being looked at. */
+export const recentPages = (current: string) =>
+    openedPaths().filter(path => path !== current).slice(0, remembered).flatMap(path => pages.filter(page => page.path === path));
