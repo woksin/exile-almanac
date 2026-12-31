@@ -32,6 +32,7 @@ const words: Record<string, string[]> = {
     '/filter': ['loot filter', 'drops'],
     '/look-back': ['compare', 'usual', 'reflect', 'something to try', 'thoughts'],
     '/league': ['season', 'recap', 'summary'],
+    '/then-and-now': ['compare', 'last league', 'same point'],
     '/capsules': ['snapshot', 'memories'],
     '/weeks': ['weekly', 'recap'],
     '/hindsight': ['regret', 'what if', 'sold too early'],

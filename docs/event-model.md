@@ -42,6 +42,7 @@ Every event is something that happened, in the player's words. What a screen sho
 - **The player can teach a death line.** The choice is recorded without the character name. Matching notices from claimed characters are added to their sessions. Taking the choice back removes only deaths read using it.
 - **A name is stored only once it is claimed.** The log names party members too. Claiming a character reads the log again and adds what was left out before.
 - **The log never says who is being played.** `Timeline` works it out from the names around each area and marks a guess as assumed. Sessions, maps, campaign, deaths, weeks and the explorer all build on `Timeline`, so they agree.
+- **Then and now needs no event of its own.** It lines up `Timeline` visits and vault counts from each start. A league start is only a day the player typed, or marked (`day-marked`) with the word league; the start read from prices is not used.
 - **Prices are recorded when they move**, by 2% or more, not every hour. They are stored in Divine Orbs and converted when shown.
 - **What was paid is part of the event.** `VaultCounted` and `CraftMaterialSpent` hold the unit price at that moment, so later prices never change what a craft cost.
 - **A price round is one event, once it is finished.** `PriceRoundFinished` holds each question with the prices it was asked at and the choice. Whether a choice was right, and by how much it was off, is worked out when reading. A round that is stopped leaves nothing.

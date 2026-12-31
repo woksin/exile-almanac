@@ -105,6 +105,39 @@ sealed class HistoryTools(AlmanacQueries almanac)
         return page;
     }
 
+    [McpServerTool(Name = "then_and_now", ReadOnly = true, Destructive = false, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Two of the player's own starts (leagues they marked, or characters) at the same hours played or days in: level, maps, deaths, campaign finished (1 is yes) and vault worth in Divine Orbs.")]
+    public async Task<JsonObject> ThenAndNow(
+        [Description("A start id from choices. Omit for the latest.")] string? first = null,
+        [Description("A start id from choices. Omit for the one before.")] string? second = null,
+        [Description("hours (played, the default) or days (since the start).")] string clock = "hours",
+        [Description("ISO date the player says their current league started, if they gave one.")] string? since = null,
+        CancellationToken cancellationToken = default)
+    {
+        var from = string.IsNullOrWhiteSpace(since) ? 0 : Math.Max(0, SinceDate.Parse(since, TimeZoneInfo.Local).ToUnixTimeSeconds());
+        var link = almanac.Link("/then-and-now");
+        var rows = await almanac.Rows(
+            Query.TwoStarts, cancellationToken,
+            ("first", string.IsNullOrWhiteSpace(first) ? "default" : first), ("second", string.IsNullOrWhiteSpace(second) ? "default" : second),
+            ("clock", clock == "days" ? "days" : "hours"), ("leagueStart", from.ToString(CultureInfo.InvariantCulture)));
+        return CitedRows.Page(link, rows, 1, result => SideBySide(result, link));
+    }
+
+    static JsonObject SideBySide(JsonObject result, string link)
+    {
+        var cited = result.Cite(link, "now");
+        cited["clock"] = result.Text("id");
+        cited.With("choices", result["choices"].Objects(), choice => choice.Pick("id", "kind", "name", "startedAt")!.Say("kind", Words.StartKind));
+        cited.With("sides", result["sides"].Objects(), side =>
+        {
+            var picked = side.Pick("length", "playedSeconds")!;
+            picked["start"] = side["start"].Pick("id", "kind", "name", "startedAt")!.Say("kind", Words.StartKind);
+            picked.With("atNow", side["lines"].Objects(), line => line.Pick("measure", "atNow")!.Say("measure", Words.StartMeasure));
+            return picked;
+        });
+        return cited;
+    }
+
     static JsonObject Version(JsonObject step, string link)
     {
         var version = step.Cite(link, "id", "note", "usedFrom", "usedUntil", "level", "class", "ascendancy", "mainSkill");
