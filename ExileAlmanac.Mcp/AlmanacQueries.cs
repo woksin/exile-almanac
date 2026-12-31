@@ -92,6 +92,7 @@ sealed record Query
     internal static readonly Query Sales = new("vault/sales/listing/sales-in-league");
     internal static readonly Query SavingsUnderway = new("vault/savings/measuring/progress-in-league");
     internal static readonly Query SavingsClosed = new("vault/savings/listing/closed-in-league");
+    internal static readonly Query TreeByLog = new("builds/tree-from-log/tree-by-log");
     internal static readonly Query BuildSteps = new("builds/comparing/steps-of-character");
     internal static readonly Query Gear = new("gear/worn/gear-of-my-characters");
     internal static readonly Query DropRates = new("atlas/drops/rates/rates-per-map");
