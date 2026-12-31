@@ -1,5 +1,6 @@
 # syntax=docker/dockerfile:1
-FROM mcr.microsoft.com/dotnet/sdk:11.0-resolute AS publish
+# Built once on the build machine: the published files run on any processor.
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0-resolute AS publish
 WORKDIR /src
 COPY ExileAlmanac/ExileAlmanac.csproj ExileAlmanac/
 COPY ExileAlmanac.Infrastructure/ExileAlmanac.Infrastructure.csproj ExileAlmanac.Infrastructure/
