@@ -38,7 +38,7 @@ export const TryRow = ({ attempt, number, name }: { attempt: BossTry; number: nu
                 <td className='r'>{formatClock(attempt.seconds)}</td>
                 <td className='r'>{attempt.entries}</td>
                 <td className='r bad'>{attempt.deaths || ''}</td>
-                <td>{attempt.character || <span className='quiet'>not known</span>}{(attempt.characterLevel > 0 || attempt.characterAssumed) && <p className='quiet'>{[attempt.characterLevel > 0 && `level ${attempt.characterLevel}`, attempt.character && attempt.characterAssumed && 'a guess'].filter(Boolean).join(', ')}</p>}</td>
+                <td>{attempt.character || <span className='quiet'>not known</span>}{(attempt.characterLevel > 0 || attempt.characterAssumed) && <p className='quiet'>{[attempt.characterLevel > 0 && `level ${attempt.characterLevel}`, attempt.character && attempt.characterAssumed && 'probably this character'].filter(Boolean).join(', ')}</p>}</td>
                 <td className='r'>{attempt.areaLevel}</td>
                 <td>{outcome(attempt)}</td>
                 <td className='r'>{attempt.won

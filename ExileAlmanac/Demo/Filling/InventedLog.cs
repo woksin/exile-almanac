@@ -219,7 +219,11 @@ public sealed partial class InventedLog
 
     void Die(Exile exile) => Say($": {exile.Name} has been slain.");
 
-    void Enter(string code, int level, long seed = 1) => Say($"Generating level {level} area \"{code}\" with seed {seed}", "DEBUG");
+    void Enter(string code, int level, long seed = 1)
+    {
+        Say($"Generating level {level} area \"{code}\" with seed {seed}", "DEBUG");
+        Say($"[SCENE] Set Source [{AreaCatalog.Find(code).Name}]");
+    }
 
     void Say(string text, string kind = "INFO") =>
         _lines.Add((_at, $"{Stamp()} {(_at - DateTime.UnixEpoch).Ticks / TimeSpan.TicksPerSecond % 1_000_000_000} 3ef23181 [{kind} Client 4242] {text}"));

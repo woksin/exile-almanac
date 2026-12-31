@@ -26,7 +26,7 @@ public class when_reading_an_invented_log : Specification
     }
 
     [Fact] void should_leave_no_line_unread() => _logs.All(log =>
-        Entries(log.Reader).Count() == log.Lines.Count(line => !line.EndsWith("LOG FILE OPENING *****", StringComparison.Ordinal))).ShouldBeTrue();
+        Entries(log.Reader).Count() == log.Lines.Count(line => !line.EndsWith("LOG FILE OPENING *****", StringComparison.Ordinal) && !line.Contains("[SCENE]", StringComparison.Ordinal))).ShouldBeTrue();
     [Fact] void should_have_play_on_at_least_24_days() => _logs.All(log => log.Reader.Sessions.Select(session => session.StartedAt.Date).Distinct().Count() >= 24).ShouldBeTrue();
     [Fact] void should_have_deaths() => _logs.All(log => Entries(log.Reader).Any(entry => entry.Kind == PlayEntryKind.Death)).ShouldBeTrue();
     [Fact] void should_have_boss_fights() => _logs.All(log => Entries(log.Reader).Any(entry => entry.Kind == PlayEntryKind.Area && BossArenas.Holds(entry.Subject))).ShouldBeTrue();

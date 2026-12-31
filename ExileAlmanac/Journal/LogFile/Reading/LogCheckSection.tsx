@@ -79,7 +79,7 @@ const FileCheck = ({ check, title }: { check: LogCheck; title: string }) => (
                 </tr>
             ))}</tbody>
         </table>
-        {findingsOf(check).map(finding => <p key={finding}>{finding}</p>)}
+        <div style={{ margin: '0.75rem 0' }}>{findingsOf(check).map(finding => <p key={finding}>{finding}</p>)}</div>
         {check.examples.length > 0 && <>
             <p>Examples with names and other details left out:</p>
             <ul>{check.examples.map(example => <li key={example}><code style={{ overflowWrap: 'anywhere' }}>{example}</code></li>)}</ul>
@@ -89,7 +89,7 @@ const FileCheck = ({ check, title }: { check: LogCheck; title: string }) => (
 );
 
 export const LogCheckSection = ({ followed, imported, loading, failed }: { followed?: LogCheck; imported?: LogCheck; loading: boolean; failed: boolean }) => (
-    <Section title='Is my log being read right?' note='Counts include all recognized lines in each file, whether or not you claimed a character.'>
+    <Section title='Is my log being read right?' note='Every line the almanac knows is counted, also for characters you did not pick.'>
         {failed && <p role='alert'>The log check could not be loaded. Try reloading this page.</p>}
         {loading && !followed && !imported && <p className='quiet' role='status'>Loading the log check…</p>}
         {!failed && !loading && !followed && !imported && <p className='quiet'>Follow your Client.txt or upload a copy above to check it.</p>}
