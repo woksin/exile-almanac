@@ -10,6 +10,7 @@ import { Notice, QueryView } from '../Ui/QueryView';
 import { Changes } from './Changes';
 import { type BuildStep, StepsOfCharacter } from './Comparing/Comparing';
 import { DiscardBuild } from './Discarding/Discarding';
+import { TreeSection } from './Growing/TreeSection';
 import { PlayAround } from './PlayAround';
 import { SaveForm } from './SaveForm';
 import { VersionTimeline } from './VersionTimeline';
@@ -51,6 +52,7 @@ const History = ({ character }: { character: CharacterSummary }) => {
                 {all => (
                     <>
                         <Section title='Level and versions' note='Each numbered line is where a version began.'><VersionTimeline steps={all} curve={character.curve} until={character.lastSeenAt} /></Section>
+                        <TreeSection character={character.id} />
                         {all.map((step, index) => <Version key={String(step.id)} step={step} number={all.length - index} />)}
                     </>
                 )}

@@ -12,7 +12,7 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 | --- | --- |
 | Today, Sessions | Each day drawn as a line from midnight to midnight, coloured by where you were. Open a session to see every area. |
 | Characters, Campaign | Level against time played, act and area times split against your own earlier characters, and permanent rewards one got and another did not. |
-| Builds | Versions of a character's build from Path of Building codes: what changed in gems, items and passives, and how you played before and after. |
+| Builds | Versions of a character's build from Path of Building codes: what changed in gems, items and passives, and how you played before and after. The passive tree is drawn too, and a slider over your versions shows it grow. |
 | Maps | Every map from first portal to last, with your fastest, usual and latest time in each. Name a strategy and compare maps per hour, deaths and yield. |
 | Deaths | What led up to each death and what the level cost, patterns measured against time played, and the causes and lessons you write down. |
 | Prices | What people really paid on the currency exchange, with history, and a watch that tells you when an item reaches your price. |
@@ -85,4 +85,4 @@ Events are stored in [Chronicle](https://www.cratis.io) and everything on screen
 
 ## Credits
 
-The build code format and the names of its numbers follow [Path of Building](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) (MIT). Area, item and passive names come from [RePoE](https://github.com/repoe-fork) and belong to Grinding Gear Games.
+The build code format and the names of its numbers follow [Path of Building](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) (MIT). Area, item and passive names come from [RePoE](https://github.com/repoe-fork) and belong to Grinding Gear Games. The passive tree is drawn from Grinding Gear Games' own [passive tree export](https://github.com/grindinggear/poe2-skilltree-export), patch 1.0.1, without any of its art. [docs/passive-tree.md](docs/passive-tree.md) tells how to update it.

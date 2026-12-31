@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reduce GGG's own passive tree export to what the almanac draws. No art is taken along.
 
-Source: https://github.com/grindinggear/poe2-skilltree-export (commit 1a72b08b, patch 1.0.1), data.json
+Source: https://github.com/grindinggear/poe2-skilltree-export (commit 1a72b08b, patch 1.0.1)
 Game data belongs to Grinding Gear Games.
 Run with the path to a local copy of the source, and the patch and commit it is from.
 
