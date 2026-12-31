@@ -10,10 +10,12 @@ namespace ExileAlmanac.Builds;
 /// </summary>
 static partial class PobItem
 {
+    const string RuneLabel = "Rune:";
+
     static readonly string[] _bookkeeping =
     [
         "Base Type Id:", "Unique ID:", "League:", "Unreleased:", "Crafted:", "Prefix:", "Suffix:", "Catalyst:", "CatalystQuality:", "Talisman Tier:", "Cluster Jewel ",
-        "Version:", "Variant:", "Base Variant:", "Selected ", "Has Alt Variant", "Allow Duplicate Variants:", "Implicits:", "Item Class:", "Rarity:", "Rune: None"
+        "Version:", "Variant:", "Base Variant:", "Selected ", "Has Alt Variant", "Allow Duplicate Variants:", "Implicits:", "Item Class:", "Rarity:"
     ];
 
     static readonly string[] _shown = ["rune", "enchant", "crafted", "fractured", "desecrated"];
@@ -27,17 +29,22 @@ static partial class PobItem
         if (raw.Length > ItemText.MaximumLength * 2)
             return null;
 
-        string[] lines = [.. raw.ReplaceLineEndings("\n").Split('\n').Select(PobCode.Plain).Where(line => line.Length > 0)];
+        var lines = raw.ReplaceLineEndings("\n").Split('\n').Select(PobCode.Plain).ToArray();
         var start = Array.FindIndex(lines, line => line.StartsWith("Rarity:", StringComparison.Ordinal));
         if (start < 0 || start + 1 >= lines.Length)
             return null;
 
-        // Only these have a name of their own above the base type.
         var rarity = lines[start]["Rarity:".Length..].Trim().ToUpperInvariant();
-        var named = rarity is "RARE" or "UNIQUE" or "RELIC" && start + 2 < lines.Length && !lines[start + 2].Contains(": ", StringComparison.Ordinal);
-        var names = lines[(start + 1)..(start + (named ? 3 : 2))];
-        var rest = lines[(start + 1 + names.Length)..];
-        var body = Lines(rest).ToArray();
+        var title = lines[start + 1];
+        var untitled = title is "" or "New Item";
+        var rest = lines[(start + (untitled ? 2 : 1))..].Where(line => line.Length > 0).ToArray();
+        if (rest.Length == 0)
+            return null;
+
+        var hasTitle = !untitled && HasTitle(rarity, rest);
+        var names = rest[..(hasTitle ? 2 : 1)];
+        var modifiers = rest[names.Length..];
+        var body = Lines(modifiers).Concat(Runes(modifiers));
         return ItemText.Parse($"""
             Rarity: {CultureInfo.InvariantCulture.TextInfo.ToTitleCase(rarity.ToLowerInvariant())}
             {string.Join('\n', names)}
@@ -45,6 +52,12 @@ static partial class PobItem
             {string.Join('\n', body)}
             """);
     }
+
+    static bool HasTitle(string rarity, string[] lines) =>
+        rarity is "RARE" or "UNIQUE" or "RELIC" && lines.Length > 1 && IsBaseName(lines[1]);
+
+    static bool IsBaseName(string line) =>
+        char.IsLetter(line[0]) && !line.Contains(": ", StringComparison.Ordinal) && line is not ("Mirrored" or "Sanctified" or "Twice Corrupted" or "Corrupted");
 
     static IEnumerable<string> Lines(string[] lines)
     {
@@ -54,7 +67,7 @@ static partial class PobItem
         var bases = Selected(lines, "Base Variant");
         foreach (var line in lines)
         {
-            if (_bookkeeping.Any(label => line.StartsWith(label, StringComparison.Ordinal)) || line.Contains("Stack Size:", StringComparison.Ordinal))
+            if (Bookkeeping(line))
                 continue;
 
             var text = line;
@@ -69,13 +82,19 @@ static partial class PobItem
 
             if (text.StartsWith("LevelReq:", StringComparison.Ordinal))
                 text = $"Requires: Level {text["LevelReq:".Length..].Trim()}";
-            // The program keeps "(40-60)% ..." and how far into that range the roll is. Show both; its rounding is its own.
-            if (text.Contains('(', StringComparison.Ordinal) && double.TryParse(tags.GetValueOrDefault("range"), NumberStyles.Float, CultureInfo.InvariantCulture, out var roll) && roll is >= 0 and <= 1)
-                text += string.Create(CultureInfo.InvariantCulture, $" (roll at {roll * 100:0}%)");
+            text = PobRoll.Apply(text, tags.GetValueOrDefault("range"), tags.GetValueOrDefault("corruptedRange"));
             // The game marks these the same way.
             yield return string.Concat([text, .. _shown.Where(tags.ContainsKey).Select(tag => $" ({tag})")]);
         }
     }
+
+    static bool Bookkeeping(string line) => line.StartsWith(RuneLabel, StringComparison.Ordinal) ||
+        _bookkeeping.Any(label => line.StartsWith(label, StringComparison.Ordinal)) || line.Contains("Stack Size:", StringComparison.Ordinal);
+
+    static IEnumerable<string> Runes(string[] lines) => lines.Where(line => line.StartsWith(RuneLabel, StringComparison.Ordinal))
+        .Select(line => line[RuneLabel.Length..].Trim()).Where(name => name.Length > 0 && name != "None")
+        .GroupBy(name => name).Select(group => (Name: group.Key, Count: group.Count()))
+        .Select(rune => rune.Count > 1 ? string.Create(CultureInfo.InvariantCulture, $"{rune.Count} × {rune.Name}") : rune.Name);
 
     static HashSet<string> Selected(string[] lines, params string[] names) =>
         [.. lines.Select(line => SelectedLine().Match(line)).Where(match => match.Success && names.Contains(match.Groups[1].Value)).Select(match => match.Groups[2].Value)];

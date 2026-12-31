@@ -143,33 +143,61 @@ public static partial class PobCode
             return Refuse("This build is for the first Path of Exile. The almanac reads codes from Path of Building for Path of Exile 2.");
         if (root.Name.LocalName != "PathOfBuilding2" || root.Element("Build") is not { } build)
             return Refuse(Damaged);
-        if (Whole(build, "level") is not (>= 1 and <= 100) || Text(build, "className").Length == 0)
+        var characterClass = Text(build, "className");
+        var level = Whole(build, "level") ?? 0;
+        if (level is not (>= 1 and <= 100) || characterClass.Length == 0)
             return Refuse("This code does not say which class and level the character has. Generate it again in Path of Building.");
 
+        return ReadSheet(root, build, level, characterClass);
+    }
+
+    static PobReading ReadSheet(XElement root, XElement build, int level, string characterClass)
+    {
         var spec = Active(root.Element("Tree"), "Spec", "activeSpec", byPosition: true);
-        var skills = Active(root.Element("Skills"), "SkillSet", "activeSkillSet") ?? root.Element("Skills");
-        var worn = Active(root.Element("Items"), "ItemSet", "activeItemSet") ?? root.Element("Items");
-        XElement[] groups = [.. (skills?.Elements("Skill") ?? []).Where(skill => Text(skill, "removed") != "true")];
+        var skills = root.Element("Skills");
+        var items = root.Element("Items");
+        var worn = Active(items, "ItemSet", "activeItemSet") ?? items;
+        var groups = ReadGroups(skills);
         (string Slot, int Id)[] slots = [.. Slots(worn, spec)];
         var passives = Passives(spec);
         XElement[] stats = [.. build.Elements("PlayerStat")];
-        if (groups.Length > MaximumParts || groups.Sum(group => group.Elements("Gem").Count()) > MaximumParts || slots.Length > MaximumParts || passives.Length > MaximumParts || stats.Length > MaximumParts)
+        if (TooManyParts(groups.Length, slots.Length, passives.Length, stats.Length) || groups.Sum(group => group.Elements("Gem").Count()) > MaximumParts)
             return Refuse(TooLarge);
 
-        var raw = (root.Element("Items")?.Elements("Item") ?? []).GroupBy(item => Whole(item, "id") ?? 0).ToDictionary(same => same.Key, same => OwnText(same.First()));
-        var items = slots.Where(slot => raw.ContainsKey(slot.Id)).Select(slot => (slot.Slot, Item: PobItem.Read(raw[slot.Id]))).ToArray();
+        var (equipment, unread) = ReadItems(items, slots);
         var gems = groups.Select(Group).ToArray();
         var ascendancy = Text(build, "ascendClassName");
-        return new(
-            new(
-                Whole(build, "level")!.Value, Text(build, "className"), ascendancy == "None" ? string.Empty : ascendancy,
-                gems.ElementAtOrDefault((Whole(build, "mainSocketGroup") ?? 1) - 1)?.Skill ?? string.Empty,
-                [.. gems.Where(group => group.Gems.Length > 0)],
-                [.. items.Where(item => item.Item is not null).Select(item => new WornItem(item.Slot, item.Item!))], items.Count(item => item.Item is null),
-                spec is null ? string.Empty : Text(spec, "treeVersion"), passives,
-                Clip(Plain(root.Element("Notes") is { } notes ? OwnText(notes) : string.Empty), MaximumNotes),
-                [.. stats.Select(Stat).OfType<PobStat>().DistinctBy(stat => stat.Name)]),
-            string.Empty);
+        var main = gems.ElementAtOrDefault((Whole(build, "mainSocketGroup") ?? 1) - 1)?.Skill ?? string.Empty;
+        var notes = root.Element("Notes") is { } written ? Clip(Plain(OwnText(written)), MaximumNotes) : string.Empty;
+        return new(new(level, characterClass, ascendancy == "None" ? string.Empty : ascendancy, main,
+            [.. gems.Where(group => group.Gems.Length > 0)], equipment, unread,
+            spec is null ? string.Empty : Text(spec, "treeVersion"), passives, notes,
+            [.. stats.Select(Stat).OfType<PobStat>().DistinctBy(stat => stat.Name)]), string.Empty);
+    }
+
+    static bool TooManyParts(params int[] counts) => counts.Any(count => count > MaximumParts);
+
+    static XElement[] ReadGroups(XElement? skills)
+    {
+        var active = Active(skills, "SkillSet", "activeSkillSet") ?? skills;
+        return [.. (active?.Elements("Skill") ?? []).Where(skill => Text(skill, "removed") != "true")];
+    }
+
+    static (WornItem[] Equipment, int Unread) ReadItems(XElement? items, (string Slot, int Id)[] slots)
+    {
+        var raw = (items?.Elements("Item") ?? []).GroupBy(item => Whole(item, "id") ?? 0).ToDictionary(same => same.Key, same => OwnText(same.First()));
+        var read = new List<WornItem>();
+        var unread = 0;
+        foreach (var (slot, id) in slots)
+        {
+            if (!raw.TryGetValue(id, out var text))
+                continue;
+            if (PobItem.Read(text) is { } item)
+                read.Add(new(slot, item));
+            else
+                unread++;
+        }
+        return ([.. read], unread);
     }
 
     // A code can hold several trees, skill sets and item sets. The one that was open is the one the numbers are about.
