@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { DeadlyAreas } from '../Journal/Deaths/Listing/Listing';
 import { NothingRecorded } from '../Journal/LogFile/NothingRecorded';
+import { CurrentPlanSection } from '../Journal/Plans/CurrentPlanSection';
 import { AllSessions } from '../Journal/Sessions/Listing/Listing';
 import { DayChart } from '../Journal/Sessions/Ribbons/DayChart';
 import { RecentRibbons } from '../Journal/Sessions/Ribbons/Ribbons';
@@ -26,6 +27,7 @@ export const TodayPage = () => {
                     const total = (pick: (row: typeof rows[number]) => number) => recent.reduce((sum, row) => sum + pick(row), 0);
                     return (
                         <>
+                            <CurrentPlanSection />
                             <Section title={Date.now() - latest < week ? 'This past week' : 'Your last week of play'}>
                                 <Figures>
                                     <Figure label='Played' value={formatDuration(played)} />

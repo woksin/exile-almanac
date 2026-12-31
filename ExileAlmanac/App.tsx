@@ -9,6 +9,7 @@ import { CharacterPage } from './Journal/Characters/CharacterPage';
 import { CharactersPage } from './Journal/Characters/CharactersPage';
 import { DeathsPage } from './Journal/Deaths/DeathsPage';
 import { LogPage } from './Journal/LogFile/LogPage';
+import { PlanPage } from './Journal/Plans/PlanPage';
 import { SessionPage } from './Journal/Sessions/SessionPage';
 import { SessionsPage } from './Journal/Sessions/SessionsPage';
 import { KeepingPage } from './Keeping/KeepingPage';
@@ -40,6 +41,7 @@ const App = () => (
                 <Route path='/now' element={<NowPage />} />
                 <Route element={<AppShell />}>
                     <Route path='/' element={<TodayPage />} />
+                    <Route path='/plan' element={<PlanPage />} />
                     <Route path='/sessions' element={<SessionsPage />} />
                     <Route path='/sessions/:id' element={<SessionPage />} />
                     <Route path='/characters' element={<CharactersPage />} />
