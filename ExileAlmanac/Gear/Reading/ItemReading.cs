@@ -60,6 +60,10 @@ public static partial class ItemReading
     /// <returns>The text to compare, or null for an item with nothing to know it by, such as currency.</returns>
     public static string? Fingerprint(ItemText item)
     {
+        // Every unidentified item of the same base reads the same.
+        if (item.Lines.Any(IsUnidentified))
+            return null;
+
         string[] lines = [.. ReadSection(item.Lines).Where(line => line.Kind is not (ItemLineKind.Property or ItemLineKind.Rune or ItemLineKind.Enchant))
             .Select(line => line.Text).Order(StringComparer.Ordinal)];
         return item.Rarity == "Currency" || !lines.Any(line => line.Any(char.IsDigit))
@@ -111,10 +115,13 @@ public static partial class ItemReading
             string.Join(", ", marks.Where(mark => mark is not ("implicit" or "enchant" or "rune")).Distinct()));
     }
 
+    static bool IsUnidentified(string line) => line.StartsWith("Unidentified", StringComparison.Ordinal);
+
     static ItemLineKind KindOf(string line, Match header, List<string> marks) =>
         marks.Contains("rune") ? ItemLineKind.Rune :
         marks.Contains("enchant") ? ItemLineKind.Enchant :
         marks.Contains("implicit") ? ItemLineKind.Implicit :
+        IsUnidentified(line) ? ItemLineKind.Text :
         header.Success ? Enum.TryParse<ItemLineKind>(header.Groups["kind"].Value, out var kind) ? kind : ItemLineKind.Modifier :
         Property().IsMatch(line) ? ItemLineKind.Property :
         line.Any(char.IsDigit) ? ItemLineKind.Modifier : ItemLineKind.Text;

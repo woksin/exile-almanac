@@ -51,7 +51,7 @@ export const NotebookPage = () => {
                     ? <Notice title='Nothing matches'>Try fewer words, or a lower number.</Notice>
                     : <Notice title='No items yet'>Copy an item in the game with Ctrl+C and paste it anywhere on this page.</Notice>}
                 >
-                    {all => <ul className='offers'>{all.map(item => <NotebookEntry key={String(item.id)} item={item} money={money} characters={names} picked={isPicked(item.id)} onPick={() => pick(item.id)} />)}</ul>}
+                    {all => <ul className='offers'>{all.map(item => <NotebookEntry key={String(item.id)} league={league} item={item} money={money} characters={names} picked={isPicked(item.id)} onPick={() => pick(item.id)} />)}</ul>}
                 </QueryView>
                 <p className='quiet' style={{ marginTop: '1rem' }}>Sales and the bases of crafts are matched by the text of the item, so an identical copy counts as the same item.</p>
             </Section>

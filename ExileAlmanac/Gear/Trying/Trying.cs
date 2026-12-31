@@ -53,8 +53,8 @@ public record GearTrial(
             return Failed("Choose one of your characters.");
         if (ItemText.Parse(text) is not { } item)
             return Failed("This is not a copied item. In the game, point at the item, press Ctrl+C, and paste it here.");
-        if (!GearSlots.Fits(slot, item))
-            return Failed($"{item.Name} does not go in that slot.");
+        if (GearSlots.WhyNot(slot, item) is { Length: > 0 } reason)
+            return Failed(reason);
 
         var lines = ItemReading.Read(text!);
         var gives = ItemStats.Of([lines]);

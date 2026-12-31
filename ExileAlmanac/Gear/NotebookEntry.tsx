@@ -5,6 +5,8 @@ import { Button } from '@cratis/components/Common';
 import type { Money } from '../Market/units';
 import { failure } from '../Ui/failure';
 import { formatDateTime } from '../Ui/format';
+import { type ChosenOrigin, notSaid, originValues } from './chosenOrigin';
+import { CorrectItemOrigin } from './Correcting/Correcting';
 import { DiscardItem } from './Discarding/Discarding';
 import { placeLabels, slotLabels } from './gearLabels';
 import { ItemLineList } from './ItemLineList';
@@ -12,6 +14,7 @@ import { ItemOrigin } from './Keeping/ItemOrigin';
 import { ItemMomentKind } from './Notebook/ItemMomentKind';
 import type { ItemMoment, KeptItem } from './Notebook/Notebook';
 import { NoteItem } from './Noting/Noting';
+import { OriginFields } from './OriginFields';
 import { WearForm } from './WearForm';
 
 const cameFrom = (item: KeptItem, money: Money) => {
@@ -40,17 +43,21 @@ const describe = (moment: ItemMoment, item: KeptItem, money: Money) => {
     }
 };
 
-interface NotebookEntryProps { item: KeptItem; money: Money; characters: string[]; picked: boolean; onPick: () => void }
+interface NotebookEntryProps { league: string; item: KeptItem; money: Money; characters: string[]; picked: boolean; onPick: () => void }
 
-export const NotebookEntry = ({ item, money, characters, picked, onPick }: NotebookEntryProps) => {
-    const [open, setOpen] = useState<'wear' | 'note'>();
+export const NotebookEntry = ({ league, item, money, characters, picked, onPick }: NotebookEntryProps) => {
+    const [open, setOpen] = useState<'wear' | 'note' | 'origin'>();
     const [note, setNote] = useState('');
+    const [chosen, setChosen] = useState<ChosenOrigin>(notSaid);
     const [message, setMessage] = useState('');
     const [write] = NoteItem.use();
+    const [correct] = CorrectItemOrigin.use();
     const [discard] = DiscardItem.use();
     const [confirm] = useConfirmationDialog('Remove this item?', `${item.item.name} is taken out of the notebook. Use this for an item you added by mistake.`, DialogButtons.YesNo);
     const id = String(item.id);
-    const toggle = (what: 'wear' | 'note') => {
+    const toggle = (what: 'wear' | 'note' | 'origin') => {
+        const unit = item.paidDivine >= 1 ? 'divine' : 'exalted';
+        setChosen({ origin: item.origin, craft: item.craft, unit, amount: item.paidDivine > 0 ? String(Number(money.inUnit(item.paidDivine, unit).toPrecision(4))) : '' });
         setNote(item.note);
         setMessage('');
         setOpen(open === what ? undefined : what);
@@ -58,6 +65,12 @@ export const NotebookEntry = ({ item, money, characters, picked, onPick }: Noteb
     const save = async (event: React.FormEvent) => {
         event.preventDefault();
         const result = await Object.assign(write, { itemId: item.id, note }).execute();
+        setMessage(failure(result));
+        if (result.isSuccess) setOpen(undefined);
+    };
+    const saveOrigin = async (event: React.FormEvent) => {
+        event.preventDefault();
+        const result = await Object.assign(correct, { itemId: item.id, ...originValues(chosen, money) }).execute();
         setMessage(failure(result));
         if (result.isSuccess) setOpen(undefined);
     };
@@ -72,6 +85,7 @@ export const NotebookEntry = ({ item, money, characters, picked, onPick }: Noteb
                 <div>
                     <h3>{item.item.name}</h3>
                     <p className='quiet'>{[item.item.base, item.item.rarity, item.item.level > 0 && `item level ${item.item.level}`].filter(Boolean).join(', ')}</p>
+                    {item.slots.length === 0 && <p className='quiet'>{item.item.class || 'Other'}: no slot on the Gear page.</p>}
                 </div>
                 <div>
                     <p>{placeLabels[item.place]}. {cameFrom(item, money)}, {formatDateTime(item.keptAt)}.</p>
@@ -81,12 +95,19 @@ export const NotebookEntry = ({ item, money, characters, picked, onPick }: Noteb
                     <label><input type='checkbox' checked={picked} onChange={onPick} aria-label={`Compare ${item.item.name}`} /> Compare</label>
                     {item.slots.length > 0 && <Button outlined size='small' label='Wear' aria-expanded={open === 'wear'} onClick={() => toggle('wear')} />}
                     <Button outlined size='small' label='Note' aria-expanded={open === 'note'} onClick={() => toggle('note')} />
+                    <Button outlined size='small' label='Origin' aria-expanded={open === 'origin'} onClick={() => toggle('origin')} />
                     {!worn && <Button outlined size='small' label='Remove' onClick={() => void remove()} />}
                 </div>
             </div>
             {open === 'wear' && (characters.length > 0
                 ? <WearForm itemId={item.id} characters={characters} slots={item.slots} onDone={() => setOpen(undefined)} />
                 : <p className='quiet'>First say which character is yours on the <Link to='/log'>Game log</Link> page.</p>)}
+            {open === 'origin' && (
+                <form className='bar' onSubmit={event => void saveOrigin(event)}>
+                    <OriginFields id={`change-${id}`} league={league} chosen={chosen} onChange={setChosen} />
+                    <Button type='submit' label='Save' />
+                </form>
+            )}
             {open === 'note' && (
                 <form className='bar' onSubmit={event => void save(event)}>
                     <div className='field' style={{ flex: '1 1 16rem' }}><label htmlFor={`note-${id}`}>Note</label><input id={`note-${id}`} className='plain' maxLength={500} value={note} onChange={event => setNote(event.target.value)} /></div>

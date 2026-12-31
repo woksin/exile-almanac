@@ -1,3 +1,4 @@
+using ExileAlmanac.Gear.Correcting;
 using ExileAlmanac.Gear.Discarding;
 using ExileAlmanac.Gear.Keeping;
 using ExileAlmanac.Gear.Noting;
@@ -18,7 +19,7 @@ public record Wearing(string Character, GearSlot Slot, DateTimeOffset At, DateTi
 /// <param name="Id">The entry.</param>
 /// <param name="Text">The item as it was copied.</param>
 /// <param name="Item">The item.</param>
-/// <param name="Origin">How the player came by it.</param>
+/// <param name="Origin">How the player came by it, as last corrected.</param>
 /// <param name="PaidDivine">What was paid, or 0.</param>
 /// <param name="Craft">The crafting project it came out of, or empty.</param>
 /// <param name="Note">The latest note.</param>
@@ -34,6 +35,9 @@ public record NotebookItem(
         : current;
 
     public static NotebookItem? Reduce(ItemNoted noted, NotebookItem? current) => current is null ? null : current with { Note = noted.Note };
+
+    public static NotebookItem? Reduce(ItemOriginCorrected corrected, NotebookItem? current) =>
+        current is null ? null : current with { Origin = corrected.Origin, PaidDivine = corrected.PaidDivine, Craft = corrected.Craft };
 
     public static NotebookItem? Reduce(KeptItemDiscarded discarded, NotebookItem? current) => current is null ? null : current with { Discarded = true };
 

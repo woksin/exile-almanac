@@ -1,5 +1,6 @@
 import { Link, useParams } from 'react-router-dom';
 import { Guid } from '@cratis/fundamentals';
+import { SessionBests } from '../../Atlas/Bests/SessionBests';
 import { KindLabel } from '../../Ui/KindLabel';
 import { formatDuration, formatLongDate, formatTime, formatWhole } from '../../Ui/format';
 import { Figure, Figures, Page, Section } from '../../Ui/Page';
@@ -30,6 +31,7 @@ export const SessionPage = () => {
                                 {levels.length > 0 && <Figure label='Levels' value={`${levels[0].level - 1} to ${levels[levels.length - 1].level}`} />}
                                 <Figure label='Deaths' value={formatWhole(rows.reduce((sum, visit) => sum + visit.deaths, 0))} />
                             </Figures>
+                            <SessionBests sessionId={Guid.parse(id)} />
                             <Section title='The run of it' note='Each block is one stay. Its width is time and its height is the area’s level.'>
                                 <VisitStrip visits={rows} />
                             </Section>

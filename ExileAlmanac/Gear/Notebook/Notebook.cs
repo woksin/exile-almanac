@@ -47,14 +47,15 @@ public record ItemMoment(DateTimeOffset At, ItemMomentKind Kind, string Characte
 /// <param name="Lines">Its lines.</param>
 /// <param name="Origin">How the player came by it.</param>
 /// <param name="PaidDivine">What was paid, or 0.</param>
+/// <param name="Craft">The crafting project it came out of, or empty.</param>
 /// <param name="Note">The latest note.</param>
 /// <param name="KeptAt">When it was kept.</param>
 /// <param name="Place">Where it is now.</param>
-/// <param name="Slots">The slots it fits.</param>
+/// <param name="Slots">The slots it fits; none for a class without a known slot.</param>
 /// <param name="Life">What happened to it, oldest first.</param>
 [ReadModel]
 public record KeptItem(
-    NotebookItemId Id, string Text, ItemText Item, ItemLine[] Lines, ItemOrigin Origin, double PaidDivine, string Note, DateTimeOffset KeptAt,
+    NotebookItemId Id, string Text, ItemText Item, ItemLine[] Lines, ItemOrigin Origin, double PaidDivine, string Craft, string Note, DateTimeOffset KeptAt,
     ItemPlace Place, GearSlot[] Slots, ItemMoment[] Life)
 {
     /// <summary>The items that match, the latest kept first.</summary>
@@ -88,8 +89,8 @@ public record KeptItem(
                     .Concat(made).Concat(used).Concat(own.SelectMany(Moments)).Concat(Moments(item, changes)).OrderBy(moment => moment.At)
             ];
             return new KeptItem(
-                item.Id, item.Text, item.Item, ItemReading.Read(item.Text), item.Origin, item.PaidDivine, item.Note, item.KeptAt, PlaceOf(life),
-                [.. Enum.GetValues<GearSlot>().Where(slot => slot != GearSlot.Unknown && GearSlots.Fits(slot, item.Item))], life);
+                item.Id, item.Text, item.Item, ItemReading.Read(item.Text), item.Origin, item.PaidDivine, item.Craft, item.Note, item.KeptAt, PlaceOf(life),
+                GearSlots.For(item.Item), life);
         })];
     }
 

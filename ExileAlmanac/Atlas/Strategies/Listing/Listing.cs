@@ -29,7 +29,7 @@ public record StrategyResult(
     internal static IEnumerable<StrategyResult> Compare(Visit[] visits, IEnumerable<RunNote> notes, IEnumerable<Strategy> strategies)
     {
         Strategy[] all = [.. strategies];
-        var runs = MapRun.Build(visits, notes, all).ToLookup(run => run.StrategyId);
+        var runs = MapRun.Build(visits, notes, all, []).ToLookup(run => run.StrategyId);
         var played = visits.Where(visit => visit.Area.Kind != AreaKind.Campaign)
             .GroupBy(visit => Strategy.RunningAt(all, visit.EnteredAt)?.Id.Value ?? Guid.Empty)
             .ToDictionary(group => group.Key, group => (int)group.Sum(visit => visit.Duration.TotalSeconds));

@@ -4,11 +4,12 @@ import { Button } from '@cratis/components/Common';
 import { useMarket } from '../Market/useMarket';
 import { failure } from '../Ui/failure';
 import { Section } from '../Ui/Page';
+import { notSaid, originValues } from './chosenOrigin';
 import { ComparedLines } from './ComparedLines';
 import { allSlots, formatChange, formatStat, slotLabels, statLabels } from './gearLabels';
 import { GearSlot } from './GearSlot';
-import { ItemOrigin } from './Keeping/ItemOrigin';
 import { KeepItem } from './Keeping/Keeping';
+import { OriginFields } from './OriginFields';
 import { PutOnItem } from './PuttingOn/PuttingOn';
 import { Gap } from './ResistanceTable';
 import { type GearTrial, TryItem } from './Trying/Trying';
@@ -44,7 +45,8 @@ const Outcome = ({ trial }: { trial: GearTrial }) => (
 );
 
 const Trial = ({ character, slot, text, onWorn }: { character: string; slot: GearSlot; text: string; onWorn: () => void }) => {
-    const { league } = useMarket();
+    const { league, money } = useMarket();
+    const [chosen, setChosen] = useState(notSaid);
     const [result] = TryItem.use({ character, slot, text });
     const [keep] = KeepItem.use();
     const [putOn] = PutOnItem.use();
@@ -54,7 +56,7 @@ const Trial = ({ character, slot, text, onWorn }: { character: string; slot: Gea
     const wear = async () => {
         const itemId = kept ?? Guid.create();
         if (!kept) {
-            const added = await Object.assign(keep, { itemId, text, origin: ItemOrigin.unknown, paidDivine: 0, league, craft: '', note: '' }).execute();
+            const added = await Object.assign(keep, { itemId, text, league, note: '', ...originValues(chosen, money) }).execute();
             if (!added.isSuccess) { setMessage(failure(added)); return; }
             setKept(itemId);
         }
@@ -68,7 +70,11 @@ const Trial = ({ character, slot, text, onWorn }: { character: string; slot: Gea
     return (
         <>
             <Outcome trial={trial} />
-            <div className='page-actions' style={{ marginTop: '1rem' }}><Button label='I wear this now' onClick={() => void wear()} /><span className='quiet'>This also keeps it in the notebook.</span></div>
+            <div className='bar' style={{ marginTop: '1rem' }}>
+                {!kept && <OriginFields id='try' league={league} chosen={chosen} onChange={setChosen} />}
+                <Button label='I wear this now' onClick={() => void wear()} />
+            </div>
+            <p className='quiet'>This also keeps it in the notebook.</p>
             {message && <p role='alert' className='bad'>{message}</p>}
         </>
     );

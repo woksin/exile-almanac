@@ -16,8 +16,6 @@ public partial record ItemText(string Class, string Rarity, string Name, string 
     /// <summary>The longest text accepted.</summary>
     public const int MaximumLength = 8000;
 
-    const string CannotUse = "You cannot use this item";
-
     /// <summary>Reads a copied item.</summary>
     /// <param name="text">The clipboard text.</param>
     /// <returns>The item, or null when the text is not a copied item.</returns>
@@ -34,11 +32,11 @@ public partial record ItemText(string Class, string Rarity, string Name, string 
         var itemClass = Value(head, "Item Class:");
         var rarity = Value(head, "Rarity:");
         string[] names = [.. head.Where(line => !line.StartsWith("Item Class:", StringComparison.Ordinal) && !line.StartsWith("Rarity:", StringComparison.Ordinal)
-            && !line.StartsWith(CannotUse, StringComparison.Ordinal))];
+            && !Notice().IsMatch(line))];
 
-        // For an item the character cannot use, the game says so first and puts the names in a section of their own.
+        // For an item the character cannot use, the game says so in a sentence first and puts the names in a section of their own.
         var body = 1;
-        if (names.Length == 0 && sections.Length > 1 && head[^1].StartsWith(CannotUse, StringComparison.Ordinal))
+        if (names.Length == 0 && sections.Length > 1 && Notice().IsMatch(head[^1]))
         {
             names = sections[1];
             body = 2;
@@ -52,7 +50,7 @@ public partial record ItemText(string Class, string Rarity, string Name, string 
         return new(
             itemClass, rarity, names[0], names.Length > 1 ? names[^1] : string.Empty,
             int.TryParse(Value(lines, "Item Level:"), CultureInfo.InvariantCulture, out var level) ? level : 0,
-            stack.Success ? int.Parse(Digits().Replace(stack.Groups[1].Value, string.Empty), CultureInfo.InvariantCulture) : 1,
+            stack.Success && int.TryParse(Digits().Replace(stack.Groups[1].Value, string.Empty), CultureInfo.InvariantCulture, out var count) ? count : 1,
             [.. lines.Where(line => !line.StartsWith("Item Level:", StringComparison.Ordinal) && !line.StartsWith("Stack Size:", StringComparison.Ordinal) && !line.StartsWith("Note:", StringComparison.Ordinal))]);
     }
 
@@ -78,6 +76,10 @@ public partial record ItemText(string Class, string Rarity, string Name, string 
 
     [GeneratedRegex(@"\D")]
     private static partial Regex Digits();
+
+    // A sentence, whatever its words. Item names have no full stop.
+    [GeneratedRegex(@"\.(?:\s|$)|^You cannot ")]
+    private static partial Regex Notice();
 
     [GeneratedRegex("^Item Class:", RegexOptions.Multiline)]
     private static partial Regex ItemClass();

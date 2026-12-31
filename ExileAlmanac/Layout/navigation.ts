@@ -6,11 +6,13 @@ export const navigation: NavigationGroup[] = [
         { path: '/sessions', label: 'Sessions' },
         { path: '/characters', label: 'Characters' },
         { path: '/campaign', label: 'Campaign' },
+        { path: '/builds', label: 'Builds' },
         { path: '/maps', label: 'Maps' },
         { path: '/deaths', label: 'Deaths' }
     ] },
     { title: 'Economy', items: [
         { path: '/prices', label: 'Prices' },
+        { path: '/exchange', label: 'Exchange' },
         { path: '/worth', label: 'Worth' },
         { path: '/sales', label: 'Sales' }
     ] },
@@ -25,6 +27,7 @@ export const navigation: NavigationGroup[] = [
     ] },
     { title: 'Look back', items: [
         { path: '/weeks', label: 'Weeks' },
+        { path: '/hindsight', label: 'Hindsight' },
         { path: '/explorer', label: 'Explorer' }
     ] },
     { title: 'Setup', items: [{ path: '/log', label: 'Game log' }] }

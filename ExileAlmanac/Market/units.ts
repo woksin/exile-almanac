@@ -19,7 +19,7 @@ export const useUnit = (): [Unit, (unit: Unit) => void] => {
 export interface Money { format: (divine: number) => string; toDivine: (amount: number, unit: Exclude<Unit, 'auto'>) => number; inUnit: (divine: number, unit: Exclude<Unit, 'auto'>) => number }
 
 /** Shows prices in the chosen unit. "Auto" uses Divine Orbs from one upwards and Exalted Orbs below. */
-export const moneyFrom = (lines: PriceLine[] | undefined, unit: Unit): Money => {
+export const moneyFrom = (lines: Pick<PriceLine, 'id' | 'divine'>[] | undefined, unit: Unit): Money => {
     const worth = { divine: 1, exalted: lines?.find(line => line.id === 'CurrencyAddModToRare')?.divine ?? 0, chaos: lines?.find(line => line.id === 'CurrencyRerollRare')?.divine ?? 0 };
     const inUnit = (divine: number, target: Exclude<Unit, 'auto'>) => worth[target] > 0 ? divine / worth[target] : divine;
     return {

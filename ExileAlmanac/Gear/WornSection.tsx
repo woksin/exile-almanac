@@ -47,7 +47,7 @@ const Slot = ({ character, slot, worn, items }: { character: string; slot: GearS
 export const WornSection = ({ gear }: { gear: CharacterGear }) => {
     const [items] = ItemsInNotebook.use({});
     return (
-        <Section title='Worn now'>
+        <Section title='Worn now' note='Only item classes the almanac knows as worn have a slot here. Flasks, charms, jewels and new classes do not.'>
             <ul className='offers'>{allSlots.map(slot => <Slot key={slot} character={gear.id} slot={slot} worn={gear.worn.find(worn => worn.slot === slot)} items={items.data ?? []} />)}</ul>
         </Section>
     );

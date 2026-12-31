@@ -18,8 +18,8 @@ public record PutOnItem(NotebookItemId ItemId, string Character, GearSlot Slot, 
         if (item is not { Discarded: false })
             return ValidationResult.Error("This item is not in the notebook.", [nameof(ItemId)]);
 
-        if (!GearSlots.Fits(Slot, item.Item))
-            return ValidationResult.Error($"{item.Item.Name} does not go in that slot.", [nameof(Slot)]);
+        if (GearSlots.WhyNot(Slot, item.Item) is { Length: > 0 } reason)
+            return ValidationResult.Error(reason, [nameof(Slot)]);
 
         return (await models.GetInstances<ClaimedCharacter>()).Any(claim => claim.Id.Value == Character && !claim.Released)
             ? new ItemPutOn(Character, Slot, Since ?? clock.GetUtcNow())
