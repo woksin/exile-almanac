@@ -17,8 +17,6 @@ namespace ExileAlmanac.Vault.Hindsight.Selling;
 public record SaleHindsight(
     string Id, string? ItemId, string Name, int Count, DateTimeOffset SoldAt, double SoldDivine, double? ThenDivine, double? WeekLaterDivine, double? NowDivine)
 {
-    static readonly string[] _neverOnTheExchange = ["Magic", "Rare", "Unique"];
-
     /// <summary>Every sale in a league, the latest first.</summary>
     /// <param name="league">The league.</param>
     /// <param name="models">The read models.</param>
@@ -33,8 +31,7 @@ public record SaleHindsight(
 
     static SaleHindsight From(Sale sale, DateTimeOffset soldAt, LaterPrices prices, DateTimeOffset now)
     {
-        // A rare item can carry any name, so only its rarity says that it is not the exchange item of that name.
-        var item = _neverOnTheExchange.Contains(sale.Item.Rarity) ? null : prices.Named(sale.Item.Name);
+        var item = prices.Of(sale.Item);
         var weekLater = soldAt.AddDays(7);
         return new(
             sale.Id.Value.ToString(), item?.ItemId, sale.Item.Name, sale.Item.Stack, soldAt, sale.SoldDivine,
