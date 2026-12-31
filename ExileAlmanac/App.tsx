@@ -24,6 +24,7 @@ import { AppShell } from './Layout/AppShell';
 import { NotFoundPage } from './Layout/NotFoundPage';
 import { ExchangeItemPage } from './Market/Exchange/ExchangeItemPage';
 import { ExchangePage } from './Market/Exchange/ExchangePage';
+import { GuessPage } from './Market/Guessing/GuessPage';
 import { PricePage } from './Market/PricePage';
 import { PricesPage } from './Market/PricesPage';
 import { NowPage } from './NowPlaying/NowPage';
@@ -63,6 +64,7 @@ const App = () => (
                     <Route path='/prices/:itemId' element={<PricePage />} />
                     <Route path='/exchange' element={<ExchangePage />} />
                     <Route path='/exchange/:itemId' element={<ExchangeItemPage />} />
+                    <Route path='/guess' element={<GuessPage />} />
                     <Route path='/worth' element={<WorthPage />} />
                     <Route path='/sales' element={<SalesPage />} />
                     <Route path='/maps' element={<AtlasPage />} />
