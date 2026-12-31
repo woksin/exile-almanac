@@ -13,6 +13,10 @@ import { Notice, QueryView } from '../../Ui/QueryView';
 import { FinishCraft } from './Finishing/Finishing';
 import { CraftState } from './Listing/CraftState';
 import { CraftsInLeague, type Craft } from './Listing/Listing';
+import { PlanForm } from './PlanForm';
+import { PlannedCraft } from './PlannedCraft';
+import { PlanProgress } from './PlanProgress';
+import { PlansInLeague, type CraftPlan } from './Plans/Plans';
 import { SpendOnCraft } from './Spending/Spending';
 import { StartCraft } from './Starting/Starting';
 
@@ -42,7 +46,7 @@ const StartForm = ({ league, money }: { league: string; money: Money }) => {
     );
 };
 
-const Underway = ({ craft, prices, money }: { craft: Craft; prices: PriceLine[]; money: Money }) => {
+const Underway = ({ craft, plan, prices, money }: { craft: Craft; plan?: CraftPlan; prices: PriceLine[]; money: Money }) => {
     const [name, setName] = useState('');
     const [count, setCount] = useState('1');
     const [note, setNote] = useState('');
@@ -62,6 +66,8 @@ const Underway = ({ craft, prices, money }: { craft: Craft; prices: PriceLine[];
         });
         return [...sums.values()].sort((one, other) => other.divine - one.divine);
     }, [craft.steps]);
+    // Planned materials have their own table, with what the plan counted on beside them.
+    const unplanned = totals.filter(total => !plan?.steps.some(step => step.itemId === total.itemId));
     const use = async (itemId: string, amountUsed: number, what: string) => {
         const result = await Object.assign(spend, { craftId: craft.id, itemId, count: amountUsed, note: what }).execute();
         setMessage(failure(result));
@@ -80,9 +86,10 @@ const Underway = ({ craft, prices, money }: { craft: Craft; prices: PriceLine[];
     return (
         <Section title={craft.goal} note={`${craft.base ? `${craft.base.name}. ` : ''}Started ${formatDateTime(craft.startedAt)}`}>
             <Figures><Figure label='Spent so far' value={money.format(craft.spentDivine)} />{craft.baseDivine > 0 && <Figure label='Of that, the base' value={money.format(craft.baseDivine)} />}</Figures>
-            {totals.length > 0 && (
-                <ul className='plain-list bar' style={{ margin: '0.9rem 0' }} aria-label='Used so far; press one to use one more'>
-                    {totals.map(total => <li key={total.itemId}><Button outlined size='small' label={`${total.count} × ${total.name}, ${money.format(total.divine)}`} aria-label={`Use one more ${total.name}`} title='Use one more' onClick={() => void use(total.itemId, 1, '')} /></li>)}
+            {plan && <PlanProgress craft={craft} plan={plan} money={money} onUse={(itemId, amountUsed) => void use(itemId, amountUsed, '')} />}
+            {unplanned.length > 0 && (
+                <ul className='plain-list bar' style={{ margin: '0.9rem 0' }} aria-label={plan ? 'Used outside the plan; press one to use one more' : 'Used so far; press one to use one more'}>
+                    {unplanned.map(total => <li key={total.itemId}><Button outlined size='small' label={`${total.count} × ${total.name}, ${money.format(total.divine)}`} aria-label={`Use one more ${total.name}`} title='Use one more' onClick={() => void use(total.itemId, 1, '')} /></li>)}
                 </ul>
             )}
             <form className='bar' style={{ marginTop: '1rem' }} onSubmit={event => void add(event)}>
@@ -108,16 +115,20 @@ const Underway = ({ craft, prices, money }: { craft: Craft; prices: PriceLine[];
 export const CraftsPage = () => {
     const { league, prices, money } = useMarket();
     const [crafts] = CraftsInLeague.use({ league });
+    const [plans] = PlansInLeague.use({ league });
+    const [written, setWritten] = useState(0);
+    // A plan keeps the identity of its craft, so until the crafts are known a started one could look like it is waiting.
+    const waiting = crafts.isPerforming || crafts.hasExceptions ? [] : (plans.data ?? []).filter(plan => !crafts.data.some(craft => String(craft.id) === String(plan.id)));
     return (
-        <Page title='Crafts' lead='What each attempt really cost, at the price each orb had when you used it.' actions={<UnitPicker />}>
+        <Page title='Crafts' lead='Plan what a craft may cost, then see what it really cost, at the price each orb had when you used it.' actions={<UnitPicker />}>
             <datalist id='craft-items'>{(prices.data ?? []).map(line => <option key={line.id} value={line.name} />)}</datalist>
-            <QueryView result={crafts} empty={<Notice title='No crafts yet'>Start one below, and add each orb, essence or omen as you use it.</Notice>}>
+            <QueryView result={crafts} empty={waiting.length === 0 && <Notice title='No crafts yet'>Plan one below to see what it may cost, or start one right away and add each orb, essence or omen as you use it.</Notice>}>
                 {all => {
                     const finished = all.filter(craft => craft.state === CraftState.finished);
                     const profit = finished.reduce((sum, craft) => sum + craft.resultDivine - craft.spentDivine, 0);
                     return (
                         <>
-                            {all.filter(craft => craft.state === CraftState.underway).map(craft => <Underway key={String(craft.id)} craft={craft} prices={prices.data ?? []} money={money} />)}
+                            {all.filter(craft => craft.state === CraftState.underway).map(craft => <Underway key={String(craft.id)} craft={craft} plan={plans.data?.find(plan => String(plan.id) === String(craft.id))} prices={prices.data ?? []} money={money} />)}
                             {finished.length > 0 && (
                                 <Section title='Finished' note={`${profit >= 0 ? 'Ahead' : 'Behind'} by ${money.format(Math.abs(profit))} over ${finished.length === 1 ? 'one craft' : `${finished.length} crafts`}.`}>
                                     <div className='table-scroll'><table className='ledger'>
@@ -132,7 +143,10 @@ export const CraftsPage = () => {
                     );
                 }}
             </QueryView>
-            <Section title='Start a craft'><StartForm league={league} money={money} /></Section>
+            {plans.hasExceptions && <Notice title='Your plans could not be loaded' failed>Check that the almanac and Chronicle are both running, then reload the page.</Notice>}
+            {waiting.map(plan => <PlannedCraft key={String(plan.id)} plan={plan} prices={prices.data ?? []} money={money} />)}
+            <Section title='Plan a craft' note='Nothing is spent until you start it.'><PlanForm key={written} id='new-plan' league={league} prices={prices.data ?? []} money={money} onSaved={() => setWritten(written + 1)} /></Section>
+            <Section title='Start a craft without a plan'><StartForm league={league} money={money} /></Section>
         </Page>
     );
 };
