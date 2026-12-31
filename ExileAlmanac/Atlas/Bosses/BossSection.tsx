@@ -13,7 +13,7 @@ const count = (value: number, one: string, many: string) => `${formatWhole(value
 
 const winning = (fight: BossFight) => {
     if (typeof fight.triesToFirstWin !== 'number') return 'No win marked yet. If you have beaten this boss, mark the try below.';
-    const first = `First win after ${count(fight.triesToFirstWin, 'try', 'tries')} and ${formatDuration(fight.secondsToFirstWin ?? 0)} inside.`;
+    const first = `First win on try ${formatWhole(fight.triesToFirstWin)}, after ${formatDuration(fight.secondsToFirstWin ?? 0)} inside in all.`;
     const since = fight.triesSinceFirstWin ?? 0;
     return since === 0 ? first : `${first} Since then: ${count(fight.wins - 1, 'win', 'wins')} in ${count(since, 'try', 'tries')}.`;
 };
@@ -43,7 +43,7 @@ export const BossSection = ({ fight }: { fight: BossFight }) => {
                 <Figure label='Deaths per try' value={formatAmount(fight.deaths / tries.length)} />
             </Figures>
             <TryMarks name={fight.areaName} tries={tries} />
-            <div style={{ maxWidth: '75ch' }}>
+            <div style={{ maxWidth: '75ch', marginBottom: '1.2rem' }}>
                 <p>{winning(fight)}</p>
                 {typeof fight.firstTriesSeconds === 'number'
                     ? <p>{comparison(fight)}</p>

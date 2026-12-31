@@ -43,7 +43,7 @@ export const TryRow = ({ attempt, number, name }: { attempt: BossTry; number: nu
                 <td>{outcome(attempt)}</td>
                 <td className='r'>{attempt.won
                     ? <Button text size='small' label='Take back' aria-label={`Take back the win on try ${number} in ${name}`} onClick={() => void undo()} />
-                    : <Button text size='small' label='I won' aria-label={`Mark try ${number} in ${name} as a win`} aria-expanded={marking} onClick={() => setMarking(!marking)} />}</td>
+                    : <Button outlined size='small' label='I won' aria-label={`Mark try ${number} in ${name} as a win`} aria-expanded={marking} onClick={() => setMarking(!marking)} />}</td>
             </tr>
             {(marking && !attempt.won || message) && (
                 <tr><td colSpan={9}>
