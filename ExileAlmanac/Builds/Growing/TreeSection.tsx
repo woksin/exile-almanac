@@ -99,7 +99,7 @@ const Grown = ({ versions, tree }: { versions: GrownTree[]; tree: TreeData }) =>
             </p>
             {before && <p className='quiet'>{comparedId === 'previous' ? 'Move the slider to see the tree grow.' : `Compared with ${inside(before)}.`}</p>}
             <ul className='tree-legend plain-list'>
-                <li className='kept'>{before ? 'Kept' : 'Taken'}</li>
+                <li className='kept'>{before ? 'Notables kept' : 'Taken'}</li>
                 {before && <><li className='added'>Added, with a ring</li><li className='removed'>Removed, with a cross</li></>}
                 {matches.length > 0 && <li className='match'>Matches the search</li>}
             </ul>
@@ -107,9 +107,9 @@ const Grown = ({ versions, tree }: { versions: GrownTree[]; tree: TreeData }) =>
                 <TreeCanvas ref={canvas} scene={scene} matches={matching} selected={selected} onSelect={setSelected}
                     label={`Passive tree of ${inside(version)}: ${numbers}. The arrow keys move it, plus and minus zoom. The notables and keystones are listed after it.`} />
                 <div className='tree-list' role='group' aria-label='Notables and keystones'>
-                    <Taken scene={scene} state='added' title='Added' selected={selected?.id} onChoose={show} />
-                    <Taken scene={scene} state='removed' title='Removed' selected={selected?.id} onChoose={show} />
-                    <Taken scene={scene} state='kept' title={before ? 'Kept' : 'Notables and keystones'} selected={selected?.id} onChoose={show} />
+                    <Taken scene={scene} state='added' title='Notables added' selected={selected?.id} onChoose={show} />
+                    <Taken scene={scene} state='removed' title='Notables removed' selected={selected?.id} onChoose={show} />
+                    <Taken scene={scene} state='kept' title={before ? 'Notables kept' : 'Notables and keystones'} selected={selected?.id} onChoose={show} />
                 </div>
             </div>
             <p role='status' className={told ? undefined : 'sr-only'}>{told && <><strong>{told.name}</strong> ({describeNode(told).toLowerCase()}){told.stats.length > 0 && `: ${told.stats.join(', ')}`}</>}</p>

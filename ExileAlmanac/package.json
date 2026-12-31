@@ -10,9 +10,9 @@
     "preview": "vite preview --config .frontend/vite.config.ts"
   },
   "dependencies": {
-    "@cratis/arc": "25.95.1",
-    "@cratis/arc.react": "25.95.1",
-    "@cratis/arc.vite": "25.95.1",
+    "@cratis/arc": "25.95.2",
+    "@cratis/arc.react": "25.95.2",
+    "@cratis/arc.vite": "25.95.2",
     "@cratis/components": "4.87.1",
     "@cratis/fundamentals": "7.42.0",
     "@fontsource/alegreya-sans": "^6.0.1",
@@ -31,7 +31,7 @@
   },
   "devDependencies": {
     "@cratis/eslint-config": "7.42.0",
-    "@cratis/eslint-plugin-arc": "25.95.1",
+    "@cratis/eslint-plugin-arc": "25.95.2",
     "@cratis/eslint-plugin-components": "4.87.1",
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.4",

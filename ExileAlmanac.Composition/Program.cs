@@ -10,7 +10,7 @@ var builder = DistributedApplication.CreateBuilder(args);
 // and this machine gets corrupted under concurrent use, so the backend reads through Chronicle's API instead.
 var chronicle = builder
     .AddCratisChronicle(configure: chronicleBuilder => chronicleBuilder.WithSqlite("Data Source=/data/chronicle.db"))
-    .WithImageTag("19.285.0-development");
+    .WithImageTag("19.286.0-development");
 chronicle.WithVolume(VolumeNameGenerator.Generate(chronicle, "data"), "/data");
 
 // The Chronicle client reads Cratis:Chronicle:ConnectionString rather than Aspire's ConnectionStrings,

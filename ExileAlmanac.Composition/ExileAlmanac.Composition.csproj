@@ -18,7 +18,7 @@
     <ItemGroup>
         <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.2" />
         <PackageReference Include="Aspire.Hosting.Dotnet" Version="17.0.2" />
-        <PackageReference Include="Cratis.Chronicle.Aspire" Version="19.285.0" />
+        <PackageReference Include="Cratis.Chronicle.Aspire" Version="19.286.0" />
     </ItemGroup>
 
 
