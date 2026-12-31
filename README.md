@@ -15,8 +15,10 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 | Maps | Every map from first portal to last. Name a strategy and compare maps per hour, deaths and yield. |
 | Deaths | Which areas kill you, at what level, and how long after you entered. |
 | Prices | What people really paid on the currency exchange, with history, and a watch that tells you when an item reaches your price. |
+| Exchange | How the last day on the currency exchange went for an item: which payment got sellers the most, how much is on offer against how much trades, and at what time of day. |
 | Worth, Sales | Count what you own and see whether it grew from items or from prices. Follow what you sell and how long it takes. |
 | Crafts, Searches, Loot filter | The real cost of each craft, search texts tested on real items, and filter rules that follow prices. |
+| Hindsight | What you sold, kept and used in crafts, at later prices. |
 | Weeks, Explorer | Each week summed up, and every area you entered as a card to group and filter. |
 
 | | |
