@@ -1,6 +1,7 @@
 using ExileAlmanac.Demo;
 using ExileAlmanac.Journal.LogFile.Following;
 using ExileAlmanac.Journal.LogFile.Reading;
+using ExileAlmanac.Journal.LogFile.RecognisingDeaths;
 
 namespace ExileAlmanac.Journal.LogFile.Importing;
 
@@ -19,7 +20,7 @@ public static class ImportEndpoint
     /// <summary>Maps the endpoint. The body is the file itself, streamed, so a long history does not have to fit in memory.</summary>
     /// <param name="app">The application.</param>
     public static void MapLogImport(this IEndpointRouteBuilder app) =>
-        app.MapPost("/api/journal/log-file/import", async (HttpRequest request, LogLibrary library, DemoMode demo, CancellationToken cancellationToken) =>
+        app.MapPost("/api/journal/log-file/import", async (HttpRequest request, LogLibrary library, IReadModels models, DemoMode demo, CancellationToken cancellationToken) =>
         {
             // Any website can post plain text to this machine, so only take a log from the almanac's own pages.
             if (request.Headers.Origin.ToString() is { Length: > 0 } origin && (!Uri.TryCreate(origin, UriKind.Absolute, out var from) || from.Authority != request.Host.Value))
@@ -31,7 +32,8 @@ public static class ImportEndpoint
             if (request.HttpContext.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } limit)
                 limit.MaxRequestBodySize = MaximumBytes;
 
-            var reader = new LogReader(TimeZoneInfo.Local);
+            var deathLine = await DeathLineChoice.Current(models);
+            var reader = new LogReader(TimeZoneInfo.Local, deathLine?.Wording);
             using var body = new StreamReader(request.Body);
             while (await body.ReadLineAsync(cancellationToken) is { } line)
                 reader.Read(line);

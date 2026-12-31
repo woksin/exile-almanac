@@ -1,6 +1,8 @@
 using Cratis.Arc.Commands;
+using ExileAlmanac.Journal.Areas;
 using ExileAlmanac.Journal.Characters.Listing;
 using ExileAlmanac.Journal.LogFile.Reading;
+using ExileAlmanac.Journal.LogFile.RecognisingDeaths;
 using ExileAlmanac.Journal.Sessions;
 using ExileAlmanac.Journal.Sessions.Recording;
 
@@ -27,6 +29,10 @@ public record LogStatus(LogState State, string Path, DateTimeOffset? ReadAt, Men
 
     /// <summary>Gets the check for the last uploaded file.</summary>
     public LogCheck? ImportedCheck { get; init; }
+
+    public string? DeathWording { get; init; }
+
+    public DeathLineCandidate[] DeathCandidates { get; init; } = [];
 }
 
 /// <summary>
@@ -41,6 +47,8 @@ public sealed class LogLibrary(IServiceScopeFactory scopes, TimeProvider clock, 
     readonly BehaviorSubject<LogStatus> _status = new(new(LogState.NotChosen, string.Empty, null, []));
     LogReader? _followed;
     LogReader? _imported;
+    HashSet<string> _own = new(StringComparer.Ordinal);
+    KnownDeathLine? _deathLine;
 
     /// <summary>Gets the status, again after every change.</summary>
     public IObservable<LogStatus> Status => _status;
@@ -54,10 +62,7 @@ public sealed class LogLibrary(IServiceScopeFactory scopes, TimeProvider clock, 
     {
         _followed = reader;
         await Record(reader, null, cancellationToken);
-        Publish(status => status with
-        {
-            State = LogState.Following, Path = path, ReadAt = clock.GetUtcNow(), Names = Names(), FollowedCheck = reader.Check
-        });
+        Publish(status => WithChecks(status with { State = LogState.Following, Path = path, ReadAt = clock.GetUtcNow() }, reader));
     }
 
     /// <summary>Takes in a log handed over by the player and records it.</summary>
@@ -68,7 +73,7 @@ public sealed class LogLibrary(IServiceScopeFactory scopes, TimeProvider clock, 
     {
         _imported = reader;
         await Record(reader, null, cancellationToken);
-        Publish(status => status with { Names = Names(), ImportedCheck = reader.Check });
+        Publish(status => WithChecks(status));
     }
 
     /// <summary>Goes through the logs again after a name was claimed, to add what was left out about it.</summary>
@@ -77,8 +82,45 @@ public sealed class LogLibrary(IServiceScopeFactory scopes, TimeProvider clock, 
     /// <returns>Awaitable task.</returns>
     public async Task RecordClaimed(string claimed, CancellationToken cancellationToken)
     {
-        foreach (var reader in new[] { _imported, _followed }.OfType<LogReader>())
+        foreach (var reader in Readers())
             await Record(reader, claimed, cancellationToken);
+        Publish(status => WithChecks(status));
+    }
+
+    internal bool HasDeathCandidate(string wording) => _status.Value.DeathCandidates.Any(candidate => candidate.Wording == wording);
+
+    internal async Task ReviewDeathLine(KnownDeathLine? choice, bool changed, CancellationToken cancellationToken)
+    {
+        bool claimsChanged;
+        await _recording.WaitAsync(cancellationToken);
+        try
+        {
+            await using var scope = scopes.CreateAsyncScope();
+            var models = scope.ServiceProvider.GetRequiredService<IReadModels>();
+            var pipeline = scope.ServiceProvider.GetRequiredService<ICommandPipeline>();
+            var own = await ReadClaims(models);
+            claimsChanged = !_own.SetEquals(own);
+            _own = own;
+            foreach (var session in await models.GetInstances<Sessions.Listing.PlaySession>())
+            {
+                if (session.DeathLineId is not { } earlier || earlier == choice?.LineId)
+                    continue;
+                var result = await pipeline.Execute(new TakeBackRecognisedDeaths(session.Id, earlier), cancellationToken: cancellationToken);
+                if (!result.IsSuccess)
+                    throw new InvalidOperationException("The recognised deaths could not be taken back.");
+            }
+            _deathLine = choice;
+        }
+        finally
+        {
+            _recording.Release();
+        }
+
+        // Uploads have no path to re-open. Replay the entire in-memory sequence of eligible notices instead.
+        if (changed && _imported is { } imported)
+            await Record(imported, null, cancellationToken);
+        if (changed || claimsChanged)
+            Publish(status => WithChecks(status));
     }
 
     /// <summary>Reports that the log is not being read.</summary>
@@ -88,10 +130,10 @@ public sealed class LogLibrary(IServiceScopeFactory scopes, TimeProvider clock, 
     {
         if (state == LogState.NotChosen)
             _followed = null;
-        Publish(status => status.State == state && status.Path == path ? status : status with
+        Publish(status => status.State == state && status.Path == path ? status : WithChecks(status with
         {
-            State = state, Path = path, Names = Names(), FollowedCheck = path == status.Path ? status.FollowedCheck : null
-        });
+            State = state, Path = path, FollowedCheck = path != status.Path ? null : status.FollowedCheck
+        }));
     }
 
     /// <inheritdoc/>
@@ -112,10 +154,39 @@ public sealed class LogLibrary(IServiceScopeFactory scopes, TimeProvider clock, 
         }
     }
 
+    IEnumerable<LogReader> Readers() => new[] { _followed, _imported }.OfType<LogReader>();
+
+    LogStatus WithChecks(LogStatus status, LogReader? followed = null) => status with
+    {
+        Names = Names(),
+        FollowedCheck = (followed ?? (status.FollowedCheck is not null ? _followed : null)) is { } reader ? Check(reader) : null,
+        ImportedCheck = _imported is { } imported ? Check(imported) : null,
+        DeathWording = _deathLine?.Wording,
+        DeathCandidates = _deathLine?.Wording is null ? Candidates() : []
+    };
+
+    LogCheck Check(LogReader reader) => _deathLine?.Wording is { } wording
+        ? reader.CheckIncluding(reader.RecognisedDeaths(wording, _own)) : reader.Check;
+
+    DeathLineCandidate[] Candidates() =>
+        [.. Readers().SelectMany(reader => reader.DeathCandidates(_own)).GroupBy(candidate => candidate.Wording, StringComparer.Ordinal)
+            .Select(group => new { group.Key, Notices = group.Select(candidate => candidate.Notice).DistinctBy(notice => (notice.Name, notice.At)).ToArray() })
+            .Where(group => group.Notices.Length > 1)
+            .OrderByDescending(group => group.Notices.Length).ThenByDescending(group => group.Notices.Max(notice => notice.At))
+            .ThenBy(group => group.Key, StringComparer.Ordinal).Take(5)
+            .Select(group =>
+            {
+                var last = group.Notices.MaxBy(notice => notice.At)!;
+                return new DeathLineCandidate(group.Key, group.Notices.Length, last.At, last.AreaCode.Length == 0 ? string.Empty : AreaCatalog.Find(last.AreaCode).Name);
+            })];
+
     MentionedName[] Names() =>
-        [.. new[] { _followed, _imported }.OfType<LogReader>().SelectMany(reader => reader.Names)
+        [.. Readers().SelectMany(reader => reader.Names)
             .GroupBy(name => name.Name, StringComparer.Ordinal).Select(same => same.MaxBy(name => name.LastSeenAt)!)
             .OrderByDescending(name => name.Mentions).ThenBy(name => name.Name, StringComparer.Ordinal)];
+
+    static async Task<HashSet<string>> ReadClaims(IReadModels models) =>
+        (await models.GetInstances<ClaimedCharacter>()).Where(claim => !claim.Released).Select(claim => claim.Id.Value).ToHashSet(StringComparer.Ordinal);
 
     async Task Record(LogReader reader, string? claimed, CancellationToken cancellationToken)
     {
@@ -125,10 +196,13 @@ public sealed class LogLibrary(IServiceScopeFactory scopes, TimeProvider clock, 
             await using var scope = scopes.CreateAsyncScope();
             var models = scope.ServiceProvider.GetRequiredService<IReadModels>();
             var pipeline = scope.ServiceProvider.GetRequiredService<ICommandPipeline>();
-            var own = (await models.GetInstances<ClaimedCharacter>()).Where(claim => !claim.Released).Select(claim => claim.Id.Value).ToHashSet(StringComparer.Ordinal);
+            var own = await ReadClaims(models);
             if (claimed is not null)
                 own.Add(claimed);
+            _own = own;
 
+            var line = await DeathLineChoice.Current(models);
+            var deaths = (line?.Wording is { } wording ? reader.RecognisedDeaths(wording, own) : []).ToLookup(notice => notice.StartedAt);
             var recorded = (await models.GetInstances<Sessions.Listing.PlaySession>()).ToDictionary(session => session.Id.Value);
             foreach (var session in reader.Sessions)
             {
@@ -137,14 +211,19 @@ public sealed class LogLibrary(IServiceScopeFactory scopes, TimeProvider clock, 
                 PlayEntry[] entries =
                 [
                     .. session.Entries.Where(entry => entry.Kind == PlayEntryKind.Area || entry.Subject.Length == 0 || own.Contains(entry.Subject))
-                        .Where(entry => known?.Has(entry) is not true)
+                        .Where(entry => known?.HasNative(entry) is not true)
                 ];
+                PlayEntry[] learned = [.. deaths[session.StartedAt].Select(notice => new PlayEntry(PlayEntryKind.Death, notice.At, notice.Name))
+                    .Where(death => known?.HasNative(death) is not true && (known?.DeathLineId != line?.LineId || known?.RecognisedDeaths.Contains(death) is not true)).Distinct()];
                 var over = !session.IsLast || clock.GetUtcNow() - session.LastSeenAt > _quietBeforeEnd;
                 DateTimeOffset? ended = over && known?.EndedAt != session.LastSeenAt ? session.LastSeenAt : null;
-                if (entries.Length == 0 && ended is null)
+                if (entries.Length == 0 && learned.Length == 0 && ended is null)
                     continue;
 
-                var result = await pipeline.Execute(new RecordPlay(id, session.StartedAt, entries, ended), cancellationToken: cancellationToken);
+                var result = await pipeline.Execute(new RecordPlay(id, session.StartedAt, entries, ended)
+                {
+                    DeathLineId = line?.LineId, RecognisedDeaths = learned
+                }, cancellationToken: cancellationToken);
                 if (!result.IsSuccess)
                     LogLibraryMessages.SessionNotRecorded(logger, session.StartedAt);
             }

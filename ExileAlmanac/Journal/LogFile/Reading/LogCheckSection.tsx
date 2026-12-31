@@ -22,7 +22,9 @@ const findingText = ({ kind, line, sessions }: LogFinding) => {
         case LogFindingKind.noLevels:
             return 'Many campaign area entries were read but no level lines. If you levelled up in this log, the wording may have changed.';
         case LogFindingKind.possibleNonEnglish:
-            return 'The game may not be using English. Sessions, areas, maps and times work in every language. Levels, deaths and rewards need English.';
+            return 'The game may not be using English. Sessions, areas, maps and times still work. If you levelled up here, the wording may not be supported.';
+        case LogFindingKind.nonEnglishLevels:
+            return 'Level lines were read in a language other than English. You can teach the almanac a death line below.';
         case LogFindingKind.nearMisses:
             return 'Some game lines look familiar but do not match. Their format may have changed.';
         case LogFindingKind.missingRecently:
@@ -89,7 +91,7 @@ const FileCheck = ({ check, title }: { check: LogCheck; title: string }) => (
 );
 
 export const LogCheckSection = ({ followed, imported, loading, failed }: { followed?: LogCheck; imported?: LogCheck; loading: boolean; failed: boolean }) => (
-    <Section title='Is my log being read right?' note='Counts include all recognized lines in each file, whether or not you claimed a character.'>
+    <Section title='Is my log being read right?' note='Counts include all recognized lines, except that taught death lines count only for your characters. Rewards are read in English only.'>
         {failed && <p role='alert'>The log check could not be loaded. Try reloading this page.</p>}
         {loading && !followed && !imported && <p className='quiet' role='status'>Loading the log check…</p>}
         {!failed && !loading && !followed && !imported && <p className='quiet'>Follow your Client.txt or upload a copy above to check it.</p>}

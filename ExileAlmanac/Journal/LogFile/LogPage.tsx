@@ -10,6 +10,7 @@ import { CurrentLogFollowing, type LogFollowing } from './Following/Following';
 import { LogState } from './Following/LogState';
 import { ForgetLogFile } from './Forgetting/Forgetting';
 import { LogCheckSection } from './Reading/LogCheckSection';
+import { DeathLineSection } from './RecognisingDeaths/DeathLineSection';
 
 const usualPlaces = [
     ['Steam', 'C:\\Program Files (x86)\\Steam\\steamapps\\common\\Path of Exile 2\\logs\\Client.txt'],
@@ -142,6 +143,7 @@ export const LogPage = () => {
                     </div>
                 )}
             </Section>
+            {!following.isPerforming && status && <DeathLineSection wording={status.deathWording} candidates={status.deathCandidates ?? []} />}
         </Page>
     );
 };

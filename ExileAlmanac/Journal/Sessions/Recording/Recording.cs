@@ -1,4 +1,5 @@
 using ExileAlmanac.Journal.Characters;
+using ExileAlmanac.Journal.LogFile.RecognisingDeaths;
 using ExileAlmanac.Journal.Sessions.Listing;
 
 namespace ExileAlmanac.Journal.Sessions.Recording;
@@ -34,13 +35,29 @@ public record PlayEntry(PlayEntryKind Kind, DateTimeOffset At, string Subject, s
 [ProtocolOnly]
 public record RecordPlay(PlaySessionId SessionId, DateTimeOffset StartedAt, PlayEntry[] Entries, DateTimeOffset? EndedAt = null)
 {
+    /// <summary>Gets the wording that was taught, for deaths recognised with it.</summary>
+    public Guid? DeathLineId { get; init; }
+
+    /// <summary>Gets any additional deaths recognised with that wording.</summary>
+    public PlayEntry[] RecognisedDeaths { get; init; } = [];
+
     public IEnumerable<object> Handle(PlaySession? session)
     {
         var events = new List<object>();
         if (session is null)
             events.Add(new PlaySessionStarted(StartedAt));
 
-        events.AddRange(Entries.Where(entry => session?.Has(entry) is not true).Select(ToEvent));
+        events.AddRange(Entries.Where(entry => session?.HasNative(entry) is not true).Select(ToEvent));
+
+        if (DeathLineId is { } lineId)
+        {
+            if (session?.DeathLineId is { } earlier && earlier != lineId)
+                events.Add(new RecognisedDeathsTakenBack(earlier));
+            PlayEntry[] newDeaths = [.. RecognisedDeaths.Where(death => !Entries.Contains(death) && session?.HasNative(death) is not true
+                && (session?.DeathLineId != lineId || !session.RecognisedDeaths.Contains(death))).Distinct()];
+            if (newDeaths.Length > 0)
+                events.Add(new DeathsReadFromRecognisedLine(lineId, newDeaths));
+        }
 
         if (EndedAt is { } ended && (session?.EndedAt is not { } known || ended > known))
             events.Add(new PlaySessionEnded(ended));
@@ -63,6 +80,13 @@ public class RecordPlayValidator : CommandValidator<RecordPlay>
     {
         RuleFor(command => command.SessionId).NotNull().NotEqual(PlaySessionId.NotSet);
         RuleFor(command => command.Entries).NotNull();
+        RuleFor(command => command.RecognisedDeaths).NotNull();
+        RuleFor(command => command.DeathLineId).NotNull().When(command => command.RecognisedDeaths is { Length: > 0 });
+        RuleForEach(command => command.RecognisedDeaths).ChildRules(entry =>
+        {
+            entry.RuleFor(value => value.Kind).Equal(PlayEntryKind.Death);
+            entry.RuleFor(value => value.Subject).NotEmpty().MaximumLength(128);
+        });
         RuleForEach(command => command.Entries).ChildRules(entry =>
         {
             entry.RuleFor(value => value.Kind).IsInEnum().NotEqual(PlayEntryKind.Unknown);

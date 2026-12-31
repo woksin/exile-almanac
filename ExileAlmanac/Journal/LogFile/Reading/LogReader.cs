@@ -21,33 +21,69 @@ public record MentionedName(string Name, string Class, int Level, int Mentions, 
 
 /// <summary>
 /// Reads the game's <c>Client.txt</c> a line at a time and keeps only area loads, level-ups, deaths and permanent
-/// rewards. Chat, addresses and account details are never kept. Levels, deaths and rewards need English.
+/// rewards. Chat is never kept. Some announcements are read in the client’s language.
 /// </summary>
 /// <param name="zone">The game machine's time zone; the log writes local times without an offset.</param>
-public partial class LogReader(TimeZoneInfo zone)
+/// <param name="learnedDeath">The death wording the player taught, if any.</param>
+public partial class LogReader(TimeZoneInfo zone, string? learnedDeath = null)
 {
     /// <summary>A pause this long starts a new session, even when the game kept running.</summary>
     public static readonly TimeSpan LongestPause = TimeSpan.FromMinutes(45);
 
+    readonly Lock _reading = new();
     readonly List<OpenSession> _sessions = [];
     readonly Dictionary<string, MentionedName> _names = new(StringComparer.Ordinal);
     readonly LogDiagnostics _diagnostics = new();
+    readonly DeathNotices _deathNotices = new(learnedDeath);
     DateTimeOffset _lastActivity;
 
     /// <summary>Gets the names mentioned so far, most mentioned first.</summary>
-    public IReadOnlyList<MentionedName> Names => [.. _names.Values.OrderByDescending(name => name.Mentions)];
+    public IReadOnlyList<MentionedName> Names
+    {
+        get { lock (_reading) return [.. _names.Values.OrderByDescending(name => name.Mentions)]; }
+    }
 
     /// <summary>Gets the sessions read so far that have at least one entry, oldest first.</summary>
-    public IReadOnlyList<LoggedSession> Sessions =>
-        [.. _sessions.Where(session => session.Entries.Count > 0)
-            .Select(session => new LoggedSession(session.StartedAt, session.LastSeenAt, [.. session.Entries], session == _sessions[^1]))];
+    public IReadOnlyList<LoggedSession> Sessions
+    {
+        get
+        {
+            lock (_reading)
+                return [.. _sessions.Where(session => session.Entries.Count > 0)
+                    .Select(session => new LoggedSession(session.StartedAt, session.LastSeenAt, [.. session.Entries], session == _sessions[^1]))];
+        }
+    }
 
     /// <summary>Gets a check of what this file has said so far.</summary>
-    public LogCheck Check => _diagnostics.Snapshot();
+    public LogCheck Check => CheckIncluding([]);
+
+    internal (string Wording, DeathNotice Notice)[] DeathCandidates(HashSet<string> own)
+    {
+        lock (_reading)
+            return [.. _deathNotices.Candidates(_names.Values.Where(name => name.Level > 0).Select(name => name.Name), own)];
+    }
+
+    internal DeathNotice[] RecognisedDeaths(string wording, HashSet<string> own)
+    {
+        lock (_reading)
+            return [.. _deathNotices.WithWording(wording, own)];
+    }
+
+    internal LogCheck CheckIncluding(IEnumerable<DeathNotice> deaths)
+    {
+        lock (_reading)
+            return _diagnostics.Snapshot(deaths);
+    }
 
     /// <summary>Reads one line. Lines that do not matter are ignored.</summary>
     /// <param name="line">The line, without its line break.</param>
     public void Read(string line)
+    {
+        lock (_reading)
+            ReadLine(line);
+    }
+
+    void ReadLine(string line)
     {
         if (line.Length < 20 || !TryReadTime(line, out var at))
             return;
@@ -67,6 +103,8 @@ public partial class LogReader(TimeZoneInfo zone)
                 _sessions.Add(new(at));
             _lastActivity = at;
             _sessions[^1].Entries.Add(entry);
+            if (entry.Kind == PlayEntryKind.Area)
+                _sessions[^1].AreaCode = entry.Subject;
             _sessions[^1].LastSeenAt = at;
             return;
         }
@@ -80,9 +118,6 @@ public partial class LogReader(TimeZoneInfo zone)
 
     [GeneratedRegex("""^Generating level (\d{1,3}) area "([A-Za-z0-9_]{1,100})" with seed (\d+)""")]
     private static partial Regex GeneratedArea();
-
-    [GeneratedRegex(@"^: (\S{1,64}) \(([^)]{1,40})\) is now level (\d{1,3})$")]
-    private static partial Regex LevelUp();
 
     [GeneratedRegex(@"^: (\S{1,64}) has been slain\.$")]
     private static partial Regex Slain();
@@ -106,7 +141,7 @@ public partial class LogReader(TimeZoneInfo zone)
     {
         // Only lines the client itself wrote count. Chat has a sender or channel before the colon, so it cannot match.
         var end = line.IndexOf("] ", StringComparison.Ordinal);
-        if (end < 0)
+        if (end < 20)
             return null;
         var text = line.AsSpan(end + 2).TrimEnd();
 
@@ -119,20 +154,26 @@ public partial class LogReader(TimeZoneInfo zone)
                 Instance: long.TryParse(area.Groups[3].ValueSpan, out var seed) ? seed : 0);
         }
 
-        if (text.StartsWith(": ", StringComparison.Ordinal) && ParseNotice(text.ToString(), at) is { } notice)
-            return notice;
+        var header = line.AsSpan(19, end - 19);
+        if (LogDiagnostics.IsSystemNotice(text) && LogDiagnostics.IsClientHeader(header))
+        {
+            if (ParseNotice(text.ToString(), at) is { } notice)
+                return notice;
+            if (_sessions.Count > 0)
+                _deathNotices.Read(text, at, _sessions[^1].StartedAt, _sessions[^1].AreaCode);
+        }
 
-        _diagnostics.Unmatched(line.AsSpan(19, end - 19), text, at);
+        _diagnostics.Unmatched(header, text, at);
         return null;
     }
 
     PlayEntry? ParseNotice(string text, DateTimeOffset at)
     {
-        if (LevelUp().Match(text) is { Success: true } level)
+        if (LevelNotice.Read(text) is { } level)
         {
-            _diagnostics.Seen(LogLineKind.Level, at);
-            Mention(level.Groups[1].Value, at, level.Groups[2].Value, Number(level.Groups[3]));
-            return new(PlayEntryKind.Level, at, level.Groups[1].Value, level.Groups[2].Value, Number(level.Groups[3]));
+            _diagnostics.SeenLevel(level.Localized, at);
+            Mention(level.Name, at, level.Class, level.Level);
+            return new(PlayEntryKind.Level, at, level.Name, level.Class, level.Level);
         }
         if (Slain().Match(text) is { Success: true } slain)
         {
@@ -165,5 +206,6 @@ public partial class LogReader(TimeZoneInfo zone)
         public DateTimeOffset StartedAt { get; } = startedAt;
         public DateTimeOffset LastSeenAt { get; set; } = startedAt;
         public List<PlayEntry> Entries { get; } = [];
+        public string AreaCode { get; set; } = string.Empty;
     }
 }
