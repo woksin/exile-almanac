@@ -50,7 +50,7 @@ internal sealed class TreeReplay
                 offTree++;
                 continue;
             }
-            for (; next < saved.Length && saved[next].UsedFrom <= click.At; next++)
+            for (; next < saved.Length && saved[next].UsedFrom < click.At; next++)
                 replay.GoOnFrom(saved[next]);
             if (visit!.CharacterAssumed)
                 assumed++;

@@ -22,7 +22,7 @@ const Kept = ({ plan, progress, onOpen }: { plan: TreePlan; progress?: TreePlanP
     };
     return (
         <li style={{ marginBottom: '0.6rem', overflowWrap: 'anywhere' }}>
-            <strong>{plan.name}</strong> <span className='quiet'>{plan.class}, {progressText(plan, progress)}, kept {formatDateTime(plan.keptAt)}</span>{' '}
+            <strong>{plan.name}</strong> <span className='quiet'>{plan.class}, {progressText(plan, progress)}, kept {formatDateTime(plan.keptAt)}{progress && progress.pickedByLog.length > 0 && `. ${progress.pickedByLog.length} of ${progress.planned} picked, by the log`}</span>{' '}
             <Button size='small' variant='outline' tone='neutral' label='Open' aria-label={`Open the plan ${plan.name}`} onClick={() => onOpen(plan)} />{' '}
             <Button size='small' text label='Put away' aria-label={`Put the plan ${plan.name} away`} onClick={() => void putAway()} />
             {message && <p role='alert' className='bad'>{message}</p>}

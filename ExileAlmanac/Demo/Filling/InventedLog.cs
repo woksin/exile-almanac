@@ -72,7 +72,7 @@ public sealed partial class InventedLog
     {
         var log = new InventedLog(now, seed);
         log.Play();
-        return [.. log._lines.Where(line => line.At <= now).OrderBy(line => line.At).Select(line => line.Line)];
+        return [.. InventedClicks.AddTo([.. log._lines.Where(line => line.At <= now).OrderBy(line => line.At).Select(line => line.Line)])];
     }
 
     [GeneratedRegex(@"^G[1-6](_\d+)+[ab]?$")]
