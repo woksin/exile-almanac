@@ -62,7 +62,7 @@
     }
 }
 
-body { margin: 0; min-width: 320px; background: var(--ink-0); color: var(--chalk); font-variant-numeric: lining-nums; }
+body { margin: 0; accent-color: var(--verdigris); min-width: 320px; background: var(--ink-0); color: var(--chalk); font-variant-numeric: lining-nums; }
 #root { min-height: 100vh; }
 a { color: var(--verdigris); text-underline-offset: 0.2em; }
 :focus-visible { outline: 2px solid var(--verdigris); outline-offset: 2px; }
@@ -129,6 +129,8 @@ table.ledger { border-collapse: collapse; width: 100%; font-variant-numeric: lin
 .ledger td { padding: 0.42rem 0.9rem 0.42rem 0; border-bottom: 1px solid var(--rule); vertical-align: baseline; }
 .ledger .r { text-align: right; }
 .ledger .r + :not(.r) { padding-left: 1.4rem; }
+.ledger tbody th { border-bottom-color: var(--rule); }
+.ledger tfoot th { border-bottom: 0; border-top: 1px solid var(--rule-strong); }
 .ledger tbody tr:hover td { background: var(--ink-1); }
 .ledger td a { color: var(--chalk); text-decoration-color: var(--rule-strong); }
 .ledger td a:hover { text-decoration-color: var(--verdigris); }
@@ -303,6 +305,8 @@ pre code { padding: 0; background: none; }
 
 /* Guess the price */
 .guess { max-width: 44rem; }
+.guess h2:focus { outline: none; }
+.guess-choices kbd { min-width: 0.7rem; }
 .guess h3 { font-size: 1.2rem; margin: 1rem 0 0.3rem; }
 .guess-good { font-size: 1.3rem; margin-top: 0.35rem; }
 .guess-good small, .guess-choices small { color: var(--chalk-2); font-size: 0.95rem; }

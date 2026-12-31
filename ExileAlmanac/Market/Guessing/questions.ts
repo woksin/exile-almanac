@@ -13,7 +13,7 @@ export const choicesOf = ({ kind, first, second, edges }: PriceQuestion) => {
 
 /** What the prices of the round say, in one sentence. */
 export const answerOf = ({ kind, first, second }: PriceQuestion) => {
-    if (kind === QuestionKind.howMany) return `One ${second.name} is worth about ${formatAmount(second.divine / first.divine)} of ${first.name}.`;
+    if (kind === QuestionKind.howMany) return `One ${second.name} is worth about ${formatAmount(second.divine / first.divine)} × ${first.name}.`;
     const [dear, cheap] = first.divine > second.divine ? [first, second] : [second, first];
     return `${dear.name} is worth about ${formatAmount(dear.divine / cheap.divine)} times as much as ${cheap.name}.`;
 };

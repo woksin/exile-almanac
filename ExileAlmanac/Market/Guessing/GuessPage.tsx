@@ -27,6 +27,7 @@ export const GuessPage = () => {
 
     const game = () => {
         if (!draw) {
+            if (source.isPerforming && !league) return <p className='quiet' role='status'>Loading…</p>;
             return league
                 ? <Button label='Start a round' onClick={start} />
                 : <Notice title='No prices yet'>The almanac follows no league yet. Open <Link to='/prices'>Prices</Link> to see how far it has come, then come back.</Notice>;

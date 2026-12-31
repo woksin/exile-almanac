@@ -16,6 +16,8 @@ interface GoalProps { progress: SavingProgress; money: Money; now: number }
 const WhyLeft = ({ progress, money }: Omit<GoalProps, 'now'>) => {
     const { goal, saved } = progress;
     if (!saved) return null;
+    const moved = [saved.earned, saved.fromPrices, progress.targetMoved].some(value => Math.abs(value) >= 1e-6);
+    if (!moved) return <p className='quiet'>{saved.left > 0 ? `${money.format(saved.left)} left. ` : ''}Nothing has changed since you started. When it does, you see here what came from items and what from prices.</p>;
     const since = saved.countedBeforeStart ? '' : ', since your first count';
     return (
         <div className='table-scroll'>

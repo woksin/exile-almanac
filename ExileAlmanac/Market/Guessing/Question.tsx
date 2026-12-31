@@ -14,11 +14,14 @@ const Traded = ({ line }: { line: PriceLine }) => {
     return <>About {each >= 100 ? formatWhole(each) : formatAmount(each)} traded an hour</>;
 };
 
+/** Every price is kept in Divine Orbs, so their own never moves. */
+const isDivine = (line: PriceLine) => line.divine === 1 && line.weekChange === 0;
+
 const RealPrice = ({ line, money }: { line: PriceLine; money: Money }) => (
     <li>
         <strong>{line.name}</strong>
         <span>{money.format(line.divine)}</span>
-        <span className='guess-week'><Spark values={line.week} /> {formatPercent(line.weekChange)} in 7 days</span>
+        {!isDivine(line) && <span className='guess-week'><Spark values={line.week} /> {formatPercent(line.weekChange)} in 7 days</span>}
         <span className='quiet'><Traded line={line} /></span>
     </li>
 );
@@ -107,7 +110,7 @@ export const Question = ({ question, number, of, money, onNext }: QuestionProps)
                     </ul>
                     <Button autoFocus label={number === of ? 'See how it went' : 'Next'} onClick={() => onNext(chosen)} />
                 </>
-            ) : <p className='quiet'>Press 1 to {choices.length}, or use the arrow keys and Enter.</p>}
+            ) : <p className='quiet'>Press 1 {choices.length === 2 ? 'or' : 'to'} {choices.length}, or use the arrow keys and Enter.</p>}
         </section>
     );
 };
