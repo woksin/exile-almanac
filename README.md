@@ -11,10 +11,10 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 | Screen | What you get |
 | --- | --- |
 | Today, Sessions | Each day drawn as a line from midnight to midnight, coloured by where you were. Open a session to see every area. |
-| Characters, Campaign | Level against time played, act times compared between your characters, and permanent rewards one got and another did not. |
-| Maps | Every map from first portal to last. Name a strategy and compare maps per hour, deaths and yield. |
+| Characters, Campaign | Level against time played, act and area times split against your own earlier characters, and permanent rewards one got and another did not. |
 | Builds | Versions of a character's build from Path of Building codes: what changed in gems, items and passives, and how you played before and after. |
-| Deaths | Which areas kill you, at what level, and how long after you entered. |
+| Maps | Every map from first portal to last, with your fastest, usual and latest time in each. Name a strategy and compare maps per hour, deaths and yield. |
+| Deaths | What led up to each death and what the level cost, patterns measured against time played, and the causes and lessons you write down. |
 | Prices | What people really paid on the currency exchange, with history, and a watch that tells you when an item reaches your price. |
 | Exchange | How the last day on the currency exchange went for an item: which payment got sellers the most, how much is on offer against how much trades, and at what time of day. |
 | Worth, Sales | Count what you own and see whether it grew from items or from prices. Follow what you sell and how long it takes. |

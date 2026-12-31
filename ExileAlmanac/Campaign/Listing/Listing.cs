@@ -47,10 +47,15 @@ public record CampaignRun(string Id, DateTimeOffset StartedAt, bool ReachedMaps,
         [.. visits.Where(visit => visit.Character.Length > 0).GroupBy(visit => visit.Character)
             .Select(character => Build(character.Key, [.. character])).Where(run => run.Acts.Length > 0).OrderByDescending(run => run.StartedAt)];
 
+    /// <summary>One character's campaign visits. Going back to an act after reaching maps is no longer part of the campaign.</summary>
+    /// <param name="visits">The character's visits.</param>
+    /// <returns>Those in an act, up to the first map.</returns>
+    internal static Visit[] BeforeMaps(Visit[] visits) =>
+        [.. visits.TakeWhile(visit => visit.Area.Kind != AreaKind.Map).Where(visit => visit.Area is { Act: > 0, Kind: AreaKind.Campaign or AreaKind.Town or AreaKind.Trial })];
+
     static CampaignRun Build(string character, Visit[] visits)
     {
-        // Going back to an act after reaching maps is no longer part of the campaign.
-        Visit[] campaign = [.. visits.TakeWhile(visit => visit.Area.Kind != AreaKind.Map).Where(visit => visit.Area is { Act: > 0, Kind: AreaKind.Campaign or AreaKind.Town or AreaKind.Trial })];
+        var campaign = BeforeMaps(visits);
         ActSplit[] acts = [.. campaign.GroupBy(visit => visit.Area.Act).OrderBy(act => act.Key)
             .Select(act => new ActSplit(act.Key, TimeIn(act), act.Sum(visit => visit.Deaths.Length), act.Max(visit => visit.CharacterLevel)))];
         return new(

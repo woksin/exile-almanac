@@ -13,6 +13,8 @@ Every event is something that happened, in the player's words. What a screen sho
 | Vault (league) | `VaultCounted` | Worth screen |
 | Sale | `ItemOffered`, `ItemRepriced`, `ItemSold`, `ItemWithdrawn` | Sales screen |
 | Map run (area and seed) | `RunNoted` | Maps screen |
+| Timed run (a map run, or a character and a campaign area) | `RunTimeCounted`, `RunTimeLeftOut` | Maps and Campaign screens |
+| Death (character and time) | `DeathExplained` | Deaths screen |
 | Strategy | `StrategyStarted`, `StrategyEnded` | Maps screen |
 | Build version | `BuildSaved`, `BuildDiscarded` | Builds screen |
 | Craft | `CraftStarted`, `CraftBaseChosen`, `CraftMaterialSpent`, `CraftFinished` | Crafts screen |
@@ -30,3 +32,6 @@ Every event is something that happened, in the player's words. What a screen sho
 - **A strategy ends when it is stopped or when another starts.** Maps count towards the one that was running when they were opened.
 - **The last day on the exchange is not stored.** The Exchange screen reads the hours the price collector holds in memory, and they are read again after a restart.
 - **Hindsight has no events.** Sales, vault counts and crafts already hold what was paid; later prices come from `PricesMoved`.
+- **The log never says what killed the player.** The Deaths screen works out what led up to a death and compares deaths with time played. Only the player can say the cause, as `DeathExplained`.
+- **A pattern is a rate, not a count.** Deaths are divided by the time played under a condition, towns and hideouts left out. A difference is named only when chance alone would give it less than once in a hundred, and it assumes deaths are independent, which several in a row are not quite.
+- **A best time needs a finished area.** A time with a death, under a minute, or in the area the player was last seen in does not count. The log does not say whether an area was completed, so the player can overrule this either way.

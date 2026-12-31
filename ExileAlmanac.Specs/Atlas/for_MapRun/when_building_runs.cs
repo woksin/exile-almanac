@@ -18,7 +18,8 @@ public class when_building_runs : Specification
         .. MapRun.Build(
             [Stay(_map, 7, 0, 5), Stay(_hideout, 1, 5, 6), Stay(_map, 7, 6, 10, deaths: 1), Stay(_map, 8, 25, 30), Stay(_map, 9, 45, 50)],
             [new("MapTest:8", 1.5, "lucky")],
-            [_breach]).OrderBy(run => run.StartedAt)
+            [_breach],
+            []).OrderBy(run => run.StartedAt)
     ];
 
     static Visit Stay(Area area, long instance, int from, int to, int deaths = 0) => new(
