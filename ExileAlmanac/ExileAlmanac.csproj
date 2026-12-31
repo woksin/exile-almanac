@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <RootNamespace>ExileAlmanac</RootNamespace>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <LangVersion>latest</LangVersion>
+
+        <!-- Read models taken by commands and validators guard the command's append. See https://www.cratis.io/arc/backend/csharp/chronicle/consistency/ -->
+        <CratisReadProtection>On</CratisReadProtection>
+
+        <CratisProxiesOutputPath>$(MSBuildThisFileDirectory)</CratisProxiesOutputPath>
+        <CratisProxiesSegmentsToSkip>$([System.String]::Copy('$(RootNamespace)').Split('.').Length)</CratisProxiesSegmentsToSkip>
+        <CratisProxiesSkipOutputDeletion>true</CratisProxiesSkipOutputDeletion>
+        <CratisProxiesSkipCommandNameInRoute>true</CratisProxiesSkipCommandNameInRoute>
+        <CratisProxiesUseSourceFileAsOutputFile>true</CratisProxiesUseSourceFileAsOutputFile>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Content Remove="package.json" />
+        <None Remove="package.json" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <EmbeddedResource Include="Journal/Areas/areas.json" LogicalName="ExileAlmanac.Journal.Areas.areas.json" />
+        <Content Remove="Journal/**/*.json" />
+        <InternalsVisibleTo Include="ExileAlmanac.Specs" />
+    </ItemGroup>
+
+    <PropertyGroup>
+        <CratisDatabase>SQLite</CratisDatabase>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Cratis" Version="25.95.1" />
+    </ItemGroup>
+
+
+    <ItemGroup>
+        <ProjectReference Include="..\ExileAlmanac.Infrastructure\ExileAlmanac.Infrastructure.csproj" />
+    </ItemGroup>
+</Project>

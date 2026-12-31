@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [
+      {
+        "command": "node .cratis/ai/harnesses/cursor/hooks.mjs",
+        "timeout": 30,
+        "failClosed": true
+      }
+    ],
+    "preToolUse": [
+      {
+        "command": "node .cratis/ai/harnesses/cursor/hooks.mjs",
+        "matcher": "^(Write|Delete|MCP:.*)$",
+        "timeout": 30,
+        "failClosed": true
+      }
+    ]
+  },
+  "$cratisAiManaged": "harnesses/cursor/hooks.json"
+}

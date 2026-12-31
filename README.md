@@ -1,0 +1,69 @@
+# Exile Almanac
+
+A companion for Path of Exile 2 that runs on your own machine and remembers how you play: every session, level, death, map, price, sale and craft. Because it keeps the history, it can say what changed and why, not only what something is worth right now.
+
+This product isn't affiliated with or endorsed by Grinding Gear Games in any way.
+
+![Today: each day drawn as a line, coloured by where you were](docs/screenshots/today.png)
+
+## What it does
+
+| Screen | What you get |
+| --- | --- |
+| Today, Sessions | Each day drawn as a line from midnight to midnight, coloured by where you were. Open a session to see every area. |
+| Characters, Campaign | Level against time played, act times compared between your characters, and permanent rewards one got and another did not. |
+| Maps | Every map from first portal to last. Name a strategy and compare maps per hour, deaths and yield. |
+| Deaths | Which areas kill you, at what level, and how long after you entered. |
+| Prices | Prices from poe.ninja with history, and a watch that tells you when an item reaches your price. |
+| Worth, Sales | Count what you own and see whether it grew from items or from prices. Follow what you sell and how long it takes. |
+| Crafts, Searches, Loot filter | The real cost of each craft, search texts tested on real items, and filter rules that follow prices. |
+| Weeks, Explorer | Each week summed up, and every area you entered as a card to group and filter. |
+
+![Weeks: each week summed up](docs/screenshots/weeks.png)
+
+## Where the information comes from
+
+- **The game's log file** (`Client.txt`). The almanac reads it and never writes to it. The log also names people you play with, so nothing is stored about a name until you say it is yours. Chat is not stored.
+- **Items you copy** in the game with Ctrl+C and paste into the almanac.
+- **[poe.ninja](https://poe.ninja)** for prices, fetched about once an hour. Set `Market:Collect` to `false` to turn that off.
+
+It does not log in to the game or your account, draw over the game, press keys, or read the game's memory. Everything is stored on this machine, and the web server only listens on this machine.
+
+## Run it
+
+You need the .NET 11 SDK, Docker, and Node.js 20.19 or 22.12 and later with Corepack.
+
+```bash
+cd ExileAlmanac
+corepack yarn install
+corepack yarn build
+cd ..
+dotnet run --project ExileAlmanac.Composition
+```
+
+When the `backend` resource is running in the Aspire dashboard, open <http://localhost:5210>. Then go to **Game log** and choose your log file. The usual places are:
+
+- Steam: `C:\Program Files (x86)\Steam\steamapps\common\Path of Exile 2\logs\Client.txt`
+- Standalone: `C:\Program Files (x86)\Grinding Gear Games\Path of Exile 2\logs\Client.txt`
+
+On another machine than the game, upload the file instead.
+
+### Try it with invented play
+
+No game log at hand? This writes three weeks of invented play, which you can upload on the **Game log** page. Then say that both characters are yours.
+
+```bash
+python3 demo/make-log.py > Client.txt
+```
+
+For frontend work, run `corepack yarn dev` in `ExileAlmanac/` beside the app.
+
+## How it is built
+
+Events are stored in [Chronicle](https://www.cratis.io) and everything on screen is worked out from them. [Arc](https://www.cratis.io) connects the C# commands and queries to React with generated TypeScript, and queries push changes to the browser as they happen. The explorer is the PivotViewer from Cratis Components. Aspire starts it all.
+
+[docs/event-model.md](docs/event-model.md) lists the events and who uses them.
+
+## Credits
+
+Area and item names come from [RePoE](https://github.com/repoe-fork) and belong to Grinding Gear Games.

@@ -1,0 +1,53 @@
+using Cratis.Arc;
+using ExileAlmanac.Journal.LogFile.Following;
+using ExileAlmanac.Journal.LogFile.Importing;
+using ExileAlmanac.Market.Prices.Collecting;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Everything here belongs to the person at this machine, so listen on loopback unless told otherwise.
+if (string.IsNullOrWhiteSpace(builder.Configuration["urls"]) && !builder.Configuration.GetSection("Kestrel:Endpoints").Exists())
+    builder.WebHost.UseUrls("http://localhost:5210");
+
+builder.AddServiceDefaults();
+builder.AddCratis();
+
+// Keep route skipping paired with CratisProxiesSegmentsToSkip in the project file.
+builder.Services.PostConfigure<ArcOptions>(o => o.GeneratedApis.SegmentsToSkipForRoute = "ExileAlmanac".Split('.').Length);
+
+// An empty list accepts only the almanac's own pages; without it any website could open a live query on this machine.
+builder.Services.PostConfigure<ArcOptions>(o => o.Query.AllowedWebSocketOrigins ??= []);
+
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<LogLibrary>();
+builder.Services.AddHostedService<LogFollower>();
+builder.Services.AddSingleton<PriceBoard>();
+builder.Services.AddHostedService<PriceCollector>();
+builder.Services.AddHttpClient<PoeNinja>(client =>
+{
+    client.BaseAddress = new("https://poe.ninja/");
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("ExileAlmanac/0.1 (local companion app; contact: github.com/woksin)");
+});
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen(options => options.AddConcepts());
+
+var app = builder.Build();
+
+app.UseRouting();
+app.UseDefaultFiles();
+app.UseStaticFiles();
+app.UseWebSockets();
+app.MapLogImport();
+app.UseCratis();
+
+if (app.Environment.IsDevelopment())
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
+
+app.MapDefaultEndpoints();
+app.MapFallbackToFile("/index.html");
+
+await app.RunAsync();

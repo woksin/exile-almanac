@@ -1,0 +1,58 @@
+import { lazy, Suspense } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { DialogComponents } from '@cratis/arc.react/dialogs';
+import { BusyIndicatorDialog, ConfirmationDialog } from '@cratis/components/Dialogs';
+import { AtlasPage } from './Atlas/AtlasPage';
+import { CampaignPage } from './Campaign/CampaignPage';
+import { CharacterPage } from './Journal/Characters/CharacterPage';
+import { CharactersPage } from './Journal/Characters/CharactersPage';
+import { DeathsPage } from './Journal/Deaths/DeathsPage';
+import { LogPage } from './Journal/LogFile/LogPage';
+import { SessionPage } from './Journal/Sessions/SessionPage';
+import { SessionsPage } from './Journal/Sessions/SessionsPage';
+import { AppShell } from './Layout/AppShell';
+import { NotFoundPage } from './Layout/NotFoundPage';
+import { PricePage } from './Market/PricePage';
+import { PricesPage } from './Market/PricesPage';
+import { RecapPage } from './Recap/RecapPage';
+import { TodayPage } from './Today/TodayPage';
+import { SalesPage } from './Vault/Sales/SalesPage';
+import { WorthPage } from './Vault/Worth/WorthPage';
+import { CraftsPage } from './Workbench/Crafts/CraftsPage';
+import { FilterPage } from './Workbench/Filter/FilterPage';
+import { SearchesPage } from './Workbench/Searches/SearchesPage';
+
+// The explorer brings its own drawing engine, so it loads only when it is opened.
+const ExplorerPage = lazy(async () => ({ default: (await import('./Explorer/ExplorerPage')).ExplorerPage }));
+
+const App = () => (
+    <DialogComponents confirmation={ConfirmationDialog} busyIndicator={BusyIndicatorDialog}>
+        <BrowserRouter>
+            <Routes>
+                <Route element={<AppShell />}>
+                    <Route path='/' element={<TodayPage />} />
+                    <Route path='/sessions' element={<SessionsPage />} />
+                    <Route path='/sessions/:id' element={<SessionPage />} />
+                    <Route path='/characters' element={<CharactersPage />} />
+                    <Route path='/characters/:name' element={<CharacterPage />} />
+                    <Route path='/deaths' element={<DeathsPage />} />
+                    <Route path='/prices' element={<PricesPage />} />
+                    <Route path='/prices/:itemId' element={<PricePage />} />
+                    <Route path='/worth' element={<WorthPage />} />
+                    <Route path='/sales' element={<SalesPage />} />
+                    <Route path='/maps' element={<AtlasPage />} />
+                    <Route path='/campaign' element={<CampaignPage />} />
+                    <Route path='/crafts' element={<CraftsPage />} />
+                    <Route path='/searches' element={<SearchesPage />} />
+                    <Route path='/filter' element={<FilterPage />} />
+                    <Route path='/weeks' element={<RecapPage />} />
+                    <Route path='/explorer' element={<Suspense fallback={<main className='page'><p className='quiet' role='status'>Loading…</p></main>}><ExplorerPage /></Suspense>} />
+                    <Route path='/log' element={<LogPage />} />
+                    <Route path='*' element={<NotFoundPage />} />
+                </Route>
+            </Routes>
+        </BrowserRouter>
+    </DialogComponents>
+);
+
+export default App;
