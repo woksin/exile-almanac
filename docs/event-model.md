@@ -16,6 +16,9 @@ Every event is something that happened, in the player's words. What a screen sho
 | Timed run (a map run, or a character and a campaign area) | `RunTimeCounted`, `RunTimeLeftOut` | Maps and Campaign screens |
 | Death (character and time) | `DeathExplained` | Deaths screen |
 | Strategy | `StrategyStarted`, `StrategyEnded` | Maps screen |
+| Drop log | `DropLoggingStarted`, `DropLoggingStopped` | Drops screen |
+| Drop | `DropFound`, `DropMoved`, `DropLoggedByMistake` | Drops screen |
+| Map run, drops | `RunDropsMissed`, `RunDropsCounted` | Drops screen |
 | Build version | `BuildSaved`, `BuildDiscarded` | Builds screen |
 | Craft | `CraftStarted`, `CraftBaseChosen`, `CraftMaterialSpent`, `CraftFinished` | Crafts screen |
 | Search | `SearchSaved`, `SearchDiscarded` | Searches screen |
@@ -31,6 +34,7 @@ Every event is something that happened, in the player's words. What a screen sho
 - **A map run is not an event.** The same area with the same seed is the same map, so portals are joined when reading. Only what the player adds, the yield and a note, is recorded.
 - **`BuildSaved` holds both the meaning and the code.** What changed between versions is worked out when reading, never recorded. The code is kept so it can go back into Path of Building, and its numbers are Path of Building's own.
 - **A strategy ends when it is stopped or when another starts.** Maps count towards the one that was running when they were opened.
+- **Drop rates count only whole maps between start and stop.** The player says so before knowing what drops, so empty maps count and lucky ones are not picked.
 - **The last day on the exchange is not stored.** The Exchange screen reads the hours the price collector holds in memory, and they are read again after a restart.
 - **Hindsight has no events.** Sales, vault counts and crafts already hold what was paid; later prices come from `PricesMoved`.
 - **The log never says what killed the player.** The Deaths screen works out what led up to a death and compares deaths with time played. Only the player can say the cause, as `DeathExplained`.
