@@ -21,7 +21,7 @@ public record MentionedName(string Name, string Class, int Level, int Mentions, 
 
 /// <summary>
 /// Reads the game's <c>Client.txt</c> a line at a time and keeps only area loads, level-ups, deaths and permanent
-/// rewards. Chat, addresses and account details are never kept. The English client's wording is needed.
+/// rewards. Chat, addresses and account details are never kept. Levels, deaths and rewards need English.
 /// </summary>
 /// <param name="zone">The game machine's time zone; the log writes local times without an offset.</param>
 public partial class LogReader(TimeZoneInfo zone)
@@ -31,6 +31,7 @@ public partial class LogReader(TimeZoneInfo zone)
 
     readonly List<OpenSession> _sessions = [];
     readonly Dictionary<string, MentionedName> _names = new(StringComparer.Ordinal);
+    readonly LogDiagnostics _diagnostics = new();
     DateTimeOffset _lastActivity;
 
     /// <summary>Gets the names mentioned so far, most mentioned first.</summary>
@@ -41,6 +42,9 @@ public partial class LogReader(TimeZoneInfo zone)
         [.. _sessions.Where(session => session.Entries.Count > 0)
             .Select(session => new LoggedSession(session.StartedAt, session.LastSeenAt, [.. session.Entries], session == _sessions[^1]))];
 
+    /// <summary>Gets a check of what this file has said so far.</summary>
+    public LogCheck Check => _diagnostics.Snapshot();
+
     /// <summary>Reads one line. Lines that do not matter are ignored.</summary>
     /// <param name="line">The line, without its line break.</param>
     public void Read(string line)
@@ -50,6 +54,7 @@ public partial class LogReader(TimeZoneInfo zone)
 
         if (line.AsSpan(20).StartsWith("***** LOG FILE OPENING", StringComparison.Ordinal))
         {
+            _diagnostics.Seen(LogLineKind.Opening, at);
             _sessions.Add(new(at));
             _lastActivity = at;
             return;
@@ -103,34 +108,46 @@ public partial class LogReader(TimeZoneInfo zone)
         var end = line.IndexOf("] ", StringComparison.Ordinal);
         if (end < 0)
             return null;
-        var text = line.AsSpan(end + 2).TrimEnd().ToString();
+        var text = line.AsSpan(end + 2).TrimEnd();
 
-        if (GeneratedArea().Match(text) is { Success: true } area)
+        if (text.StartsWith("Generating", StringComparison.Ordinal) && GeneratedArea().Match(text.ToString()) is { Success: true } area)
         {
+            var code = area.Groups[2].Value;
+            _diagnostics.SeenArea(code, at);
             return new(
-                PlayEntryKind.Area, at, area.Groups[2].Value, Number: Number(area.Groups[1]),
+                PlayEntryKind.Area, at, code, Number: Number(area.Groups[1]),
                 Instance: long.TryParse(area.Groups[3].ValueSpan, out var seed) ? seed : 0);
         }
 
-        return text.StartsWith(": ", StringComparison.Ordinal) ? ParseNotice(text, at) : null;
+        if (text.StartsWith(": ", StringComparison.Ordinal) && ParseNotice(text.ToString(), at) is { } notice)
+            return notice;
+
+        _diagnostics.Unmatched(line.AsSpan(19, end - 19), text, at);
+        return null;
     }
 
     PlayEntry? ParseNotice(string text, DateTimeOffset at)
     {
         if (LevelUp().Match(text) is { Success: true } level)
         {
+            _diagnostics.Seen(LogLineKind.Level, at);
             Mention(level.Groups[1].Value, at, level.Groups[2].Value, Number(level.Groups[3]));
             return new(PlayEntryKind.Level, at, level.Groups[1].Value, level.Groups[2].Value, Number(level.Groups[3]));
         }
         if (Slain().Match(text) is { Success: true } slain)
         {
+            _diagnostics.Seen(LogLineKind.Death, at);
             Mention(slain.Groups[1].Value, at);
             return new(PlayEntryKind.Death, at, slain.Groups[1].Value);
         }
         if (OwnReward().Match(text) is { Success: true } own)
+        {
+            _diagnostics.Seen(LogLineKind.Reward, at);
             return new(PlayEntryKind.Reward, at, string.Empty, own.Groups[1].Value);
+        }
         if (NamedReward().Match(text) is { Success: true } named)
         {
+            _diagnostics.Seen(LogLineKind.Reward, at);
             Mention(named.Groups[1].Value, at);
             return new(PlayEntryKind.Reward, at, named.Groups[1].Value, named.Groups[2].Value);
         }

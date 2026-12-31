@@ -139,7 +139,7 @@ const OpenTree = ({ character }: { character: string }) => {
     if (plan) {
         return (
             <>
-                <p><Button size='small' variant='outline' tone='neutral' label='Back to the saved versions' onClick={() => setPlan(undefined)} /></p>
+                <p style={{ marginBottom: '1.25rem' }}><Button size='small' variant='outline' tone='neutral' label={versions.data?.length ? 'Back to the saved versions' : 'Back to builds'} onClick={() => setPlan(undefined)} /></p>
                 <Planner character={character} tree={tree} versions={versions.data} from={plan.from} />
             </>
         );

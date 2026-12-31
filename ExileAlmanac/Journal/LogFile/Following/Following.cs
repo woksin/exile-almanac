@@ -129,6 +129,12 @@ public record LogFollowing(LogState State, string Path, DateTimeOffset? ReadAt, 
 {
     const string MountedLog = "/game/Client.txt";
 
+    /// <summary>Gets the check for the file being followed.</summary>
+    public LogCheck? FollowedCheck { get; init; }
+
+    /// <summary>Gets the check for the last uploaded file.</summary>
+    public LogCheck? ImportedCheck { get; init; }
+
     /// <summary>Gets the local time zone used to read the log's timestamps.</summary>
     public string TimeZone => TimeZoneInfo.Local.Id;
 
@@ -142,5 +148,8 @@ public record LogFollowing(LogState State, string Path, DateTimeOffset? ReadAt, 
     /// <param name="library">The logs read so far.</param>
     /// <returns>The status, again after every change.</returns>
     public static ISubject<LogFollowing> CurrentLogFollowing(LogLibrary library) =>
-        library.Status.Select(status => new LogFollowing(status.State, status.Path, status.ReadAt, status.Names)).AsLiveQuery();
+        library.Status.Select(status => new LogFollowing(status.State, status.Path, status.ReadAt, status.Names)
+        {
+            FollowedCheck = status.FollowedCheck, ImportedCheck = status.ImportedCheck
+        }).AsLiveQuery();
 }
