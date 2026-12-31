@@ -34,7 +34,7 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 | Time capsules | A note or prediction that stays sealed until a date, a level or a price, and then shows how things were beside how they are. |
 | Second screen | `/now` in large type for a tablet or second monitor on this machine. Add `?transparent=1` for a browser source in OBS. |
 | Find | Ctrl+K (Cmd+K), `/` or the Find button: go to a page, a character, a map, a priced good, a notebook item or a session by its date. |
-| Keeping | Where your history lives, and everything recorded as one file. |
+| Keeping | Export everything, restore player history into a new almanac, or see how to delete the data volume and start over. |
 
 | | |
 | --- | --- |

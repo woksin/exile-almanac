@@ -2,6 +2,7 @@ using System.Text;
 using ExileAlmanac.Journal.Characters.Claiming;
 using ExileAlmanac.Journal.LogFile.Choosing;
 using ExileAlmanac.Journal.LogFile.Reading;
+using ExileAlmanac.Keeping.Restoring;
 
 namespace ExileAlmanac.Journal.LogFile.Following;
 
@@ -119,7 +120,7 @@ public sealed class LogFollower(LogLibrary library, IServiceScopeFactory scopes,
 public class ClaimedCharacterReactor(LogLibrary library) : IReactor
 {
     public Task Claimed(CharacterClaimed claimed, EventContext context) =>
-        library.RecordClaimed(context.EventSourceId.Value, CancellationToken.None);
+        RestoredHistory.Contains(context) ? Task.CompletedTask : library.RecordClaimed(context.EventSourceId.Value, CancellationToken.None);
 }
 
 /// <summary>How reading the game log is going, with the names it mentions.</summary>
