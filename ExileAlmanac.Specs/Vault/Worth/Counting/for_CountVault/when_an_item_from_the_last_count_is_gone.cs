@@ -13,7 +13,7 @@ public class when_an_item_from_the_last_count_is_gone : Specification
     VaultCounted _counted = null!;
 
     void Establish() => _prices.Given.ForEventSource(PriceListId.For("League", "Currency")).Events(
-        new PricesMoved("League", "Currency", [new("orb", "Orb", string.Empty, 3, 5), new("gem", "Gem", string.Empty, 2, 5)], _at));
+        new PricesMoved("League", "Currency", [new("orb", "Orb", 3, 5), new("gem", "Gem", 2, 5)], _at));
 
     async Task Because()
     {

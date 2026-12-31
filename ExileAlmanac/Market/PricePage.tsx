@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Guid } from '@cratis/fundamentals';
 import { Button } from '@cratis/components/Common';
-import { formatAmount, formatPercent, formatWhole } from '../Ui/format';
+import { formatAmount, formatPercent } from '../Ui/format';
 import { Figure, Figures, Page, Section } from '../Ui/Page';
 import { Notice, QueryView } from '../Ui/QueryView';
 import { TimeChart } from '../Ui/TimeChart';
-import { categoryLabel, isUnique } from './categories';
+import { categoryLabel } from './categories';
 import { HistoryOfItem, type PriceHistory } from './Prices/Listing/Listing';
 import { UnitPicker } from './UnitPicker';
 import type { Money, Unit } from './units';
@@ -61,17 +61,17 @@ export const PricePage = () => {
     const item = history.data?.[0];
     const line = prices.data?.find(candidate => candidate.id === itemId);
     return (
-        <Page title={item?.name ?? 'Price'} lead={item && [item.base, categoryLabel(item.category), league].filter(Boolean).join(', ')} actions={<><Link to='/prices'>All prices</Link><UnitPicker /></>}>
-            <QueryView result={history} empty={<Notice title='No price for this item' actions={<Link to='/prices'>See all prices</Link>}>poe.ninja has not listed it in {league || 'this league'} since the almanac started following prices.</Notice>}>
+        <Page title={item?.name ?? 'Price'} lead={item && [categoryLabel(item.category), league].filter(Boolean).join(', ')} actions={<><Link to='/prices'>All prices</Link><UnitPicker /></>}>
+            <QueryView result={history} empty={<Notice title='No price for this item' actions={<Link to='/prices'>See all prices</Link>}>Too little of it was traded in {league || 'this league'} since the almanac started following prices.</Notice>}>
                 {([known]) => (
                     <>
                         <Figures>
                             <Figure label='Now' value={money.format(known.divine)} />
                             {line && <Figure label='Since yesterday' value={formatPercent(line.dayChange)} tone={line.dayChange < 0 ? 'bad' : 'good'} />}
                             {line && <Figure label='Since last week' value={formatPercent(line.weekChange)} tone={line.weekChange < 0 ? 'bad' : 'good'} />}
-                            <Figure label={isUnique(known.category) ? 'Listings' : 'Traded per hour'} value={isUnique(known.category) ? formatWhole(known.volume) : money.format(known.volume)} />
+                            <Figure label='Traded per hour' value={money.format(known.volume)} />
                         </Figures>
-                        <Section title='Day by day' note='The last price of each day. Days before the almanac first saw the item come from poe.ninja’s weekly line.'><TimeChart points={known.daily.map(point => ({ at: point.at, value: point.divine }))} format={money.format} label={`Daily price of ${known.name}`} /></Section>
+                        <Section title='Day by day' note='The last price of each day.'><TimeChart points={known.daily.map(point => ({ at: point.at, value: point.divine }))} format={money.format} label={`Daily price of ${known.name}`} /></Section>
                         {known.recent.length > 1 && <Section title='Latest moves'><TimeChart stepped height={200} points={known.recent.map(point => ({ at: point.at, value: point.divine }))} format={money.format} label={`Latest moves of ${known.name}`} /></Section>}
                         <WatchList money={money} itemId={itemId} />
                         <div className='columns'>

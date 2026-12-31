@@ -11,11 +11,10 @@ namespace ExileAlmanac.Market.Prices.Collecting;
 /// <param name="League">The league.</param>
 /// <param name="Category">The category.</param>
 /// <param name="Prices">Every price in the category.</param>
-/// <param name="Earlier">Earlier daily prices, used for items not seen before.</param>
-/// <param name="SeenAt">When the prices were fetched.</param>
+/// <param name="SeenAt">When the hour that gave the prices ended.</param>
 [Command]
 [ProtocolOnly]
-public record RecordPrices(PriceListId ListId, string League, string Category, SeenPrice[] Prices, EarlierPrices[] Earlier, DateTimeOffset SeenAt)
+public record RecordPrices(PriceListId ListId, string League, string Category, SeenPrice[] Prices, DateTimeOffset SeenAt)
 {
     /// <summary>The smallest relative move worth recording.</summary>
     public const double SmallestMove = 0.02;
@@ -23,11 +22,6 @@ public record RecordPrices(PriceListId ListId, string League, string Category, S
     public IEnumerable<object> Handle([LookUpBy(nameof(ListId))] PriceList? list)
     {
         var known = (list?.Items ?? []).ToDictionary(item => item.ItemId);
-        var fresh = Prices.Where(price => !known.ContainsKey(price.ItemId)).Select(price => price.ItemId).ToHashSet();
-        var earlier = Earlier.Where(prices => fresh.Contains(prices.ItemId) && prices.Divine.Length > 0).ToArray();
-        if (earlier.Length > 0)
-            yield return new EarlierPricesFound(League, Category, earlier, SeenAt);
-
         var moved = Prices.Where(price => !known.TryGetValue(price.ItemId, out var before) || Moved(before.Divine, price.Divine)).ToArray();
         if (moved.Length > 0)
             yield return new PricesMoved(League, Category, moved, SeenAt);
@@ -50,9 +44,6 @@ public class RecordPricesValidator : CommandValidator<RecordPrices>
         });
     }
 }
-
-[EventType("earlier-prices-found")]
-public record EarlierPricesFound(string League, string Category, EarlierPrices[] Prices, DateTimeOffset FoundAt);
 
 [EventType("prices-moved")]
 public record PricesMoved(string League, string Category, SeenPrice[] Prices, DateTimeOffset MovedAt);

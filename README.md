@@ -14,7 +14,7 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 | Characters, Campaign | Level against time played, act times compared between your characters, and permanent rewards one got and another did not. |
 | Maps | Every map from first portal to last. Name a strategy and compare maps per hour, deaths and yield. |
 | Deaths | Which areas kill you, at what level, and how long after you entered. |
-| Prices | Prices from poe.ninja with history, and a watch that tells you when an item reaches your price. |
+| Prices | What people really paid on the currency exchange, with history, and a watch that tells you when an item reaches your price. |
 | Worth, Sales | Count what you own and see whether it grew from items or from prices. Follow what you sell and how long it takes. |
 | Crafts, Searches, Loot filter | The real cost of each craft, search texts tested on real items, and filter rules that follow prices. |
 | Weeks, Explorer | Each week summed up, and every area you entered as a card to group and filter. |
@@ -25,7 +25,7 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 
 - **The game's log file** (`Client.txt`). The almanac reads it and never writes to it. The log also names people you play with, so nothing is stored about a name until you say it is yours. Chat is not stored.
 - **Items you copy** in the game with Ctrl+C and paste into the almanac.
-- **[poe.ninja](https://poe.ninja)** for prices, fetched about once an hour. Set `Market:Collect` to `false` to turn that off.
+- **Grinding Gear Games' public currency exchange history** (`web.poecdn.com`) for prices, one file per finished hour. No sign-in, nothing about you is sent. Set `Market:Collect` to `false` to turn that off.
 
 It does not log in to the game or your account, draw over the game, press keys, or read the game's memory. Everything is stored on this machine, and the web server only listens on this machine.
 

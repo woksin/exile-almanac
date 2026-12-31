@@ -1,0 +1,2890 @@
+{
+"AbyssPinnacleKey": [
+"Kulemak's Invitation",
+"Fragments"
+],
+"AbyssalBenchTicketArmour": [
+"Preserved Rib",
+"Abyss"
+],
+"AbyssalBenchTicketArmourHigh": [
+"Ancient Rib",
+"Abyss"
+],
+"AbyssalBenchTicketArmourLow": [
+"Gnawed Rib",
+"Abyss"
+],
+"AbyssalBenchTicketBreach": [
+"Altered Collarbone",
+"Abyss"
+],
+"AbyssalBenchTicketJewel": [
+"Preserved Cranium",
+"Abyss"
+],
+"AbyssalBenchTicketJewellery": [
+"Preserved Collarbone",
+"Abyss"
+],
+"AbyssalBenchTicketJewelleryHigh": [
+"Ancient Collarbone",
+"Abyss"
+],
+"AbyssalBenchTicketJewelleryLow": [
+"Gnawed Collarbone",
+"Abyss"
+],
+"AbyssalBenchTicketWaystone": [
+"Preserved Vertebrae",
+"Abyss"
+],
+"AbyssalBenchTicketWeapon": [
+"Preserved Jawbone",
+"Abyss"
+],
+"AbyssalBenchTicketWeaponHigh": [
+"Ancient Jawbone",
+"Abyss"
+],
+"AbyssalBenchTicketWeaponLow": [
+"Gnawed Jawbone",
+"Abyss"
+],
+"AmanamusGaze": [
+"Amanamu's Gaze",
+"Augments"
+],
+"AugmentAnoint": [
+"Raven-Touched Shard",
+"Augments"
+],
+"BreachPinnacleKey": [
+"Breachlord Sac",
+"Fragments"
+],
+"BurningMonolithKey1": [
+"Ancient Crisis Fragment",
+"Fragments"
+],
+"BurningMonolithKey2": [
+"Faded Crisis Fragment",
+"Fragments"
+],
+"BurningMonolithKey3": [
+"Weathered Crisis Fragment",
+"Fragments"
+],
+"CarvedCunning": [
+"Carved Cunning",
+"Augments"
+],
+"CarvedMajesty": [
+"Carved Majesty",
+"Augments"
+],
+"CarvedMischief": [
+"Carved Mischief",
+"Augments"
+],
+"CarvedTenacity": [
+"Carved Tenacity",
+"Augments"
+],
+"ConquerorsBloodmoon": [
+"Mark of Silas",
+"Currency"
+],
+"ConquerorsReforgeArmour": [
+"Incurable Hide",
+"Conquerors"
+],
+"ConquerorsReforgeArmourHigh": [
+"Undying Hide",
+"Conquerors"
+],
+"ConquerorsReforgeArmourLow": [
+"Scarlet Hide",
+"Conquerors"
+],
+"ConquerorsReforgeArmourModTier": [
+"Sanguar Thread",
+"Conquerors"
+],
+"ConquerorsReforgeEzomyte": [
+"Bloodvial of Eldra",
+"Conquerors"
+],
+"ConquerorsReforgeJewel": [
+"Raw Bloodstone",
+"Conquerors"
+],
+"ConquerorsReforgeJewellery": [
+"Auric Gold",
+"Conquerors"
+],
+"ConquerorsReforgeJewelleryHigh": [
+"Eternal Gold",
+"Conquerors"
+],
+"ConquerorsReforgeJewelleryLow": [
+"Vermilion Gold",
+"Conquerors"
+],
+"ConquerorsReforgeJewelleryModTier": [
+"Sanguar Oil",
+"Conquerors"
+],
+"ConquerorsReforgeKarui": [
+"Bloodvial of Komaki",
+"Conquerors"
+],
+"ConquerorsReforgeMaraketh": [
+"Bloodvial of Rithva",
+"Conquerors"
+],
+"ConquerorsReforgeVampireJewel": [
+"Bloodstone of Sevira",
+"Conquerors"
+],
+"ConquerorsReforgeVampireJewellery": [
+"Bloodvial of Sevira",
+"Conquerors"
+],
+"ConquerorsReforgeWeapon": [
+"Sanguine Iron",
+"Conquerors"
+],
+"ConquerorsReforgeWeaponHigh": [
+"Sovereign Iron",
+"Conquerors"
+],
+"ConquerorsReforgeWeaponLow": [
+"Crimson Iron",
+"Conquerors"
+],
+"ConquerorsReforgeWeaponModTier": [
+"Sanguar Resin",
+"Conquerors"
+],
+"CurrencyAddEquipmentSocket": [
+"Artificer's Orb",
+"Currency"
+],
+"CurrencyAddEquipmentSocketShard": [
+"Artificer's Shard",
+"Currency"
+],
+"CurrencyAddModToMagic": [
+"Orb of Augmentation",
+"Currency"
+],
+"CurrencyAddModToMagic2": [
+"Greater Orb of Augmentation",
+"Currency"
+],
+"CurrencyAddModToMagic3": [
+"Perfect Orb of Augmentation",
+"Currency"
+],
+"CurrencyAddModToRare": [
+"Exalted Orb",
+"Currency"
+],
+"CurrencyAddModToRare2": [
+"Greater Exalted Orb",
+"Currency"
+],
+"CurrencyAddModToRare3": [
+"Perfect Exalted Orb",
+"Currency"
+],
+"CurrencyAddSkillGemSocket3": [
+"Lesser Jeweller's Orb",
+"Currency"
+],
+"CurrencyAddSkillGemSocket4": [
+"Greater Jeweller's Orb",
+"Currency"
+],
+"CurrencyAddSkillGemSocket5": [
+"Perfect Jeweller's Orb",
+"Currency"
+],
+"CurrencyAfflictionFragment": [
+"Simulacrum",
+"Fragments"
+],
+"CurrencyAfflictionShard": [
+"Simulacrum Splinter",
+"Currency"
+],
+"CurrencyArcaneFluxChaos": [
+"Void Flux",
+"Verisium"
+],
+"CurrencyArcaneFluxCold": [
+"Chilling Flux",
+"Verisium"
+],
+"CurrencyArcaneFluxFire": [
+"Blazing Flux",
+"Verisium"
+],
+"CurrencyArcaneFluxLightning": [
+"Crackling Flux",
+"Verisium"
+],
+"CurrencyArmourQuality": [
+"Armourer's Scrap",
+"Currency"
+],
+"CurrencyBreachFragment": [
+"Breachstone",
+"Fragments"
+],
+"CurrencyBreachShard": [
+"Breach Splinter",
+"Currency"
+],
+"CurrencyConquerorsBloodboundEssence": [
+"Bloodbound Essence",
+"Essences"
+],
+"CurrencyConquerorsSanguarEssence": [
+"Essence of the Sanguar",
+"Essences"
+],
+"CurrencyCorrupt": [
+"Vaal Orb",
+"Currency"
+],
+"CurrencyCorruptedEssenceAbyss": [
+"Essence of the Abyss",
+"Essences"
+],
+"CurrencyCorruptedEssenceBreach": [
+"Essence of the Breach",
+"Essences"
+],
+"CurrencyCorruptedEssenceDelirium": [
+"Essence of Delirium",
+"Essences"
+],
+"CurrencyCorruptedEssenceHorror": [
+"Essence of Horror",
+"Essences"
+],
+"CurrencyCorruptedEssenceHysteria": [
+"Essence of Hysteria",
+"Essences"
+],
+"CurrencyCorruptedEssenceInsanity": [
+"Essence of Insanity",
+"Essences"
+],
+"CurrencyDuplicate": [
+"Mirror of Kalandra",
+"Currency"
+],
+"CurrencyEssenceAlly": [
+"Essence of Command",
+"Essences"
+],
+"CurrencyEssenceAttack": [
+"Essence of Battle",
+"Essences"
+],
+"CurrencyEssenceAttribute": [
+"Essence of the Infinite",
+"Essences"
+],
+"CurrencyEssenceCaster": [
+"Essence of Sorcery",
+"Essences"
+],
+"CurrencyEssenceChaos": [
+"Essence of Ruin",
+"Essences"
+],
+"CurrencyEssenceCold": [
+"Essence of Ice",
+"Essences"
+],
+"CurrencyEssenceColdResist": [
+"Essence of Thawing",
+"Essences"
+],
+"CurrencyEssenceCritical": [
+"Essence of Seeking",
+"Essences"
+],
+"CurrencyEssenceDefences": [
+"Essence of Enhancement",
+"Essences"
+],
+"CurrencyEssenceFire": [
+"Essence of Flames",
+"Essences"
+],
+"CurrencyEssenceFireResist": [
+"Essence of Insulation",
+"Essences"
+],
+"CurrencyEssenceLife": [
+"Essence of the Body",
+"Essences"
+],
+"CurrencyEssenceLightning": [
+"Essence of Electricity",
+"Essences"
+],
+"CurrencyEssenceLightningResist": [
+"Essence of Grounding",
+"Essences"
+],
+"CurrencyEssenceMana": [
+"Essence of the Mind",
+"Essences"
+],
+"CurrencyEssencePhysical": [
+"Essence of Abrasion",
+"Essences"
+],
+"CurrencyEssenceRarity": [
+"Essence of Opulence",
+"Essences"
+],
+"CurrencyEssenceSpeed": [
+"Essence of Haste",
+"Essences"
+],
+"CurrencyEssenceSpeedCaster": [
+"Essence of Alacrity",
+"Essences"
+],
+"CurrencyFlaskQuality": [
+"Glassblower's Bauble",
+"Currency"
+],
+"CurrencyFractureRare": [
+"Fracturing Orb",
+"Currency"
+],
+"CurrencyGemQuality": [
+"Gemcutter's Prism",
+"Currency"
+],
+"CurrencyGreaterEssenceAlly": [
+"Greater Essence of Command",
+"Essences"
+],
+"CurrencyGreaterEssenceAttack": [
+"Greater Essence of Battle",
+"Essences"
+],
+"CurrencyGreaterEssenceAttribute": [
+"Greater Essence of the Infinite",
+"Essences"
+],
+"CurrencyGreaterEssenceCaster": [
+"Greater Essence of Sorcery",
+"Essences"
+],
+"CurrencyGreaterEssenceChaos": [
+"Greater Essence of Ruin",
+"Essences"
+],
+"CurrencyGreaterEssenceCold": [
+"Greater Essence of Ice",
+"Essences"
+],
+"CurrencyGreaterEssenceColdResist": [
+"Greater Essence of Thawing",
+"Essences"
+],
+"CurrencyGreaterEssenceCritical": [
+"Greater Essence of Seeking",
+"Essences"
+],
+"CurrencyGreaterEssenceDefences": [
+"Greater Essence of Enhancement",
+"Essences"
+],
+"CurrencyGreaterEssenceFire": [
+"Greater Essence of Flames",
+"Essences"
+],
+"CurrencyGreaterEssenceFireResist": [
+"Greater Essence of Insulation",
+"Essences"
+],
+"CurrencyGreaterEssenceLife": [
+"Greater Essence of the Body",
+"Essences"
+],
+"CurrencyGreaterEssenceLightning": [
+"Greater Essence of Electricity",
+"Essences"
+],
+"CurrencyGreaterEssenceLightningResist": [
+"Greater Essence of Grounding",
+"Essences"
+],
+"CurrencyGreaterEssenceMana": [
+"Greater Essence of the Mind",
+"Essences"
+],
+"CurrencyGreaterEssencePhysical": [
+"Greater Essence of Abrasion",
+"Essences"
+],
+"CurrencyGreaterEssenceRarity": [
+"Greater Essence of Opulence",
+"Essences"
+],
+"CurrencyGreaterEssenceSpeed": [
+"Greater Essence of Haste",
+"Essences"
+],
+"CurrencyGreaterEssenceSpeedCaster": [
+"Greater Essence of Alacrity",
+"Essences"
+],
+"CurrencyHinekorasLock": [
+"Hinekora's Lock",
+"Currency"
+],
+"CurrencyIdentification": [
+"Scroll of Wisdom",
+"Currency"
+],
+"CurrencyIncursionCasterWeaponQuality": [
+"Vaal Arcanist's Infuser",
+"Vaal"
+],
+"CurrencyIncursionCorruptTablet": [
+"Ancient Infuser",
+"Vaal"
+],
+"CurrencyIncursionDoubleCorrupt": [
+"Architect's Orb",
+"Vaal"
+],
+"CurrencyIncursionDoubleCorruptGem": [
+"Crystallised Corruption",
+"Vaal"
+],
+"CurrencyIncursionExtractAllSocketablesCurrency": [
+"Orb of Extraction",
+"Vaal"
+],
+"CurrencyIncursionJewelleryQuality": [
+"Vaal Catalysing Infuser",
+"Vaal"
+],
+"CurrencyIncursionMartialWeaponQuality": [
+"Vaal Blacksmith's Infuser",
+"Vaal"
+],
+"CurrencyIncursionModifySoulCore": [
+"Core Destabiliser",
+"Vaal"
+],
+"CurrencyIncursionMutateCorruptionEnchantArmour": [
+"Kopec's Orb of Sacrifice",
+"Vaal"
+],
+"CurrencyIncursionMutateCorruptionEnchantJewel": [
+"Yugul's Orb of Sacrifice",
+"Vaal"
+],
+"CurrencyIncursionMutateCorruptionEnchantJewellery": [
+"Kamasa's Orb of Sacrifice",
+"Vaal"
+],
+"CurrencyIncursionMutateCorruptionEnchantWeapon": [
+"Yaomac's Orb of Sacrifice",
+"Vaal"
+],
+"CurrencyIncursionMutateUnique": [
+"Vaal Cultivation Orb",
+"Vaal"
+],
+"CurrencyIncursionVaalIncubator": [
+"Vaal Siphoner",
+"Vaal"
+],
+"CurrencyIncursionWeaponOrArmourQualityHigh": [
+"Vaal Armourer's Infuser",
+"Vaal"
+],
+"CurrencyJewelQualityAttack": [
+"Refined Reaver Catalyst",
+"Catalysts"
+],
+"CurrencyJewelQualityAttribute": [
+"Refined Adaptive Catalyst",
+"Catalysts"
+],
+"CurrencyJewelQualityCaster": [
+"Refined Sibilant Catalyst",
+"Catalysts"
+],
+"CurrencyJewelQualityChaos": [
+"Refined Chayula's Catalyst",
+"Catalysts"
+],
+"CurrencyJewelQualityCold": [
+"Refined Tul's Catalyst",
+"Catalysts"
+],
+"CurrencyJewelQualityDefences": [
+"Refined Carapace Catalyst",
+"Catalysts"
+],
+"CurrencyJewelQualityFire": [
+"Refined Xoph's Catalyst",
+"Catalysts"
+],
+"CurrencyJewelQualityLife": [
+"Refined Flesh Catalyst",
+"Catalysts"
+],
+"CurrencyJewelQualityLightning": [
+"Refined Esh's Catalyst",
+"Catalysts"
+],
+"CurrencyJewelQualityMana": [
+"Refined Neural Catalyst",
+"Catalysts"
+],
+"CurrencyJewelQualityMinion": [
+"Refined Necrotic Catalyst",
+"Catalysts"
+],
+"CurrencyJewelQualityPhysical": [
+"Refined Uul-Netol's Catalyst",
+"Catalysts"
+],
+"CurrencyJewelQualitySpeed": [
+"Refined Skittering Catalyst",
+"Catalysts"
+],
+"CurrencyJewelleryQualityAttack": [
+"Reaver Catalyst",
+"Catalysts"
+],
+"CurrencyJewelleryQualityAttribute": [
+"Adaptive Catalyst",
+"Catalysts"
+],
+"CurrencyJewelleryQualityCaster": [
+"Sibilant Catalyst",
+"Catalysts"
+],
+"CurrencyJewelleryQualityChaos": [
+"Chayula's Catalyst",
+"Catalysts"
+],
+"CurrencyJewelleryQualityCold": [
+"Tul's Catalyst",
+"Catalysts"
+],
+"CurrencyJewelleryQualityDefences": [
+"Carapace Catalyst",
+"Catalysts"
+],
+"CurrencyJewelleryQualityFire": [
+"Xoph's Catalyst",
+"Catalysts"
+],
+"CurrencyJewelleryQualityLife": [
+"Flesh Catalyst",
+"Catalysts"
+],
+"CurrencyJewelleryQualityLightning": [
+"Esh's Catalyst",
+"Catalysts"
+],
+"CurrencyJewelleryQualityMana": [
+"Neural Catalyst",
+"Catalysts"
+],
+"CurrencyJewelleryQualityMinion": [
+"Necrotic Catalyst",
+"Catalysts"
+],
+"CurrencyJewelleryQualityPhysical": [
+"Uul-Netol's Catalyst",
+"Catalysts"
+],
+"CurrencyJewelleryQualitySpeed": [
+"Skittering Catalyst",
+"Catalysts"
+],
+"CurrencyLesserEssenceAlly": [
+"Lesser Essence of Command",
+"Essences"
+],
+"CurrencyLesserEssenceAttack": [
+"Lesser Essence of Battle",
+"Essences"
+],
+"CurrencyLesserEssenceAttribute": [
+"Lesser Essence of the Infinite",
+"Essences"
+],
+"CurrencyLesserEssenceCaster": [
+"Lesser Essence of Sorcery",
+"Essences"
+],
+"CurrencyLesserEssenceChaos": [
+"Lesser Essence of Ruin",
+"Essences"
+],
+"CurrencyLesserEssenceCold": [
+"Lesser Essence of Ice",
+"Essences"
+],
+"CurrencyLesserEssenceColdResist": [
+"Lesser Essence of Thawing",
+"Essences"
+],
+"CurrencyLesserEssenceCritical": [
+"Lesser Essence of Seeking",
+"Essences"
+],
+"CurrencyLesserEssenceDefences": [
+"Lesser Essence of Enhancement",
+"Essences"
+],
+"CurrencyLesserEssenceFire": [
+"Lesser Essence of Flames",
+"Essences"
+],
+"CurrencyLesserEssenceFireResist": [
+"Lesser Essence of Insulation",
+"Essences"
+],
+"CurrencyLesserEssenceLife": [
+"Lesser Essence of the Body",
+"Essences"
+],
+"CurrencyLesserEssenceLightning": [
+"Lesser Essence of Electricity",
+"Essences"
+],
+"CurrencyLesserEssenceLightningResist": [
+"Lesser Essence of Grounding",
+"Essences"
+],
+"CurrencyLesserEssenceMana": [
+"Lesser Essence of the Mind",
+"Essences"
+],
+"CurrencyLesserEssencePhysical": [
+"Lesser Essence of Abrasion",
+"Essences"
+],
+"CurrencyLesserEssenceRarity": [
+"Lesser Essence of Opulence",
+"Essences"
+],
+"CurrencyLesserEssenceSpeed": [
+"Lesser Essence of Haste",
+"Essences"
+],
+"CurrencyLesserEssenceSpeedCaster": [
+"Lesser Essence of Alacrity",
+"Essences"
+],
+"CurrencyMagicQuality": [
+"Arcanist's Etcher",
+"Currency"
+],
+"CurrencyModValues": [
+"Divine Orb",
+"Currency"
+],
+"CurrencyPerfectEssenceAlly": [
+"Perfect Essence of Command",
+"Essences"
+],
+"CurrencyPerfectEssenceAttack": [
+"Perfect Essence of Battle",
+"Essences"
+],
+"CurrencyPerfectEssenceAttribute": [
+"Perfect Essence of the Infinite",
+"Essences"
+],
+"CurrencyPerfectEssenceCaster": [
+"Perfect Essence of Sorcery",
+"Essences"
+],
+"CurrencyPerfectEssenceChaos": [
+"Perfect Essence of Ruin",
+"Essences"
+],
+"CurrencyPerfectEssenceCold": [
+"Perfect Essence of Ice",
+"Essences"
+],
+"CurrencyPerfectEssenceColdResist": [
+"Perfect Essence of Thawing",
+"Essences"
+],
+"CurrencyPerfectEssenceCritical": [
+"Perfect Essence of Seeking",
+"Essences"
+],
+"CurrencyPerfectEssenceDefences": [
+"Perfect Essence of Enhancement",
+"Essences"
+],
+"CurrencyPerfectEssenceFire": [
+"Perfect Essence of Flames",
+"Essences"
+],
+"CurrencyPerfectEssenceFireResist": [
+"Perfect Essence of Insulation",
+"Essences"
+],
+"CurrencyPerfectEssenceLife": [
+"Perfect Essence of the Body",
+"Essences"
+],
+"CurrencyPerfectEssenceLightning": [
+"Perfect Essence of Electricity",
+"Essences"
+],
+"CurrencyPerfectEssenceLightningResist": [
+"Perfect Essence of Grounding",
+"Essences"
+],
+"CurrencyPerfectEssenceMana": [
+"Perfect Essence of the Mind",
+"Essences"
+],
+"CurrencyPerfectEssencePhysical": [
+"Perfect Essence of Abrasion",
+"Essences"
+],
+"CurrencyPerfectEssenceRarity": [
+"Perfect Essence of Opulence",
+"Essences"
+],
+"CurrencyPerfectEssenceSpeed": [
+"Perfect Essence of Haste",
+"Essences"
+],
+"CurrencyPerfectEssenceSpeedCaster": [
+"Perfect Essence of Alacrity",
+"Essences"
+],
+"CurrencyRemoveMod": [
+"Orb of Annulment",
+"Currency"
+],
+"CurrencyRerollRare": [
+"Chaos Orb",
+"Currency"
+],
+"CurrencyRerollRare2": [
+"Greater Chaos Orb",
+"Currency"
+],
+"CurrencyRerollRare3": [
+"Perfect Chaos Orb",
+"Currency"
+],
+"CurrencyRerollRemnant": [
+"Liquid Verisium",
+"Currency"
+],
+"CurrencyRitualBossFragment": [
+"An Audience with the King",
+"Fragments"
+],
+"CurrencySetKalguuranSkillGemLevel10": [
+"Thaumaturgic Flux (Level 10)",
+"Currency"
+],
+"CurrencySetKalguuranSkillGemLevel11": [
+"Thaumaturgic Flux (Level 11)",
+"Currency"
+],
+"CurrencySetKalguuranSkillGemLevel12": [
+"Thaumaturgic Flux (Level 12)",
+"Currency"
+],
+"CurrencySetKalguuranSkillGemLevel13": [
+"Thaumaturgic Flux (Level 13)",
+"Currency"
+],
+"CurrencySetKalguuranSkillGemLevel14": [
+"Thaumaturgic Flux (Level 14)",
+"Currency"
+],
+"CurrencySetKalguuranSkillGemLevel15": [
+"Thaumaturgic Flux (Level 15)",
+"Currency"
+],
+"CurrencySetKalguuranSkillGemLevel16": [
+"Thaumaturgic Flux (Level 16)",
+"Currency"
+],
+"CurrencySetKalguuranSkillGemLevel17": [
+"Thaumaturgic Flux (Level 17)",
+"Currency"
+],
+"CurrencySetKalguuranSkillGemLevel18": [
+"Thaumaturgic Flux (Level 18)",
+"Currency"
+],
+"CurrencySetKalguuranSkillGemLevel19": [
+"Thaumaturgic Flux (Level 19)",
+"Currency"
+],
+"CurrencySetKalguuranSkillGemLevel20": [
+"Thaumaturgic Flux (Level 20)",
+"Currency"
+],
+"CurrencySetKalguuranSkillGemLevel5": [
+"Thaumaturgic Flux (Level 5)",
+"Currency"
+],
+"CurrencySetKalguuranSkillGemLevel6": [
+"Thaumaturgic Flux (Level 6)",
+"Currency"
+],
+"CurrencySetKalguuranSkillGemLevel7": [
+"Thaumaturgic Flux (Level 7)",
+"Currency"
+],
+"CurrencySetKalguuranSkillGemLevel8": [
+"Thaumaturgic Flux (Level 8)",
+"Currency"
+],
+"CurrencySetKalguuranSkillGemLevel9": [
+"Thaumaturgic Flux (Level 9)",
+"Currency"
+],
+"CurrencyUpgradeInherentTo20": [
+"Perfect Flux",
+"Currency"
+],
+"CurrencyUpgradeMagicToRare": [
+"Regal Orb",
+"Currency"
+],
+"CurrencyUpgradeMagicToRare2": [
+"Greater Regal Orb",
+"Currency"
+],
+"CurrencyUpgradeMagicToRare3": [
+"Perfect Regal Orb",
+"Currency"
+],
+"CurrencyUpgradeMagicToRareShard": [
+"Regal Shard",
+"Currency"
+],
+"CurrencyUpgradeRandomly": [
+"Orb of Chance",
+"Currency"
+],
+"CurrencyUpgradeRandomlyShard": [
+"Chance Shard",
+"Currency"
+],
+"CurrencyUpgradeToMagic": [
+"Orb of Transmutation",
+"Currency"
+],
+"CurrencyUpgradeToMagic2": [
+"Greater Orb of Transmutation",
+"Currency"
+],
+"CurrencyUpgradeToMagic3": [
+"Perfect Orb of Transmutation",
+"Currency"
+],
+"CurrencyUpgradeToMagicShard": [
+"Transmutation Shard",
+"Currency"
+],
+"CurrencyUpgradeToRare": [
+"Orb of Alchemy",
+"Currency"
+],
+"CurrencyVerisiumAlloy1": [
+"Runic Alloy",
+"Verisium"
+],
+"CurrencyVerisiumAlloy10": [
+"Celestial Alloy",
+"Verisium"
+],
+"CurrencyVerisiumAlloy11": [
+"Transcendent Alloy",
+"Verisium"
+],
+"CurrencyVerisiumAlloy12": [
+"The Runebinder's Alloy",
+"Verisium"
+],
+"CurrencyVerisiumAlloy13": [
+"The Runefather's Alloy",
+"Verisium"
+],
+"CurrencyVerisiumAlloy2": [
+"Adaptive Alloy",
+"Verisium"
+],
+"CurrencyVerisiumAlloy3": [
+"Protective Alloy",
+"Verisium"
+],
+"CurrencyVerisiumAlloy4": [
+"Expansive Alloy",
+"Verisium"
+],
+"CurrencyVerisiumAlloy5": [
+"Swift Alloy",
+"Verisium"
+],
+"CurrencyVerisiumAlloy6": [
+"Cyclonic Alloy",
+"Verisium"
+],
+"CurrencyVerisiumAlloy7": [
+"Prismatic Alloy",
+"Verisium"
+],
+"CurrencyVerisiumAlloy8": [
+"Mystic Alloy",
+"Verisium"
+],
+"CurrencyVerisiumAlloy9": [
+"Sovereign Alloy",
+"Verisium"
+],
+"CurrencyVerisiumMetal1": [
+"Verisium",
+"Verisium"
+],
+"CurrencyVerisiumMetal2": [
+"Exceptional Verisium",
+"Verisium"
+],
+"CurrencyVerisiumMetalUnique1": [
+"Medved's Crest of the Circle",
+"Verisium"
+],
+"CurrencyVerisiumMetalUnique2": [
+"Vorana's Crest of the Scythe",
+"Verisium"
+],
+"CurrencyVerisiumMetalUnique3": [
+"Uhtred's Crest of the Chalice",
+"Verisium"
+],
+"CurrencyVerisiumMetalUnique4": [
+"Olroth's Crest of the Sun",
+"Verisium"
+],
+"CurrencyVerisiumOreUniqueEventidePetals": [
+"Veridical Starlit Ore",
+"Verisium"
+],
+"CurrencyVerisiumOreUniqueEyesOfTheRunefather": [
+"Venerable Starlit Ore",
+"Verisium"
+],
+"CurrencyVerisiumOreUniqueSerlesGrit": [
+"Starlit Ore",
+"Verisium"
+],
+"CurrencyVerisiumOreUniqueStolvarheim": [
+"Warding Starlit Ore",
+"Verisium"
+],
+"CurrencyVerisiumOreUniqueTheUnleashed": [
+"Revered Starlit Ore",
+"Verisium"
+],
+"CurrencyWeaponQuality": [
+"Blacksmith's Whetstone",
+"Currency"
+],
+"CurrencyWildwoodFragment": [
+"Sacred Bloom",
+"Fragments"
+],
+"DeliriumPinnacleKey": [
+"Raven's Reflection",
+"Fragments"
+],
+"DistilledEmotion1": [
+"Diluted Liquid Ire",
+"Emotions"
+],
+"DistilledEmotion10": [
+"Concentrated Liquid Isolation",
+"Emotions"
+],
+"DistilledEmotion2": [
+"Diluted Liquid Guilt",
+"Emotions"
+],
+"DistilledEmotion3": [
+"Diluted Liquid Greed",
+"Emotions"
+],
+"DistilledEmotion4": [
+"Liquid Paranoia",
+"Emotions"
+],
+"DistilledEmotion5": [
+"Liquid Envy",
+"Emotions"
+],
+"DistilledEmotion6": [
+"Liquid Disgust",
+"Emotions"
+],
+"DistilledEmotion7": [
+"Liquid Despair",
+"Emotions"
+],
+"DistilledEmotion8": [
+"Concentrated Liquid Fear",
+"Emotions"
+],
+"DistilledEmotion9": [
+"Concentrated Liquid Suffering",
+"Emotions"
+],
+"DistilledEmotionTimeLost1": [
+"Ancient Diluted Liquid Ire",
+"Emotions"
+],
+"DistilledEmotionTimeLost10": [
+"Ancient Concentrated Liquid Isolation",
+"Emotions"
+],
+"DistilledEmotionTimeLost2": [
+"Ancient Diluted Liquid Guilt",
+"Emotions"
+],
+"DistilledEmotionTimeLost3": [
+"Ancient Diluted Liquid Greed",
+"Emotions"
+],
+"DistilledEmotionTimeLost4": [
+"Ancient Liquid Paranoia",
+"Emotions"
+],
+"DistilledEmotionTimeLost5": [
+"Ancient Liquid Envy",
+"Emotions"
+],
+"DistilledEmotionTimeLost6": [
+"Ancient Liquid Disgust",
+"Emotions"
+],
+"DistilledEmotionTimeLost7": [
+"Ancient Liquid Despair",
+"Emotions"
+],
+"DistilledEmotionTimeLost8": [
+"Ancient Concentrated Liquid Fear",
+"Emotions"
+],
+"DistilledEmotionTimeLost9": [
+"Ancient Concentrated Liquid Suffering",
+"Emotions"
+],
+"EmergentInstinct": [
+"Emergent Instinct",
+"Augments"
+],
+"EmergentPossibility": [
+"Emergent Possibility",
+"Augments"
+],
+"EmergentProtection": [
+"Emergent Protection",
+"Augments"
+],
+"EmergentVigour": [
+"Emergent Vigour",
+"Augments"
+],
+"EndgameDistilledEmotion1": [
+"Potent Liquid Melancholy",
+"Emotions"
+],
+"EndgameDistilledEmotion2": [
+"Potent Liquid Ferocity",
+"Emotions"
+],
+"EndgameDistilledEmotion3": [
+"Potent Liquid Contempt",
+"Emotions"
+],
+"EndgameDistilledEmotionTimeLost1": [
+"Ancient Potent Liquid Melancholy",
+"Emotions"
+],
+"EndgameDistilledEmotionTimeLost2": [
+"Ancient Potent Liquid Ferocity",
+"Emotions"
+],
+"EndgameDistilledEmotionTimeLost3": [
+"Ancient Potent Liquid Contempt",
+"Emotions"
+],
+"Expedition2Logbook": [
+"Expedition Logbook",
+"Fragments"
+],
+"Expedition2LogbookMedved": [
+"Medved's Saga",
+"Omens"
+],
+"Expedition2LogbookOlroth": [
+"Olroth's Saga",
+"Omens"
+],
+"Expedition2LogbookSpecial": [
+"Aldur's Saga",
+"Omens"
+],
+"Expedition2LogbookUhtred": [
+"Uhtred's Saga",
+"Omens"
+],
+"Expedition2LogbookVorana": [
+"Vorana's Saga",
+"Omens"
+],
+"ExpeditionPinnacleKey": [
+"The Triskelion Reforged",
+"Fragments"
+],
+"ExpeditionPinnacleKeyShard": [
+"Shattered Triskelion",
+"Expedition"
+],
+"EzomyteKey": [
+"Sevira's First Signet",
+"Fragments"
+],
+"IdolBat": [
+"Bat Idol",
+"Idols"
+],
+"IdolCorrupted1": [
+"Idol of the Sycophant",
+"Idols"
+],
+"IdolCorrupted2": [
+"Idol of the Martyr",
+"Idols"
+],
+"IdolCorrupted3": [
+"Idol of the Pharisee",
+"Idols"
+],
+"IdolHawk": [
+"Hawk Idol",
+"Idols"
+],
+"IdolPanther": [
+"Panther Idol",
+"Idols"
+],
+"IdolSpecial1": [
+"Idol of Greust",
+"Idols"
+],
+"IdolSpecial2": [
+"Idol of Yeena",
+"Idols"
+],
+"IdolSpecial3": [
+"Idol of Eramir",
+"Idols"
+],
+"IdolSpecial4": [
+"Idol of Oak",
+"Idols"
+],
+"IdolSpecial5": [
+"Idol of Alira",
+"Idols"
+],
+"IdolSpecial6": [
+"Idol of Kraityn",
+"Idols"
+],
+"IdolSpecial7": [
+"Idol of Silk",
+"Idols"
+],
+"IdolStoat": [
+"Stoat Idol",
+"Idols"
+],
+"KaruiKey": [
+"Sevira's Third Signet",
+"Fragments"
+],
+"KurgalsGaze": [
+"Kurgal's Gaze",
+"Augments"
+],
+"MarakethKey": [
+"Sevira's Second Signet",
+"Fragments"
+],
+"MothersoulCombined": [
+"Origin Core",
+"Fragments"
+],
+"MothersoulEgg": [
+"Origin Cradle",
+"Fragments"
+],
+"MothersoulEmbryo": [
+"Origin Spark",
+"Fragments"
+],
+"OmenGambleNoGoldCost": [
+"Omen of Gambling",
+"Omens"
+],
+"OmenOnAbyssAddPrefixes": [
+"Omen of Sinistral Necromancy",
+"Omens"
+],
+"OmenOnAbyssAddSuffixes": [
+"Omen of Dextral Necromancy",
+"Omens"
+],
+"OmenOnAbyssGuarenteeLichTypeMod1": [
+"Omen of the Sovereign",
+"Omens"
+],
+"OmenOnAbyssGuarenteeLichTypeMod2": [
+"Omen of the Liege",
+"Omens"
+],
+"OmenOnAbyssGuarenteeLichTypeMod3": [
+"Omen of the Blackblooded",
+"Omens"
+],
+"OmenOnAbyssRerollOptions": [
+"Omen of Abyssal Echoes",
+"Omens"
+],
+"OmenOnAbyssVeilAllAndCorrupt": [
+"Omen of Putrefaction",
+"Omens"
+],
+"OmenOnAnnulRemoveAbyssMod": [
+"Omen of Light",
+"Omens"
+],
+"OmenOnAnnulRemovePrefixes": [
+"Omen of Sinistral Annulment",
+"Omens"
+],
+"OmenOnAnnulRemoveSuffixes": [
+"Omen of Dextral Annulment",
+"Omens"
+],
+"OmenOnChanceAncientOrb": [
+"Omen of the Ancients",
+"Omens"
+],
+"OmenOnChanceNotDestroy": [
+"Omen of Chance",
+"Omens"
+],
+"OmenOnChaosLowestLevelMod": [
+"Omen of Whittling",
+"Omens"
+],
+"OmenOnChaosMapItemRarity": [
+"Omen of Chaotic Rarity",
+"Omens"
+],
+"OmenOnChaosMapMonsterEffectiveness": [
+"Omen of Chaotic Effectiveness",
+"Omens"
+],
+"OmenOnChaosMapMonsterRarity": [
+"Omen of Chaotic Monsters",
+"Omens"
+],
+"OmenOnChaosMapPackSize": [
+"Omen of Chaotic Quantity",
+"Omens"
+],
+"OmenOnChaosPrefix": [
+"Omen of Sinistral Erasure",
+"Omens"
+],
+"OmenOnChaosSuffix": [
+"Omen of Dextral Erasure",
+"Omens"
+],
+"OmenOnDeathPreventExpLoss": [
+"Omen of Amelioration",
+"Omens"
+],
+"OmenOnDivineRerollImplicits": [
+"Omen of the Blessed",
+"Omens"
+],
+"OmenOnDivineSanctify": [
+"Omen of Sanctification",
+"Omens"
+],
+"OmenOnExaltAddPrefixes": [
+"Omen of Sinistral Exaltation",
+"Omens"
+],
+"OmenOnExaltAddSuffixes": [
+"Omen of Dextral Exaltation",
+"Omens"
+],
+"OmenOnExaltAddTwoMods": [
+"Omen of Greater Exaltation",
+"Omens"
+],
+"OmenOnExaltConsumeQuality": [
+"Omen of Catalysing Exaltation",
+"Omens"
+],
+"OmenOnLowLifeFullyHeal": [
+"Omen of Resurgence",
+"Omens"
+],
+"OmenOnLowLifeRecoverCharges": [
+"Omen of Refreshment",
+"Omens"
+],
+"OmenOnPerfectEssencePrefix": [
+"Omen of Sinistral Crystallisation",
+"Omens"
+],
+"OmenOnPerfectEssenceSuffix": [
+"Omen of Dextral Crystallisation",
+"Omens"
+],
+"OmenOnRegalSuffix": [
+"Omen of Dextral Coronation",
+"Omens"
+],
+"OmenOnVaalRemoveDoNothingOutcome": [
+"Omen of Corruption",
+"Omens"
+],
+"OmenRogueExileSummonsPartyMember": [
+"Omen of Reinforcements",
+"Omens"
+],
+"OmenSellVendorRandomise": [
+"Omen of Bartering",
+"Omens"
+],
+"OmenShrineAdditionalEffect": [
+"Omen of Answered Prayers",
+"Omens"
+],
+"OmenStrongboxOpenableAgain": [
+"Omen of Secret Compartments",
+"Omens"
+],
+"OmenTormentedMonsterReleased": [
+"Omen of the Hunt",
+"Omens"
+],
+"PinnacleKey2": [
+"Faded Crisis Fragment",
+"Fragments"
+],
+"ReservationGemUncut10": [
+"Uncut Spirit Gem (Level 10)",
+"UncutGems"
+],
+"ReservationGemUncut11": [
+"Uncut Spirit Gem (Level 11)",
+"UncutGems"
+],
+"ReservationGemUncut12": [
+"Uncut Spirit Gem (Level 12)",
+"UncutGems"
+],
+"ReservationGemUncut13": [
+"Uncut Spirit Gem (Level 13)",
+"UncutGems"
+],
+"ReservationGemUncut14": [
+"Uncut Spirit Gem (Level 14)",
+"UncutGems"
+],
+"ReservationGemUncut15": [
+"Uncut Spirit Gem (Level 15)",
+"UncutGems"
+],
+"ReservationGemUncut16": [
+"Uncut Spirit Gem (Level 16)",
+"UncutGems"
+],
+"ReservationGemUncut17": [
+"Uncut Spirit Gem (Level 17)",
+"UncutGems"
+],
+"ReservationGemUncut18": [
+"Uncut Spirit Gem (Level 18)",
+"UncutGems"
+],
+"ReservationGemUncut19": [
+"Uncut Spirit Gem (Level 19)",
+"UncutGems"
+],
+"ReservationGemUncut20": [
+"Uncut Spirit Gem (Level 20)",
+"UncutGems"
+],
+"ReservationGemUncut4": [
+"Uncut Spirit Gem (Level 4)",
+"UncutGems"
+],
+"ReservationGemUncut5": [
+"Uncut Spirit Gem (Level 5)",
+"UncutGems"
+],
+"ReservationGemUncut6": [
+"Uncut Spirit Gem (Level 6)",
+"UncutGems"
+],
+"ReservationGemUncut7": [
+"Uncut Spirit Gem (Level 7)",
+"UncutGems"
+],
+"ReservationGemUncut8": [
+"Uncut Spirit Gem (Level 8)",
+"UncutGems"
+],
+"ReservationGemUncut9": [
+"Uncut Spirit Gem (Level 9)",
+"UncutGems"
+],
+"RitualPinnacleEffigyPiece": [
+"Call of the Shadows",
+"Fragments"
+],
+"RitualPinnacleKey": [
+"Head of the King",
+"Fragments"
+],
+"RuneAccuracy": [
+"Vision Rune",
+"Runes"
+],
+"RuneAccuracyGreater": [
+"Greater Vision Rune",
+"Runes"
+],
+"RuneAccuracyPerfect": [
+"Perfect Vision Rune",
+"Runes"
+],
+"RuneCold": [
+"Glacial Rune",
+"Runes"
+],
+"RuneColdGreater": [
+"Greater Glacial Rune",
+"Runes"
+],
+"RuneColdLesser": [
+"Lesser Glacial Rune",
+"Runes"
+],
+"RuneColdPerfect": [
+"Perfect Glacial Rune",
+"Runes"
+],
+"RuneConvertChaos": [
+"Betrayal of Aldur",
+"Augments"
+],
+"RuneConvertCold": [
+"Breath of Aldur",
+"Augments"
+],
+"RuneConvertFire": [
+"Passion of Aldur",
+"Augments"
+],
+"RuneConvertLightning": [
+"Ire of Aldur",
+"Augments"
+],
+"RuneDexterity": [
+"Adept Rune",
+"Runes"
+],
+"RuneDexterityGreater": [
+"Greater Adept Rune",
+"Runes"
+],
+"RuneDexterityLesser": [
+"Lesser Adept Rune",
+"Runes"
+],
+"RuneDexterityPerfect": [
+"Perfect Adept Rune",
+"Runes"
+],
+"RuneEnhance": [
+"Iron Rune",
+"Runes"
+],
+"RuneEnhanceGreater": [
+"Greater Iron Rune",
+"Runes"
+],
+"RuneEnhanceLesser": [
+"Lesser Iron Rune",
+"Runes"
+],
+"RuneEnhancePerfect": [
+"Perfect Iron Rune",
+"Runes"
+],
+"RuneFire": [
+"Desert Rune",
+"Runes"
+],
+"RuneFireGreater": [
+"Greater Desert Rune",
+"Runes"
+],
+"RuneFireLesser": [
+"Lesser Desert Rune",
+"Runes"
+],
+"RuneFirePerfect": [
+"Perfect Desert Rune",
+"Runes"
+],
+"RuneIntelligence": [
+"Resolve Rune",
+"Runes"
+],
+"RuneIntelligenceGreater": [
+"Greater Resolve Rune",
+"Runes"
+],
+"RuneIntelligenceLesser": [
+"Lesser Resolve Rune",
+"Runes"
+],
+"RuneIntelligencePerfect": [
+"Perfect Resolve Rune",
+"Runes"
+],
+"RuneLife": [
+"Body Rune",
+"Runes"
+],
+"RuneLifeGreater": [
+"Greater Body Rune",
+"Runes"
+],
+"RuneLifeLesser": [
+"Lesser Body Rune",
+"Runes"
+],
+"RuneLifePerfect": [
+"Perfect Body Rune",
+"Runes"
+],
+"RuneLifeRecovery": [
+"Rebirth Rune",
+"Runes"
+],
+"RuneLifeRecoveryGreater": [
+"Greater Rebirth Rune",
+"Runes"
+],
+"RuneLifeRecoveryLesser": [
+"Lesser Rebirth Rune",
+"Runes"
+],
+"RuneLifeRecoveryPerfect": [
+"Perfect Rebirth Rune",
+"Runes"
+],
+"RuneLightning": [
+"Storm Rune",
+"Runes"
+],
+"RuneLightningGreater": [
+"Greater Storm Rune",
+"Runes"
+],
+"RuneLightningLesser": [
+"Lesser Storm Rune",
+"Runes"
+],
+"RuneLightningPerfect": [
+"Perfect Storm Rune",
+"Runes"
+],
+"RuneMana": [
+"Mind Rune",
+"Runes"
+],
+"RuneManaGreater": [
+"Greater Mind Rune",
+"Runes"
+],
+"RuneManaLesser": [
+"Lesser Mind Rune",
+"Runes"
+],
+"RuneManaPerfect": [
+"Perfect Mind Rune",
+"Runes"
+],
+"RuneManaRecovery": [
+"Inspiration Rune",
+"Runes"
+],
+"RuneManaRecoveryGreater": [
+"Greater Inspiration Rune",
+"Runes"
+],
+"RuneManaRecoveryLesser": [
+"Lesser Inspiration Rune",
+"Runes"
+],
+"RuneManaRecoveryPerfect": [
+"Perfect Inspiration Rune",
+"Runes"
+],
+"RuneOfTheAncients1": [
+"Ancient Rune of Splinters",
+"Runes"
+],
+"RuneOfTheAncients10": [
+"Ancient Rune of the Horde",
+"Runes"
+],
+"RuneOfTheAncients11": [
+"Ancient Rune of Animosity",
+"Runes"
+],
+"RuneOfTheAncients12": [
+"Ancient Rune of Detonation",
+"Runes"
+],
+"RuneOfTheAncients13": [
+"Ancient Rune of Retaliation",
+"Runes"
+],
+"RuneOfTheAncients14": [
+"Rune of Vitality",
+"Runes"
+],
+"RuneOfTheAncients15": [
+"Rune of the Hunt",
+"Runes"
+],
+"RuneOfTheAncients16": [
+"Rune of Liberation",
+"Runes"
+],
+"RuneOfTheAncients17": [
+"Rune of Culmination",
+"Runes"
+],
+"RuneOfTheAncients18": [
+"Rune of Renown",
+"Runes"
+],
+"RuneOfTheAncients19": [
+"Rune of Accumulation",
+"Runes"
+],
+"RuneOfTheAncients2": [
+"Ancient Rune of Dueling",
+"Runes"
+],
+"RuneOfTheAncients20": [
+"Rune of Foundations",
+"Runes"
+],
+"RuneOfTheAncients21": [
+"Rune of the Prism",
+"Runes"
+],
+"RuneOfTheAncients22": [
+"Rune of the Blossom",
+"Runes"
+],
+"RuneOfTheAncients23": [
+"Rune of Consistency",
+"Runes"
+],
+"RuneOfTheAncients24": [
+"Rune of Reach",
+"Runes"
+],
+"RuneOfTheAncients25": [
+"Rune of Vital Flame",
+"Runes"
+],
+"RuneOfTheAncients26": [
+"Rune of Confrontation",
+"Runes"
+],
+"RuneOfTheAncients27": [
+"Ancient Rune of Extraction",
+"Runes"
+],
+"RuneOfTheAncients28": [
+"Ancient Rune of Blades",
+"Runes"
+],
+"RuneOfTheAncients29": [
+"Ancient Rune of Mechanism",
+"Runes"
+],
+"RuneOfTheAncients3": [
+"Ancient Rune of the Titan",
+"Runes"
+],
+"RuneOfTheAncients4": [
+"Ancient Rune of Shattering",
+"Runes"
+],
+"RuneOfTheAncients5": [
+"Ancient Rune of Prowess",
+"Runes"
+],
+"RuneOfTheAncients6": [
+"Ancient Rune of Control",
+"Runes"
+],
+"RuneOfTheAncients7": [
+"Ancient Rune of Discovery",
+"Runes"
+],
+"RuneOfTheAncients8": [
+"Ancient Rune of Decay",
+"Runes"
+],
+"RuneOfTheAncients9": [
+"Ancient Rune of Witchcraft",
+"Runes"
+],
+"RuneSpecial1": [
+"Greater Rune of Leadership",
+"Runes"
+],
+"RuneSpecial10": [
+"Craiceann's Rune of Warding",
+"Runes"
+],
+"RuneSpecial11": [
+"Saqawal's Rune of Memory",
+"Runes"
+],
+"RuneSpecial12": [
+"Saqawal's Rune of Erosion",
+"Runes"
+],
+"RuneSpecial13": [
+"Farrul's Rune of the Hunt",
+"Runes"
+],
+"RuneSpecial14": [
+"Craiceann's Rune of Recovery",
+"Runes"
+],
+"RuneSpecial15": [
+"Courtesan Mannan's Rune of Cruelty",
+"Runes"
+],
+"RuneSpecial16": [
+"Thane Grannell's Rune of Mastery",
+"Runes"
+],
+"RuneSpecial17": [
+"Fenumus' Rune of Spinning",
+"Runes"
+],
+"RuneSpecial18": [
+"Countess Seske's Rune of Archery",
+"Runes"
+],
+"RuneSpecial19": [
+"Thane Girt's Rune of Wildness",
+"Runes"
+],
+"RuneSpecial2": [
+"Greater Rune of Tithing",
+"Runes"
+],
+"RuneSpecial20": [
+"Fenumus' Rune of Draining",
+"Runes"
+],
+"RuneSpecial21": [
+"Thane Myrk's Rune of Summer",
+"Runes"
+],
+"RuneSpecial22": [
+"Lady Hestra's Rune of Winter",
+"Runes"
+],
+"RuneSpecial23": [
+"Thane Leld's Rune of Spring",
+"Runes"
+],
+"RuneSpecial24": [
+"The Greatwolf's Rune of Claws",
+"Runes"
+],
+"RuneSpecial25": [
+"The Greatwolf's Rune of Willpower",
+"Runes"
+],
+"RuneSpecial3": [
+"Greater Rune of Alacrity",
+"Runes"
+],
+"RuneSpecial4": [
+"Greater Rune of Nobility",
+"Runes"
+],
+"RuneSpecial5": [
+"Hedgewitch Assandra's Rune of Wisdom",
+"Runes"
+],
+"RuneSpecial6": [
+"Saqawal's Rune of the Sky",
+"Runes"
+],
+"RuneSpecial7": [
+"Fenumus' Rune of Agony",
+"Runes"
+],
+"RuneSpecial8": [
+"Farrul's Rune of Grace",
+"Runes"
+],
+"RuneSpecial9": [
+"Farrul's Rune of the Chase",
+"Runes"
+],
+"RuneStrength": [
+"Robust Rune",
+"Runes"
+],
+"RuneStrengthGreater": [
+"Greater Robust Rune",
+"Runes"
+],
+"RuneStrengthLesser": [
+"Lesser Robust Rune",
+"Runes"
+],
+"RuneStrengthPerfect": [
+"Perfect Robust Rune",
+"Runes"
+],
+"RuneStun": [
+"Stone Rune",
+"Runes"
+],
+"RuneStunGreater": [
+"Greater Stone Rune",
+"Runes"
+],
+"RuneStunLesser": [
+"Lesser Stone Rune",
+"Runes"
+],
+"RuneStunPerfect": [
+"Perfect Stone Rune",
+"Runes"
+],
+"RuneUpgrade": [
+"Masterwork Rune",
+"Runes"
+],
+"RuneWard1Greater": [
+"Greater Ward Rune",
+"Runes"
+],
+"RuneWard1Lesser": [
+"Lesser Ward Rune",
+"Runes"
+],
+"RuneWard1Normal": [
+"Ward Rune",
+"Runes"
+],
+"RuneWard1Perfect": [
+"Perfect Ward Rune",
+"Runes"
+],
+"RuneWard2Greater": [
+"Greater Charging Rune",
+"Runes"
+],
+"RuneWard2Lesser": [
+"Lesser Charging Rune",
+"Runes"
+],
+"RuneWard2Normal": [
+"Charging Rune",
+"Runes"
+],
+"RuneWard2Perfect": [
+"Perfect Charging Rune",
+"Runes"
+],
+"RuneWardSpecial1": [
+"Warding Rune of Reinforcement",
+"Runes"
+],
+"RuneWardSpecial10": [
+"Warding Rune of Stability",
+"Runes"
+],
+"RuneWardSpecial13": [
+"Warding Rune of Glancing",
+"Runes"
+],
+"RuneWardSpecial14": [
+"Warding Rune of Heart",
+"Runes"
+],
+"RuneWardSpecial15": [
+"Warding Rune of Nourishment",
+"Runes"
+],
+"RuneWardSpecial16": [
+"Warding Rune of Annihilation",
+"Runes"
+],
+"RuneWardSpecial18": [
+"Warding Rune of Armature",
+"Runes"
+],
+"RuneWardSpecial19": [
+"Warding Rune of Obsession",
+"Runes"
+],
+"RuneWardSpecial2": [
+"Warding Rune of Protection",
+"Runes"
+],
+"RuneWardSpecial20": [
+"Warding Rune of Equinox",
+"Runes"
+],
+"RuneWardSpecial21": [
+"Warding Rune of Salvaging",
+"Runes"
+],
+"RuneWardSpecial23": [
+"Warding Rune of Bodyguards",
+"Runes"
+],
+"RuneWardSpecial24": [
+"Warding Rune of Hollowing",
+"Runes"
+],
+"RuneWardSpecial3": [
+"Warding Rune of Disintegration",
+"Runes"
+],
+"RuneWardSpecial4": [
+"Warding Rune of Desperation",
+"Runes"
+],
+"RuneWardSpecial8": [
+"Warding Rune of Symbiosis",
+"Runes"
+],
+"RuneWardSpecial9": [
+"Warding Rune of Courage",
+"Runes"
+],
+"RuneWarpingAdditionalCraftedMod": [
+"Astrid's Creativity",
+"Augments"
+],
+"RuneWarpingAdditionalSuffix": [
+"Serle's Triumph",
+"Augments"
+],
+"RuneWarpingBerserkerInfluence": [
+"Vorana's Carnage",
+"Augments"
+],
+"RuneWarpingCreateJewelSocket": [
+"Cadigan's Epiphany",
+"Augments"
+],
+"RuneWarpingDecayInfluence": [
+"Katla's Gloom",
+"Augments"
+],
+"RuneWarpingDestructionInfluence": [
+"Thrud's Might",
+"Augments"
+],
+"RuneWarpingMarksmanInfluence": [
+"Kolr's Hunt",
+"Augments"
+],
+"RuneWarpingOlrothsLegacy": [
+"Aldur's Legacy",
+"Augments"
+],
+"RuneWarpingSoulInfluence": [
+"Medved's Tending",
+"Augments"
+],
+"RuneWarpingTimeInfluence": [
+"Uhtred's Sidereus",
+"Augments"
+],
+"SkillGemUncut1": [
+"Uncut Skill Gem (Level 1)",
+"UncutGems"
+],
+"SkillGemUncut10": [
+"Uncut Skill Gem (Level 10)",
+"UncutGems"
+],
+"SkillGemUncut11": [
+"Uncut Skill Gem (Level 11)",
+"UncutGems"
+],
+"SkillGemUncut12": [
+"Uncut Skill Gem (Level 12)",
+"UncutGems"
+],
+"SkillGemUncut13": [
+"Uncut Skill Gem (Level 13)",
+"UncutGems"
+],
+"SkillGemUncut14": [
+"Uncut Skill Gem (Level 14)",
+"UncutGems"
+],
+"SkillGemUncut15": [
+"Uncut Skill Gem (Level 15)",
+"UncutGems"
+],
+"SkillGemUncut16": [
+"Uncut Skill Gem (Level 16)",
+"UncutGems"
+],
+"SkillGemUncut17": [
+"Uncut Skill Gem (Level 17)",
+"UncutGems"
+],
+"SkillGemUncut18": [
+"Uncut Skill Gem (Level 18)",
+"UncutGems"
+],
+"SkillGemUncut19": [
+"Uncut Skill Gem (Level 19)",
+"UncutGems"
+],
+"SkillGemUncut2": [
+"Uncut Skill Gem (Level 2)",
+"UncutGems"
+],
+"SkillGemUncut20": [
+"Uncut Skill Gem (Level 20)",
+"UncutGems"
+],
+"SkillGemUncut3": [
+"Uncut Skill Gem (Level 3)",
+"UncutGems"
+],
+"SkillGemUncut4": [
+"Uncut Skill Gem (Level 4)",
+"UncutGems"
+],
+"SkillGemUncut5": [
+"Uncut Skill Gem (Level 5)",
+"UncutGems"
+],
+"SkillGemUncut6": [
+"Uncut Skill Gem (Level 6)",
+"UncutGems"
+],
+"SkillGemUncut7": [
+"Uncut Skill Gem (Level 7)",
+"UncutGems"
+],
+"SkillGemUncut8": [
+"Uncut Skill Gem (Level 8)",
+"UncutGems"
+],
+"SkillGemUncut9": [
+"Uncut Skill Gem (Level 9)",
+"UncutGems"
+],
+"SoulCoreBleed": [
+"Soul Core of Opiloti",
+"SoulCores"
+],
+"SoulCoreChaos": [
+"Soul Core of Tacati",
+"SoulCores"
+],
+"SoulCoreCrit": [
+"Soul Core of Ticaba",
+"SoulCores"
+],
+"SoulCoreDexterity": [
+"Soul Core of Cholotl",
+"SoulCores"
+],
+"SoulCoreElemental": [
+"Soul Core of Topotante",
+"SoulCores"
+],
+"SoulCoreEnlighten": [
+"Soul Core of Citaqualotl",
+"SoulCores"
+],
+"SoulCoreFreeze": [
+"Soul Core of Tzamoto",
+"SoulCores"
+],
+"SoulCoreIgnite": [
+"Soul Core of Puhuarte",
+"SoulCores"
+],
+"SoulCoreIntelligence": [
+"Soul Core of Zantipi",
+"SoulCores"
+],
+"SoulCoreLight": [
+"Soul Core of Azcapa",
+"SoulCores"
+],
+"SoulCoreMaxLife": [
+"Soul Core of Jiquani",
+"SoulCores"
+],
+"SoulCoreMaxMana": [
+"Soul Core of Zalatl",
+"SoulCores"
+],
+"SoulCoreShock": [
+"Soul Core of Xopec",
+"SoulCores"
+],
+"SoulCoreSpecial1": [
+"Hayoxi's Soul Core of Heatproofing",
+"SoulCores"
+],
+"SoulCoreSpecial10": [
+"Xopec's Soul Core of Power",
+"SoulCores"
+],
+"SoulCoreSpecial11": [
+"Estazunti's Soul Core of Convalescence",
+"SoulCores"
+],
+"SoulCoreSpecial12": [
+"Tacati's Soul Core of Affliction",
+"SoulCores"
+],
+"SoulCoreSpecial13": [
+"Cholotl's Soul Core of War",
+"SoulCores"
+],
+"SoulCoreSpecial14": [
+"Citaqualotl's Soul Core of Foulness",
+"SoulCores"
+],
+"SoulCoreSpecial15": [
+"Xipocado's Soul Core of Dominion",
+"SoulCores"
+],
+"SoulCoreSpecial16": [
+"Jiquani's Soul Core of Automation",
+"SoulCores"
+],
+"SoulCoreSpecial17": [
+"Jiquani's Soul Core of Malediction",
+"SoulCores"
+],
+"SoulCoreSpecial18": [
+"Jiquani's Soul Core of Targeting",
+"SoulCores"
+],
+"SoulCoreSpecial19": [
+"Jiquani's Soul Core of Rallying",
+"SoulCores"
+],
+"SoulCoreSpecial2": [
+"Zalatl's Soul Core of Insulation",
+"SoulCores"
+],
+"SoulCoreSpecial20": [
+"Jiquani's Soul Core of Radiance",
+"SoulCores"
+],
+"SoulCoreSpecial21": [
+"Jiquani's Soul Core of Severing",
+"SoulCores"
+],
+"SoulCoreSpecial22": [
+"Jiquani's Soul Core of Rippling",
+"SoulCores"
+],
+"SoulCoreSpecial23": [
+"Jiquani's Soul Core of Quaking",
+"SoulCores"
+],
+"SoulCoreSpecial24": [
+"Jiquani's Soul Core of Munitions",
+"SoulCores"
+],
+"SoulCoreSpecial25": [
+"Jiquani's Soul Core of Snares",
+"SoulCores"
+],
+"SoulCoreSpecial26": [
+"Jiquani's Soul Core of Abundance",
+"SoulCores"
+],
+"SoulCoreSpecial27": [
+"Jiquani's Soul Core of Squalls",
+"SoulCores"
+],
+"SoulCoreSpecial28": [
+"Jiquani's Soul Core of Thundering",
+"SoulCores"
+],
+"SoulCoreSpecial29": [
+"Atziri's Soul Core of Devotion",
+"SoulCores"
+],
+"SoulCoreSpecial3": [
+"Topotante's Soul Core of Dampening",
+"SoulCores"
+],
+"SoulCoreSpecial30": [
+"Atziri's Soul Core of Vitality",
+"SoulCores"
+],
+"SoulCoreSpecial31": [
+"Atziri's Soul Core of Alacrity",
+"SoulCores"
+],
+"SoulCoreSpecial32": [
+"Atziri's Soul Core of Inoculation",
+"SoulCores"
+],
+"SoulCoreSpecial4": [
+"Atmohua's Soul Core of Retreat",
+"SoulCores"
+],
+"SoulCoreSpecial5": [
+"Quipolatl's Soul Core of Flow",
+"SoulCores"
+],
+"SoulCoreSpecial6": [
+"Tzamoto's Soul Core of Ferocity",
+"SoulCores"
+],
+"SoulCoreSpecial7": [
+"Uromoti's Soul Core of Attenuation",
+"SoulCores"
+],
+"SoulCoreSpecial8": [
+"Opiloti's Soul Core of Assault",
+"SoulCores"
+],
+"SoulCoreSpecial9": [
+"Guatelitzi's Soul Core of Endurance",
+"SoulCores"
+],
+"SoulCoreSpeed": [
+"Soul Core of Quipolatl",
+"SoulCores"
+],
+"SoulCoreStrength": [
+"Soul Core of Atmohua",
+"SoulCores"
+],
+"SoulCoreVision": [
+"Soul Core of Vizoma",
+"SoulCores"
+],
+"StrongboxKey": [
+"Cryptic Key",
+"Currency"
+],
+"SupportGemAhnsCitadel": [
+"Ahn's Citadel",
+"LineageGems"
+],
+"SupportGemAilithLineage": [
+"Ailith's Chimes",
+"LineageGems"
+],
+"SupportGemAmanamusTithe": [
+"Amanamu's Tithe",
+"LineageGems"
+],
+"SupportGemAmmoConservationFour": [
+"Arjun's Medal",
+"LineageGems"
+],
+"SupportGemArakaalisLust": [
+"Arakaali's Lust",
+"LineageGems"
+],
+"SupportGemArbitersIgnition": [
+"Arbiter's Ignition",
+"LineageGems"
+],
+"SupportGemArbitersReach": [
+"Arbiter's Reach",
+"LineageGems"
+],
+"SupportGemAtaluiBloodletting": [
+"Atalui's Bloodletting",
+"LineageGems"
+],
+"SupportGemAtzirisAllure": [
+"Atziri's Allure",
+"LineageGems"
+],
+"SupportGemAtzirisCommunion": [
+"Atziri's Communion",
+"LineageGems"
+],
+"SupportGemAtzirisImpatience": [
+"Atziri's Impatience",
+"LineageGems"
+],
+"SupportGemBhatairsVengeance": [
+"Bhatair's Vengeance",
+"LineageGems"
+],
+"SupportGemBreachlordsAmalgam": [
+"Breachlord's Amalgam",
+"LineageGems"
+],
+"SupportGemBreachlordsRift": [
+"Breachlord's Rift",
+"LineageGems"
+],
+"SupportGemBrutusBrain": [
+"Brutus' Brain",
+"LineageGems"
+],
+"SupportGemCombatReload": [
+"Ratha's Assault",
+"LineageGems"
+],
+"SupportGemCorruptingCryThree": [
+"Paquate's Pact",
+"LineageGems"
+],
+"SupportGemDaressosPassion": [
+"Daresso's Passion",
+"LineageGems"
+],
+"SupportGemDarktonguesReproach": [
+"Darktongue's Reproach",
+"LineageGems"
+],
+"SupportGemDiallasDesire": [
+"Dialla's Desire",
+"LineageGems"
+],
+"SupportGemDoedresUndoing": [
+"Doedre's Undoing",
+"LineageGems"
+],
+"SupportGemEinharsBeastrite": [
+"Einhar's Beastrite",
+"LineageGems"
+],
+"SupportGemEonyrsThunder": [
+"Eonyr's Thunder",
+"LineageGems"
+],
+"SupportGemEshsProwess": [
+"Esh's Prowess",
+"LineageGems"
+],
+"SupportGemEshsRadiance": [
+"Esh's Radiance",
+"LineageGems"
+],
+"SupportGemFlamepierce": [
+"Innocence's Ambition",
+"LineageGems"
+],
+"SupportGemFlukeTwo": [
+"Ixchel's Torment",
+"LineageGems"
+],
+"SupportGemFreezefork": [
+"Sin's Lament",
+"LineageGems"
+],
+"SupportGemGarukhansResolve": [
+"Garukhan's Resolve",
+"LineageGems"
+],
+"SupportGemGreatwolfsBane": [
+"Greatwolf's Bane",
+"LineageGems"
+],
+"SupportGemGreatwood": [
+"Cirel's Cultivation",
+"LineageGems"
+],
+"SupportGemGuatelitzi": [
+"Guatelitzi's Ablation",
+"LineageGems"
+],
+"SupportGemHardyTotemsThree": [
+"Tawhoa's Tending",
+"LineageGems"
+],
+"SupportGemHayoxisFulmination": [
+"Hayoxi's Fulmination",
+"LineageGems"
+],
+"SupportGemHelbrymsHide": [
+"Helbrym's Hide",
+"LineageGems"
+],
+"SupportGemHerDeclaration": [
+"Her Declaration",
+"LineageGems"
+],
+"SupportGemHyrrisDraw": [
+"Hyrri's Draw",
+"LineageGems"
+],
+"SupportGemKalisasCrescendo": [
+"Kalisa's Crescendo",
+"LineageGems"
+],
+"SupportGemKaomsMadness": [
+"Kaom's Madness",
+"LineageGems"
+],
+"SupportGemKhatalsRejuvenation": [
+"Khatal's Rejuvenation",
+"LineageGems"
+],
+"SupportGemKulemaksDominion": [
+"Kulemak's Dominion",
+"LineageGems"
+],
+"SupportGemKurgalsLeash": [
+"Kurgal's Leash",
+"LineageGems"
+],
+"SupportGemLineageViridisLead": [
+"Viridi's Lead",
+"LineageGems"
+],
+"SupportGemLundarasGale": [
+"Lundara's Gale",
+"LineageGems"
+],
+"SupportGemMedvedsFelling": [
+"Medved's Felling",
+"LineageGems"
+],
+"SupportGemMeginordsPride": [
+"Meginord's Pride",
+"LineageGems"
+],
+"SupportGemMorganasTempest": [
+"Morgana's Tempest",
+"LineageGems"
+],
+"SupportGemMorrigansInsight": [
+"Mórrigan's Insight",
+"LineageGems"
+],
+"SupportGemNgamahusFire": [
+"Ngamahu's Fire",
+"LineageGems"
+],
+"SupportGemOisinsOath": [
+"Oisín's Oath",
+"LineageGems"
+],
+"SupportGemOlrothsHubris": [
+"Olroth's Hubris",
+"LineageGems"
+],
+"SupportGemPietysMercy": [
+"Dominus' Grasp",
+"LineageGems"
+],
+"SupportGemPrototypeSeventeen": [
+"Prototype Seventeen",
+"LineageGems"
+],
+"SupportGemRakiatasFlow": [
+"Rakiata's Flow",
+"LineageGems"
+],
+"SupportGemRigwaldsFerocity": [
+"Rigwald's Ferocity",
+"LineageGems"
+],
+"SupportGemRomirasRequital": [
+"Romira's Requital",
+"LineageGems"
+],
+"SupportGemSeraphsHeart": [
+"Seraph's Heart",
+"LineageGems"
+],
+"SupportGemSevirasDevotion": [
+"Sevira's Devotion",
+"LineageGems"
+],
+"SupportGemSevirasMalice": [
+"Sevira's Malice",
+"LineageGems"
+],
+"SupportGemSilasHunger": [
+"Silas' Hunger",
+"LineageGems"
+],
+"SupportGemSoleraisSpite": [
+"Solerai's Spite",
+"LineageGems"
+],
+"SupportGemStyrnsFerocity": [
+"Styrn's Ferocity",
+"LineageGems"
+],
+"SupportGemStyrnsMountain": [
+"Styrn's Mountain",
+"LineageGems"
+],
+"SupportGemTacatisIre": [
+"Tacati's Ire",
+"LineageGems"
+],
+"SupportGemTangmazusThurible": [
+"Tangmazu's Thurible",
+"LineageGems"
+],
+"SupportGemTasaliosRhythm": [
+"Tasalio's Rhythm",
+"LineageGems"
+],
+"SupportGemTecrodsRevenge": [
+"Tecrod's Revenge",
+"LineageGems"
+],
+"SupportGemTrickstersShard": [
+"Trickster's Shard",
+"LineageGems"
+],
+"SupportGemTulsAvalanche": [
+"Tul's Avalanche",
+"LineageGems"
+],
+"SupportGemTulsStillness": [
+"Tul's Stillness",
+"LineageGems"
+],
+"SupportGemUhtredsAugury": [
+"Uhtred's Augury",
+"LineageGems"
+],
+"SupportGemUhtredsConstellation": [
+"Uhtred's Constellation",
+"LineageGems"
+],
+"SupportGemUhtredsExodus": [
+"Uhtred's Exodus",
+"LineageGems"
+],
+"SupportGemUhtredsOmen": [
+"Uhtred's Omen",
+"LineageGems"
+],
+"SupportGemUhtredsRite": [
+"Uhtred's Rite",
+"LineageGems"
+],
+"SupportGemUncut1": [
+"Uncut Support Gem (Level 1)",
+"UncutGems"
+],
+"SupportGemUncut2": [
+"Uncut Support Gem (Level 2)",
+"UncutGems"
+],
+"SupportGemUncut3": [
+"Uncut Support Gem (Level 3)",
+"UncutGems"
+],
+"SupportGemUncut4": [
+"Uncut Support Gem (Level 4)",
+"UncutGems"
+],
+"SupportGemUncut5": [
+"Uncut Support Gem (Level 5)",
+"UncutGems"
+],
+"SupportGemUruksSmelting": [
+"Uruk's Smelting",
+"LineageGems"
+],
+"SupportGemUulNetolsEmbrace": [
+"Uul-Netol's Embrace",
+"LineageGems"
+],
+"SupportGemVarashtasBlessing": [
+"Varashta's Blessing",
+"LineageGems"
+],
+"SupportGemVilentasPropulsion": [
+"Vilenta's Propulsion",
+"LineageGems"
+],
+"SupportGemVoranasSiege": [
+"Vorana's Siege",
+"LineageGems"
+],
+"SupportGemVruunsAftermath": [
+"Vruun's Aftermath",
+"LineageGems"
+],
+"SupportGemVruunsInevitability": [
+"Vruun's Inevitability",
+"LineageGems"
+],
+"SupportGemWildshardsThree": [
+"Sione's Temper",
+"LineageGems"
+],
+"SupportGemXibaquasRending": [
+"Xibaqua's Rending",
+"LineageGems"
+],
+"SupportGemXophsPyre": [
+"Xoph's Pyre",
+"LineageGems"
+],
+"SupportGemZarokhsRefrain": [
+"Zarokh's Refrain",
+"LineageGems"
+],
+"SupportGemZarokhsRevolt": [
+"Zarokh's Revolt",
+"LineageGems"
+],
+"SupportGemZerphisLegacy": [
+"Zerphi's Infamy",
+"LineageGems"
+],
+"SupportOlrothsConviction": [
+"Olroth's Conviction",
+"LineageGems"
+],
+"TalismanBear": [
+"Bear Idol",
+"Idols"
+],
+"TalismanBoar": [
+"Boar Idol",
+"Idols"
+],
+"TalismanCat": [
+"Cat Idol",
+"Idols"
+],
+"TalismanFox": [
+"Fox Idol",
+"Idols"
+],
+"TalismanMonkey": [
+"Primate Idol",
+"Idols"
+],
+"TalismanOwl": [
+"Owl Idol",
+"Idols"
+],
+"TalismanOx": [
+"Ox Idol",
+"Idols"
+],
+"TalismanRabbit": [
+"Rabbit Idol",
+"Idols"
+],
+"TalismanSnake": [
+"Snake Idol",
+"Idols"
+],
+"TalismanSpecial1": [
+"Idol of Sirrius",
+"Idols"
+],
+"TalismanSpecial2": [
+"Idol of Thruldana",
+"Idols"
+],
+"TalismanSpecial3": [
+"Idol of Grold",
+"Idols"
+],
+"TalismanSpecial4": [
+"Idol of Eeshta",
+"Idols"
+],
+"TalismanSpecial5": [
+"Idol of Egrin",
+"Idols"
+],
+"TalismanSpecial6": [
+"Idol of Maxarius",
+"Idols"
+],
+"TalismanSpecial7": [
+"Idol of Ralakesh",
+"Idols"
+],
+"TalismanStag": [
+"Stag Idol",
+"Idols"
+],
+"TalismanWolf": [
+"Wolf Idol",
+"Idols"
+],
+"TecrodsGaze": [
+"Tecrod's Gaze",
+"Augments"
+],
+"ThesisOfBlood": [
+"Guatelitzi's Thesis",
+"SoulCores"
+],
+"ThesisOfExperiments": [
+"Quipolatl's Thesis",
+"SoulCores"
+],
+"ThesisOfSacrifice": [
+"Citaqualotl's Thesis",
+"SoulCores"
+],
+"ThesisOfSouls": [
+"Jiquani's Thesis",
+"SoulCores"
+],
+"TrialmasterKey1": [
+"Cowardly Fate",
+"Fragments"
+],
+"TrialmasterKey2": [
+"Deadly Fate",
+"Fragments"
+],
+"TrialmasterKey3": [
+"Victorious Fate",
+"Fragments"
+],
+"UlamansGaze": [
+"Ulaman's Gaze",
+"Augments"
+],
+"VaultKeyAzmeriSpirits": [
+"Azmeri Reliquary Key",
+"Fragments"
+],
+"VaultKeyBreach": [
+"Xesht's Reliquary Key",
+"Fragments"
+],
+"VaultKeyDelirium": [
+"Tangmazu's Reliquary Key",
+"Fragments"
+],
+"VaultKeyExpedition": [
+"Olroth's Reliquary Key",
+"Fragments"
+],
+"VaultKeyPinnacle": [
+"The Arbiter's Reliquary Key",
+"Fragments"
+],
+"VaultKeyRitual": [
+"Ritualistic Reliquary Key",
+"Fragments"
+],
+"VaultKeySanctumRelic2": [
+"Zarokh's Reliquary Key: Against the Darkness",
+"Fragments"
+],
+"VaultKeySanctumRelic3": [
+"Zarokh's Reliquary Key: Sandstorm Visage",
+"Fragments"
+],
+"VaultKeySanctumRelic4": [
+"Zarokh's Reliquary Key: Blessed Bonds",
+"Fragments"
+],
+"VaultKeySanctumRelic5": [
+"Zarokh's Reliquary Key: Sekhema's Resolve",
+"Fragments"
+],
+"VaultKeySanctumRelic6": [
+"Zarokh's Reliquary Key: Temporalis",
+"Fragments"
+],
+"VaultKeyUltimatum": [
+"The Trialmaster's Reliquary Key",
+"Fragments"
+],
+"VaultKeyWorldDrop": [
+"Twilight Reliquary Key",
+"Fragments"
+]
+}

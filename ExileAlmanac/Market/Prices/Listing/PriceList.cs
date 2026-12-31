@@ -10,12 +10,11 @@ public record PricePoint(DateTimeOffset At, double Divine);
 /// <summary>One item with its recorded prices.</summary>
 /// <param name="ItemId">The item.</param>
 /// <param name="Name">Its name.</param>
-/// <param name="Base">The base type of a unique, or empty.</param>
 /// <param name="Divine">The latest price in Divine Orbs.</param>
-/// <param name="Volume">The latest volume or listing count.</param>
+/// <param name="Volume">The value in Divine Orbs traded per hour, when it last moved.</param>
 /// <param name="Recent">The latest moves, oldest first.</param>
 /// <param name="Daily">The last price of each day, oldest first.</param>
-public record PricedItem(string ItemId, string Name, string Base, double Divine, double Volume, PricePoint[] Recent, PricePoint[] Daily)
+public record PricedItem(string ItemId, string Name, double Divine, double Volume, PricePoint[] Recent, PricePoint[] Daily)
 {
     /// <summary>Gives the price at a moment: the last one recorded before it, or the oldest known.</summary>
     /// <param name="at">The moment.</param>
@@ -35,18 +34,6 @@ public record PriceList(string Id, string League, string Category, PricedItem[] 
     const int KeptMoves = 60;
     const int KeptDays = 400;
 
-    public static PriceList Reduce(EarlierPricesFound found, PriceList? current, EventContext context)
-    {
-        var list = current ?? new(context.EventSourceId.Value, found.League, found.Category, []);
-        var items = list.Items.ToDictionary(item => item.ItemId);
-        foreach (var earlier in found.Prices.Where(prices => !items.ContainsKey(prices.ItemId)))
-        {
-            PricePoint[] daily = [.. earlier.Divine.Select((price, index) => new PricePoint(found.FoundAt.AddDays(index - earlier.Divine.Length), price))];
-            items[earlier.ItemId] = new(earlier.ItemId, string.Empty, string.Empty, daily[^1].Divine, 0, [], daily);
-        }
-        return list with { Items = [.. items.Values] };
-    }
-
     public static PriceList Reduce(PricesMoved moved, PriceList? current, EventContext context)
     {
         var list = current ?? new(context.EventSourceId.Value, moved.League, moved.Category, []);
@@ -57,7 +44,7 @@ public record PriceList(string Id, string League, string Category, PricedItem[] 
             var point = new PricePoint(moved.MovedAt, price.Divine);
             var daily = (before?.Daily ?? []).Where(day => day.At.UtcDateTime.Date != moved.MovedAt.UtcDateTime.Date);
             items[price.ItemId] = new(
-                price.ItemId, price.Name, price.Base, price.Divine, price.Volume,
+                price.ItemId, price.Name, price.Divine, price.Volume,
                 [.. (before?.Recent ?? []).Append(point).TakeLast(KeptMoves)], [.. daily.Append(point).TakeLast(KeptDays)]);
         }
         return list with { Items = [.. items.Values] };

@@ -23,11 +23,11 @@ builder.Services.AddSingleton<LogLibrary>();
 builder.Services.AddHostedService<LogFollower>();
 builder.Services.AddSingleton<PriceBoard>();
 builder.Services.AddHostedService<PriceCollector>();
-builder.Services.AddHttpClient<PoeNinja>(client =>
+builder.Services.AddHttpClient<ExchangeFeed>(client =>
 {
-    client.BaseAddress = new("https://poe.ninja/");
-    client.DefaultRequestHeaders.UserAgent.ParseAdd("ExileAlmanac/0.1 (local companion app; contact: github.com/woksin)");
-});
+    client.BaseAddress = new("https://web.poecdn.com/api/currency-exchange/poe2/");
+    client.DefaultRequestHeaders.UserAgent.ParseAdd("ExileAlmanac/0.1 (local companion app; contact: github.com/woksin/exile-almanac)");
+}).ConfigurePrimaryHttpMessageHandler(() => new SocketsHttpHandler { AutomaticDecompression = System.Net.DecompressionMethods.All });
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options => options.AddConcepts());

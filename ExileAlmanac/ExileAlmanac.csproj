@@ -23,7 +23,8 @@
 
     <ItemGroup>
         <EmbeddedResource Include="Journal/Areas/areas.json" LogicalName="ExileAlmanac.Journal.Areas.areas.json" />
-        <Content Remove="Journal/**/*.json" />
+        <EmbeddedResource Include="Market/Prices/Collecting/goods.json" LogicalName="ExileAlmanac.Market.Prices.Collecting.goods.json" />
+        <Content Remove="Journal/**/*.json;Market/**/*.json" />
         <InternalsVisibleTo Include="ExileAlmanac.Specs" />
     </ItemGroup>
 

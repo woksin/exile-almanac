@@ -11,7 +11,7 @@ public record LeagueChoiceId(string Value) : EventSourceId<string>(Value)
 }
 
 /// <summary>Chooses the league whose prices the almanac follows.</summary>
-/// <param name="League">The league, as poe.ninja names it.</param>
+/// <param name="League">The league, as the currency exchange names it.</param>
 [Command]
 public record ChooseLeague(string League) : ICanProvideEventSourceId
 {
@@ -25,7 +25,7 @@ public class ChooseLeagueValidator : CommandValidator<ChooseLeague>
     public ChooseLeagueValidator(PriceBoard board) =>
         RuleFor(command => command.League)
             .NotEmpty().WithMessage("Choose a league.")
-            .Must(league => board.Leagues.Count == 0 || board.Leagues.Contains(league)).WithMessage("poe.ninja has no prices for that league.");
+            .Must(league => board.Leagues.Count == 0 || board.Leagues.Contains(league)).WithMessage("Nothing was traded in that league in the last hour.");
 }
 
 [EventType("league-chosen")]
@@ -42,11 +42,12 @@ public record ChosenLeague(string Id, string Name)
 
 /// <summary>What collecting prices looks like right now.</summary>
 /// <param name="League">The followed league, or empty until one is known.</param>
-/// <param name="Leagues">Every league with prices.</param>
-/// <param name="CheckedAt">When prices were last fetched.</param>
-/// <param name="Reachable">Whether the last attempt reached poe.ninja.</param>
+/// <param name="Leagues">Every league with trade in the last hour, the busiest first.</param>
+/// <param name="PricedUntil">The end of the last hour that was read.</param>
+/// <param name="HoursLeft">How many earlier hours are still to be read.</param>
+/// <param name="Reachable">Whether the last attempt reached the exchange history.</param>
 [ReadModel]
-public record PriceSource(string League, string[] Leagues, DateTimeOffset? CheckedAt, bool Reachable)
+public record PriceSource(string League, string[] Leagues, DateTimeOffset? PricedUntil, int HoursLeft, bool Reachable)
 {
     /// <summary>The current state.</summary>
     /// <param name="board">What the collector last saw.</param>

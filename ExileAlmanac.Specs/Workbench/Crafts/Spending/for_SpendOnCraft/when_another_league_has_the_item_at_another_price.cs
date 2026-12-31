@@ -30,5 +30,5 @@ public class when_another_league_has_the_item_at_another_price : Specification
 
     [Fact] void should_record_the_price_in_the_league_of_the_craft() => _spent.DivineEach.ShouldEqual(3);
 
-    static SeenPrice Orb(double divine) => new("orb", "Orb", string.Empty, divine, 5);
+    static SeenPrice Orb(double divine) => new("orb", "Orb", divine, 5);
 }

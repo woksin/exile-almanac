@@ -8,7 +8,7 @@ Every event is something that happened, in the player's words. What a screen sho
 | Character (its name) | `CharacterClaimed`, `CharacterReleased` | Game log and Character screens |
 | Play session (its start time) | `PlaySessionStarted`, `AreaEntered`, `CharacterLevelReached`, `CharacterSlain`, `RewardReceived`, `PlaySessionEnded` | Reading the log |
 | Price source | `LeagueChosen` | Prices screen |
-| Price list (league and category) | `EarlierPricesFound`, `PricesMoved` | Price collector |
+| Price list (league and category) | `PricesMoved` | Price collector |
 | Price watch | `PriceWatchSet`, `PriceTargetReached`, `PriceWatchDropped` | Price screen; the target by a reactor, when prices move and when a watch is set |
 | Vault (league) | `VaultCounted` | Worth screen |
 | Sale | `ItemOffered`, `ItemRepriced`, `ItemSold`, `ItemWithdrawn` | Sales screen |
