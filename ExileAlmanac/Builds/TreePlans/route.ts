@@ -27,30 +27,36 @@ export const mostExact = 8;
 const groupSize = 5;
 const far = 0x3fffffff;
 
+/** Points and origins of trees that end in each passive. An origin is the passive a tree grew from, or -1 for none. */
+interface Trees { points: Int32Array; origins: Int32Array }
+
+const noTrees = (size: number): Trees => ({ points: new Int32Array(size).fill(far), origins: new Int32Array(size).fill(-1) });
+
+/** Lets trees grow a passive at a time. A passive costs nothing or one point, so one ring of equal points follows another. */
+const grow = (graph: Graph, { points, origins }: Trees, limit: number) => {
+    const rings: number[][] = [];
+    points.forEach((reached, passive) => { if (reached <= limit) (rings[reached] ??= []).push(passive); });
+    const step = (from: number, to: number) => {
+        const reached = points[from] + graph.cost[to];
+        if (graph.blocked[to] || reached > limit || reached >= points[to]) return;
+        points[to] = reached;
+        origins[to] = from;
+        (rings[reached] ??= []).push(to);
+    };
+    for (let distance = 0; distance < rings.length; distance++) {
+        // The ring itself gets longer when a passive costs nothing.
+        for (const passive of rings[distance] ?? []) {
+            if (points[passive] === distance) for (const other of graph.neighbours[passive]) step(passive, other);
+        }
+    }
+};
+
 /** The points from here to every passive, the passive included, and the passive to come from. */
 export const distances = (graph: Graph, from: Iterable<number>) => {
-    const size = graph.neighbours.length;
-    const points = new Int32Array(size).fill(far);
-    const previous = new Int32Array(size).fill(-1);
-    let now = [...from];
-    for (const passive of now) points[passive] = 0;
-    // A passive costs nothing or one point, so one ring of equal distance follows another.
-    for (let distance = 0; now.length > 0; distance++) {
-        const next: number[] = [];
-        for (let index = 0; index < now.length; index++) {
-            const passive = now[index];
-            if (points[passive] !== distance) continue;
-            for (const other of graph.neighbours[passive]) {
-                const reached = distance + graph.cost[other];
-                if (graph.blocked[other] || reached >= points[other]) continue;
-                points[other] = reached;
-                previous[other] = passive;
-                (reached === distance ? now : next).push(other);
-            }
-        }
-        now = next;
-    }
-    return { points, previous };
+    const trees = noTrees(graph.neighbours.length);
+    for (const passive of from) trees.points[passive] = 0;
+    grow(graph, trees, far - 1);
+    return trees;
 };
 
 const pointsOf = (graph: Graph, passives: Iterable<number>) => {
@@ -65,9 +71,9 @@ const nearestFirst = (graph: Graph, here: Iterable<number>, wanted: number[]) =>
     const added = new Set<number>();
     const left = new Set(wanted.filter(passive => !joined.has(passive)));
     while (left.size > 0) {
-        const { points, previous } = distances(graph, joined);
+        const { points, origins } = distances(graph, joined);
         const nearest = [...left].reduce((best, passive) => points[passive] < points[best] ? passive : best);
-        for (let passive = nearest; !joined.has(passive); passive = previous[passive]) {
+        for (let passive = nearest; !joined.has(passive); passive = origins[passive]) {
             joined.add(passive);
             added.add(passive);
             left.delete(passive);
@@ -76,70 +82,54 @@ const nearestFirst = (graph: Graph, here: Iterable<number>, wanted: number[]) =>
     return added;
 };
 
+/** Joins the trees of two parts of a group where they meet. An origin below -1 tells which part it was. */
+const meet = (graph: Graph, trees: Trees[], group: number) => {
+    const met = noTrees(graph.neighbours.length);
+    const lowest = group & -group;
+    for (let part = (group - 1) & group; part > 0; part = (part - 1) & group) {
+        // Each pair of parts comes by twice: only the one with the lowest passive is looked at.
+        if (!(part & lowest)) continue;
+        const [one, other] = [trees[part].points, trees[group ^ part].points];
+        for (let passive = 0; passive < one.length; passive++) {
+            const sum = one[passive] + other[passive] - graph.cost[passive];
+            if (sum < met.points[passive]) { met.points[passive] = sum; met.origins[passive] = -2 - part; }
+        }
+    }
+    return met;
+};
+
+/** The passives of the tree for a group that ends in a passive, without position 0. */
+const passivesOf = (trees: Trees[], group: number, end: number, found = new Set<number>()): Set<number> => {
+    let passive = end;
+    for (;;) {
+        if (passive !== 0) found.add(passive);
+        const origin = trees[group].origins[passive];
+        if (origin === -1) return found;
+        if (origin < -1) {
+            passivesOf(trees, -2 - origin, passive, found);
+            return passivesOf(trees, group ^ (-2 - origin), passive, found);
+        }
+        passive = origin;
+    }
+};
+
 /**
  * Dreyfus and Wagner's method: the cheapest tree for every group of wanted passives that ends in every passive,
  * each made of two smaller trees that meet there, or of one that grew by a step. Trees above the limit are left out.
  * Position 0 is everything taken, where the whole tree has to end.
  */
 const shortest = (graph: Graph, targets: number[], limit: number) => {
-    const size = graph.neighbours.length;
     if (targets.length === 0) return new Set<number>();
-    const groups = 1 << targets.length;
-    const everyone = groups - 1;
-    const trees = [new Int32Array()];
-    // How a tree came to be: the passive it grew from, or below -1 the group that met the rest there.
-    const origins = [new Int32Array()];
-    for (let group = 1; group < groups; group++) {
-        const points = new Int32Array(size).fill(far);
-        const origin = new Int32Array(size).fill(-1);
-        const single = targets[31 - Math.clz32(group)];
-        if ((group & (group - 1)) === 0) points[single] = graph.cost[single];
-        else {
-            const lowest = group & -group;
-            for (let part = (group - 1) & group; part > 0; part = (part - 1) & group) {
-                if (!(part & lowest)) continue;
-                const [one, other] = [trees[part], trees[group ^ part]];
-                for (let passive = 0; passive < size; passive++) {
-                    const sum = one[passive] + other[passive] - graph.cost[passive];
-                    if (sum < points[passive]) { points[passive] = sum; origin[passive] = -2 - part; }
-                }
-            }
-        }
-        const rings: number[][] = [];
-        for (let passive = 0; passive < size; passive++) if (points[passive] <= limit) (rings[points[passive]] ??= []).push(passive);
-        for (let distance = 0; distance < rings.length; distance++) {
-            const ring = rings[distance];
-            for (let index = 0; ring && index < ring.length; index++) {
-                const passive = ring[index];
-                if (points[passive] !== distance) continue;
-                for (const other of graph.neighbours[passive]) {
-                    const reached = distance + graph.cost[other];
-                    if (graph.blocked[other] || reached > limit || reached >= points[other]) continue;
-                    points[other] = reached;
-                    origin[other] = passive;
-                    (rings[reached] ??= []).push(other);
-                }
-            }
-        }
-        trees.push(points);
-        origins.push(origin);
+    const everyone = (1 << targets.length) - 1;
+    const trees = [noTrees(0)];
+    for (let group = 1; group <= everyone; group++) {
+        const own = meet(graph, trees, group);
+        const single = targets[Math.log2(group)];
+        if (single !== undefined) own.points[single] = graph.cost[single];
+        grow(graph, own, limit);
+        trees.push(own);
     }
-    if (trees[everyone][0] > limit) return undefined;
-    const found = new Set<number>();
-    const walk = (group: number, from: number) => {
-        let passive = from;
-        for (;;) {
-            if (passive !== 0) found.add(passive);
-            const origin = origins[group][passive];
-            if (origin === -1) return;
-            if (origin >= 0) { passive = origin; continue; }
-            walk(-2 - origin, passive);
-            walk(group ^ (-2 - origin), passive);
-            return;
-        }
-    };
-    walk(everyone, 0);
-    return found;
+    return trees[everyone].points[0] > limit ? undefined : passivesOf(trees, everyone, 0);
 };
 
 /** Everything taken as one passive: position 0. */
