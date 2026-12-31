@@ -18,6 +18,7 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 | Prices | What people really paid on the currency exchange, with history, and a watch that tells you when an item reaches your price. |
 | Exchange | How the last day on the currency exchange went for an item: which payment got sellers the most, how much is on offer against how much trades, and at what time of day. |
 | Worth, Sales | Count what you own and see whether it grew from items or from prices. Follow what you sell and how long it takes. |
+| Notebook, Gear | Keep items you copied, find them by modifier, and compare two. See what worn gear adds up to, how far each resistance is from its maximum, and what you wore when you died. |
 | Crafts, Searches, Loot filter | The real cost of each craft, search texts tested on real items, and filter rules that follow prices. |
 | Hindsight | What you sold, kept and used in crafts, at later prices. |
 | Weeks, Explorer | Each week summed up, and every area you entered as a card to group and filter. |

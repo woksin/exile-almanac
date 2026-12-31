@@ -18,6 +18,8 @@ Every event is something that happened, in the player's words. What a screen sho
 | Strategy | `StrategyStarted`, `StrategyEnded` | Maps screen |
 | Build version | `BuildSaved`, `BuildDiscarded` | Builds screen |
 | Craft | `CraftStarted`, `CraftBaseChosen`, `CraftMaterialSpent`, `CraftFinished` | Crafts screen |
+| Notebook item | `ItemKept`, `ItemNoted`, `ItemOriginCorrected`, `KeptItemDiscarded`, `ItemPutOn`, `ItemTakenOff` | Notebook and Gear screens |
+| Resistances (character name) | `PanelResistancesNoted`, `ResistanceSourcesNoted` | Gear screen |
 | Search | `SearchSaved`, `SearchDiscarded` | Searches screen |
 | Time capsule | `CapsuleSealed`, `CapsuleOpened` | Time capsules screen |
 
@@ -31,6 +33,10 @@ Every event is something that happened, in the player's words. What a screen sho
 - **A map run is not an event.** The same area with the same seed is the same map, so portals are joined when reading. Only what the player adds, the yield and a note, is recorded.
 - **`BuildSaved` holds both the meaning and the code.** What changed between versions is worked out when reading, never recorded. The code is kept so it can go back into Path of Building, and its numbers are Path of Building's own.
 - **A strategy ends when it is stopped or when another starts.** Maps count towards the one that was running when they were opened.
+- **A kept item is stored as it was copied.** Lines and totals are read from the text each time, so a better reader also improves old items.
+- **Being replaced is not an event.** `Wardrobe` works it out from the next item put on in the same slot. The gear history joins this with `Timeline` for levels and deaths.
+- **Sales and craft bases are linked by text.** The game gives a copied item no identity, so an identical copy counts as the same item.
+- **Resistances need a number from the player.** Sources disagree on the campaign penalty, so it is typed, or worked out from the character panel. The 75% maximum, the 90% limit and that the penalty leaves chaos alone come from the [wiki](https://www.poe2wiki.net/wiki/Resistance).
 - **The last day on the exchange is not stored.** The Exchange screen reads the hours the price collector holds in memory, and they are read again after a restart.
 - **Hindsight has no events.** Sales, vault counts and crafts already hold what was paid; later prices come from `PricesMoved`.
 - **The log never says what killed the player.** The Deaths screen works out what led up to a death and compares deaths with time played. Only the player can say the cause, as `DeathExplained`.
