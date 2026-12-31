@@ -1,5 +1,7 @@
 using Cratis.Arc;
 using Cratis.Chronicle;
+using ExileAlmanac.Demo;
+using ExileAlmanac.Demo.Filling;
 using ExileAlmanac.Journal.LogFile.Following;
 using ExileAlmanac.Journal.LogFile.Importing;
 using ExileAlmanac.Keeping.Exporting;
@@ -12,6 +14,10 @@ var builder = WebApplication.CreateBuilder(args);
 if (string.IsNullOrWhiteSpace(builder.Configuration["urls"]) && !builder.Configuration.GetSection("Kestrel:Endpoints").Exists())
     builder.WebHost.UseUrls("http://localhost:5210");
 
+var demo = new DemoMode(builder.Configuration.GetValue(DemoMode.Setting, false));
+if (demo.On)
+    builder.Configuration["Cratis:Chronicle:EventStore"] = DemoMode.EventStore;
+
 builder.AddServiceDefaults();
 builder.AddCratis();
 
@@ -22,6 +28,9 @@ builder.Services.PostConfigure<ArcOptions>(o => o.GeneratedApis.SegmentsToSkipFo
 builder.Services.PostConfigure<ArcOptions>(o => o.Query.AllowedWebSocketOrigins ??= []);
 
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton(demo);
+if (demo.On)
+    builder.Services.AddHostedService<DemoFiller>();
 builder.Services.AddSingleton<LogLibrary>();
 builder.Services.AddHostedService<LogFollower>();
 builder.Services.AddSingleton<PriceBoard>();

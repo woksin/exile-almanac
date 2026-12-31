@@ -64,6 +64,10 @@ const ImportForm = () => {
         setMessage(`Reading ${file.name}…`);
         try {
             const response = await fetch('/api/journal/log-file/import', { method: 'POST', body: file, headers: { 'Content-Type': 'text/plain' } });
+            if (response.status === 409) {
+                setMessage(await response.text());
+                return;
+            }
             if (!response.ok) throw new Error();
             const { sessions, names } = await response.json() as { sessions: number; names: unknown[] };
             setMessage(sessions === 0 ? 'That file has no areas in it. Is it Path of Exile 2’s Client.txt, from the English game?' : `Read ${plural(sessions, 'session')} and ${plural(names.length, 'character name')}.`);

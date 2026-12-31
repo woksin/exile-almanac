@@ -1,3 +1,4 @@
+using ExileAlmanac.Demo;
 using ExileAlmanac.Journal.LogFile.Following;
 using ExileAlmanac.Journal.LogFile.Reading;
 
@@ -18,11 +19,14 @@ public static class ImportEndpoint
     /// <summary>Maps the endpoint. The body is the file itself, streamed, so a long history does not have to fit in memory.</summary>
     /// <param name="app">The application.</param>
     public static void MapLogImport(this IEndpointRouteBuilder app) =>
-        app.MapPost("/api/journal/log-file/import", async (HttpRequest request, LogLibrary library, CancellationToken cancellationToken) =>
+        app.MapPost("/api/journal/log-file/import", async (HttpRequest request, LogLibrary library, DemoMode demo, CancellationToken cancellationToken) =>
         {
             // Any website can post plain text to this machine, so only take a log from the almanac's own pages.
             if (request.Headers.Origin.ToString() is { Length: > 0 } origin && (!Uri.TryCreate(origin, UriKind.Absolute, out var from) || from.Authority != request.Host.Value))
                 return Results.StatusCode(StatusCodes.Status403Forbidden);
+
+            if (demo.On)
+                return Results.Text(DemoMode.Refusal, statusCode: StatusCodes.Status409Conflict);
 
             if (request.HttpContext.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } limit)
                 limit.MaxRequestBodySize = MaximumBytes;

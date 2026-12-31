@@ -1,3 +1,5 @@
+using ExileAlmanac.Demo;
+using ExileAlmanac.Demo.Filling;
 using ExileAlmanac.Keeping.Restoring;
 
 namespace ExileAlmanac.Journal.LogFile.Choosing;
@@ -23,11 +25,12 @@ public record ChooseLogFile(string Path) : ICanProvideEventSourceId
 
 public class ChooseLogFileValidator : CommandValidator<ChooseLogFile>
 {
-    public ChooseLogFileValidator() =>
+    public ChooseLogFileValidator(DemoMode demo) =>
         RuleFor(command => command.Path)
             .Cascade(FluentValidation.CascadeMode.Stop)
             .NotEmpty().WithMessage("Paste the full path to Client.txt.")
             .MaximumLength(1024)
+            .Must(path => !demo.On || InventedLogFile.MomentOf(path.Trim()) is not null).WithMessage(DemoMode.Refusal)
             .Must(path => System.IO.Path.IsPathFullyQualified(path.Trim())).WithMessage("Paste the full path, starting from the drive or root folder.")
             .Must(path => string.Equals(System.IO.Path.GetFileName(path.Trim()), "Client.txt", StringComparison.OrdinalIgnoreCase))
             .WithMessage("Choose the game's Client.txt.")

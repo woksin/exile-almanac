@@ -110,13 +110,15 @@ On another machine than the game, upload the file instead. Aspire stores history
 
 ### Try it with invented play
 
-No game log at hand? This writes three weeks of invented play, which you can upload on the **Game log** page. Then say that both characters are yours.
+No game log at hand? Start the almanac with `Almanac__Demo` set, and it fills itself with five weeks of invented play by two invented characters:
 
 ```bash
-python3 demo/make-log.py > Client.txt
+Almanac__Demo=true dotnet run --project ExileAlmanac.Composition
 ```
 
-When the prices are in, `python3 demo/add-trade.py` adds an invented vault count, sales and a craft, and `python3 demo/add-gear.py` adds items and worn gear.
+The invented vault count, sales and craft use today's real prices, so they appear a minute or two later, when the prices are in. They are dated now, because the almanac lets nobody write its past.
+
+Invented play is kept in an event store of its own, `ExileAlmanacDemo`, and never mixes with yours. The demo therefore takes no log or export of your own. Start without `Almanac__Demo` to go back to your almanac.
 
 For frontend work, run `corepack yarn dev` in `ExileAlmanac/` beside the app.
 
