@@ -1,6 +1,7 @@
 using Cratis.Arc;
 using ExileAlmanac.Journal.LogFile.Following;
 using ExileAlmanac.Journal.LogFile.Importing;
+using ExileAlmanac.Keeping.Exporting;
 using ExileAlmanac.Market.Prices.Collecting;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -39,6 +40,7 @@ app.UseDefaultFiles();
 app.UseStaticFiles();
 app.UseWebSockets();
 app.MapLogImport();
+app.MapExport();
 app.UseCratis();
 
 if (app.Environment.IsDevelopment())

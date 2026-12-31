@@ -21,6 +21,7 @@ Every event is something that happened, in the player's words. What a screen sho
 | Notebook item | `ItemKept`, `ItemNoted`, `ItemOriginCorrected`, `KeptItemDiscarded`, `ItemPutOn`, `ItemTakenOff` | Notebook and Gear screens |
 | Resistances (character name) | `PanelResistancesNoted`, `ResistanceSourcesNoted` | Gear screen |
 | Search | `SearchSaved`, `SearchDiscarded` | Searches screen |
+| Time capsule | `CapsuleSealed`, `CapsuleOpened` | Time capsules screen |
 
 ## Decisions worth knowing
 
@@ -41,3 +42,6 @@ Every event is something that happened, in the player's words. What a screen sho
 - **The log never says what killed the player.** The Deaths screen works out what led up to a death and compares deaths with time played. Only the player can say the cause, as `DeathExplained`.
 - **A pattern is a rate, not a count.** Deaths are divided by the time played under a condition, towns and hideouts left out. A difference is named only when chance alone would give it less than once in a hundred, and it assumes deaths are independent, which several in a row are not quite.
 - **A best time needs a finished area.** A time with a death, under a minute, or in the area the player was last seen in does not count. The log does not say whether an area was completed, so the player can overrule this either way.
+- **The league story counts play from a day the player chooses.** The log never names a league, so only prices, counts, sales and crafts are known to belong to one. A card with too little behind it is left out.
+- **A capsule keeps its note back.** The read model for the screen leaves the note empty until `CapsuleOpened`. Then and now are both worked out from the events up to that moment, so nothing is copied into the capsule.
+- **The export is the event log itself**, one event per line in the order recorded, between a header with the format's version and a footer with the count. Raise the version when an older reader would misread a line.

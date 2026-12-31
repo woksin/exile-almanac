@@ -4,6 +4,7 @@ import { NothingRecorded } from '../Journal/LogFile/NothingRecorded';
 import { AllSessions } from '../Journal/Sessions/Listing/Listing';
 import { DayChart } from '../Journal/Sessions/Ribbons/DayChart';
 import { RecentRibbons } from '../Journal/Sessions/Ribbons/Ribbons';
+import { OnThisDaySection } from '../Recap/Story/OnThisDay/OnThisDaySection';
 import { formatDuration, formatWhole } from '../Ui/format';
 import { Figure, Figures, Page, Section } from '../Ui/Page';
 import { QueryView } from '../Ui/QueryView';
@@ -38,6 +39,7 @@ export const TodayPage = () => {
                             <Section title='When you played' note={<Link to='/sessions'>All sessions</Link>}>
                                 <QueryView result={ribbons} empty={null}>{data => <DayChart ribbons={data} days={14} />}</QueryView>
                             </Section>
+                            <OnThisDaySection />
                             {deadly.data?.length > 0 && (
                                 <Section title='Watch out for' note={<Link to='/deaths'>All deaths</Link>}>
                                     <p>{deadly.data.slice(0, 3).map(area => `${area.areaName} (${area.deaths.length})`).join(', ')} {deadly.data.length === 1 ? 'has' : 'have'} killed you the most.</p>
