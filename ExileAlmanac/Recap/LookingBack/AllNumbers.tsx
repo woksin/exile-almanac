@@ -10,7 +10,7 @@ export const AllNumbers = ({ measures }: { measures: MeasuredPlay[] }) => (
             <thead><tr><th>Number</th><th>Recently</th><th>Your usual range</th><th>Compared</th></tr></thead>
             <tbody>{measures.map(one => (
                 <tr key={one.measure}>
-                    <td style={{ minWidth: '16rem' }}><strong>{one.title}</strong><p className='quiet' style={{ maxWidth: '48ch' }}>{one.definition}</p></td>
+                    <td style={{ minWidth: '12rem' }}><strong>{one.title}</strong><p className='quiet' style={{ maxWidth: '48ch' }}>{one.definition}</p></td>
                     <td>{one.recent == null ? 'nothing to count' : formatMeasure(one.measure, one.recent)}<p className='quiet'>{amount(one.recentAmount, one.countedIn)}</p></td>
                     <td>{one.usualLow == null || one.usualHigh == null ? 'not known yet' : formatRange(one.measure, one.usualLow, one.usualHigh)}<p className='quiet'>{amount(one.earlierAmount, one.countedIn)} in {one.stretches} {one.stretches === 1 ? 'stretch' : 'stretches'}</p></td>
                     <td style={{ minWidth: '13rem' }}>{against(one)}{one.difference === Difference.unknown && <p className='quiet'>Needs {one.needs}.</p>}</td>

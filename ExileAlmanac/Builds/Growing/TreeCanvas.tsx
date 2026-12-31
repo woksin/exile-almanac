@@ -23,7 +23,7 @@ export const describeNode = (node: TreeNode) => [
 
 const furthest = (scene: Scene, size: Size) => wholeTree(scene, size).scale * 0.8;
 
-/** The tree itself: drag to move, wheel or pinch to zoom. It draws once per change and is still otherwise. */
+/** The tree itself: drag to move, wheel (once clicked) or pinch to zoom. It draws once per change and is still otherwise. */
 export const TreeCanvas = ({ scene, label, matches, selected, onSelect, ref }: TreeCanvasProps) => {
     const canvas = useRef<HTMLCanvasElement>(null);
     const tip = useRef<HTMLDivElement>(null);
@@ -104,7 +104,8 @@ export const TreeCanvas = ({ scene, label, matches, selected, onSelect, ref }: T
         const element = canvas.current!;
         // React listens to the wheel without the right to stop the page from scrolling, so this one is added by hand.
         const turn = (event: WheelEvent) => {
-            if (!view.current) return;
+            // Someone on the way down the page should not get stuck here: a click on the tree, or Ctrl, is asked for first.
+            if (!view.current || (!event.ctrlKey && document.activeElement !== element)) return;
             const pixels = event.deltaY * (event.deltaMode === 1 ? 32 : event.deltaMode === 2 ? 400 : 1);
             const next = zoomAt(view.current, Math.exp(-Math.max(-240, Math.min(240, pixels)) * (event.ctrlKey ? 0.01 : 0.002)), furthest(scene, size.current), { x: event.offsetX, y: event.offsetY }, size.current);
             // At either end of the zoom the page scrolls on.
@@ -182,6 +183,7 @@ export const TreeCanvas = ({ scene, label, matches, selected, onSelect, ref }: T
                 <Button size='small' variant='outline' tone='neutral' label='Zoom out' onClick={() => zoom(1 / 1.7)} />
                 <Button size='small' variant='outline' tone='neutral' label='Fit what is taken' onClick={() => glideTo(takenPart(scene, size.current))} />
                 <Button size='small' variant='outline' tone='neutral' label='Whole tree' onClick={() => glideTo(wholeTree(scene, size.current))} />
+                <span className='quiet'>Click the tree and scroll to zoom, drag to move. On a touch screen, use two fingers.</span>
             </div>
         </div>
     );

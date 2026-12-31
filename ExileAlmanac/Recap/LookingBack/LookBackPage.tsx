@@ -15,9 +15,12 @@ const Verdict = ({ look }: { look: LookBack }) => {
     const chosen = look.measures.find(one => one.measure === look.standsOut);
     if (chosen) return <StandingOut look={look} measured={chosen} />;
     const known = look.measures.filter(one => one.difference !== Difference.unknown).length;
+    const missing = look.daysNeeded - look.recentDays - look.earlierDays;
     return (
         <Section title={known > 0 ? 'Nothing stands out' : 'Too little to compare yet'}>
-            <p style={{ maxWidth: '65ch' }}>{known === 0
+            <p style={{ maxWidth: '65ch' }}>{missing > 0
+                ? `It takes ${look.daysNeeded} days with play to know what is usual for you, and there are ${look.recentDays + look.earlierDays} so far. ${plural(missing, 'day')} to go.`
+                : known === 0
                 ? 'Keep playing, or choose a later day for recent play so that more counts as earlier. The table below says what each number needs.'
                 : known === look.measures.length
                     ? 'Your recent play is within your own usual range.'
@@ -57,7 +60,7 @@ export const LookBackPage = () => {
                     <input id='look-back-league' className='plain' type='date' value={league} onChange={event => { keepLeagueStart(event.target.value); setLeague(event.target.value); }} aria-describedby='look-back-help' />
                 </div>
             </div>
-            <p id='look-back-help' className='quiet' style={{ maxWidth: '70ch' }}>Without a date, recent is your last 14 days with play. The game log does not say when a league began; empty uses all earlier play.</p>
+            <p id='look-back-help' className='quiet' style={{ maxWidth: '70ch' }}>Without a date, recent is your last 14 days with play, or down to 6 while your history is short. The game log does not say when a league began; empty uses all earlier play.</p>
             <QueryView result={looked} empty={recent || league
                 ? <Notice title='Nothing was played since that day'>Choose an earlier day, or empty the fields.</Notice>
                 : <NothingRecorded />}>

@@ -121,8 +121,8 @@ def evening(exile, days_ago, hour, length):
 brann = Exile("BrannAshveil", "Warrior", "Titan", 1.0, 0.07)
 isolde = Exile("IsoldeFrostwake", "Sorceress", "Stormweaver", 0.72, 0.11)
 
-for day in range(22, -1, -1):
-    who = brann if day > 11 or day % 4 == 0 else isolde
+for day in range(37, -1, -1):
+    who = brann if day > 14 or day % 4 == 0 else isolde
     if day % 7 == 3:
         continue
     weekend = (now - dt.timedelta(days=day)).weekday() >= 5

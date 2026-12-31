@@ -47,20 +47,21 @@ public record PlayRecord(Guid SessionId, DateTimeOffset At, string AreaName, int
 /// <param name="RecentDays">Recent days with play.</param>
 /// <param name="EarlierFrom">When the first earlier session started, if there is one.</param>
 /// <param name="EarlierDays">Earlier days with play.</param>
+/// <param name="DaysNeeded">How many days with play it takes in all before anything can be compared.</param>
 /// <param name="OnlyThisLeague">Whether the earlier play is only from the chosen league start on.</param>
 /// <param name="StandsOut">The one measure worth a look, or unknown when none stands out.</param>
 /// <param name="Measures">Every measure.</param>
 /// <param name="Records">What is behind the one that stands out, newest first.</param>
 [ReadModel]
 public record LookBack(
-    string Id, DateTimeOffset RecentFrom, int RecentDays, DateTimeOffset? EarlierFrom, int EarlierDays, bool OnlyThisLeague, PlayMeasure StandsOut, MeasuredPlay[] Measures, PlayRecord[] Records)
+    string Id, DateTimeOffset RecentFrom, int RecentDays, DateTimeOffset? EarlierFrom, int EarlierDays, int DaysNeeded, bool OnlyThisLeague, PlayMeasure StandsOut, MeasuredPlay[] Measures, PlayRecord[] Records)
 {
     // The usual range is the middle 80 percent of the earlier stretches.
     const double Low = 0.1;
     const double High = 0.9;
 
     /// <summary>Compares recent play with earlier play. The log never names a league, so its start is the day the player chose.</summary>
-    /// <param name="recentSince">Where recent play begins, as Unix seconds, or 0 for the last 14 days with play.</param>
+    /// <param name="recentSince">Where recent play begins, as Unix seconds, or 0 for the last 6 to 14 days with play, by how much there is.</param>
     /// <param name="leagueStart">When the player's league began, as Unix seconds, or 0 when not chosen.</param>
     /// <param name="models">The read models.</param>
     /// <returns>The comparison, or nothing without play, again after every change.</returns>
@@ -71,7 +72,7 @@ public record LookBack(
     {
         var all = PlayedSession.Build(visits, marks);
         PlayedSession[] league = [.. all.Where(session => leagueStart is null || session.Day >= leagueStart)];
-        PlayedSession[] recent = recentSince is null ? PlayedSession.LatestDays(league, MeasureRule.RecentDays) : [.. all.Where(session => session.Day >= recentSince)];
+        PlayedSession[] recent = recentSince is null ? PlayedSession.LatestDays(league, MeasureRule.RecentDaysOutOf(PlayedSession.DaysIn(league))) : [.. all.Where(session => session.Day >= recentSince)];
         if (recent.Length == 0)
             return [];
 
@@ -90,7 +91,7 @@ public record LookBack(
         var standsOut = Choose(measures);
         return [new(
             recent[0].Day.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture), recent[0].StartedAt, PlayedSession.DaysIn(recent),
-            earlier.Length > 0 ? earlier[0].StartedAt : null, PlayedSession.DaysIn(earlier), onlyThisLeague, standsOut, measures,
+            earlier.Length > 0 ? earlier[0].StartedAt : null, PlayedSession.DaysIn(earlier), MeasureRule.LeastDays, onlyThisLeague, standsOut, measures,
             [.. Behind(standsOut, recent, usualTimes).OrderByDescending(record => record.At)])];
     }
 

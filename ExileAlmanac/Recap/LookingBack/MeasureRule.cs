@@ -24,7 +24,7 @@ internal sealed record MeasureRule(
     PlayMeasure Measure, string Title, string Definition, string Question, string CountedIn, double LeastAmount, double LeastInStretch, int LeastDeaths,
     Func<PlayedSession[], Dictionary<string, int>, Sample> Read)
 {
-    /// <summary>Recent play is this many days with play, unless the player chooses a date.</summary>
+    /// <summary>Recent play is at most this many days with play, unless the player chooses a date.</summary>
     internal const int RecentDays = 14;
 
     /// <summary>Two stretches: a single good or bad evening should not be able to stand out.</summary>
@@ -35,6 +35,12 @@ internal sealed record MeasureRule(
 
     /// <summary>With fewer stretches than this, a range would be little more than two of them.</summary>
     internal const int LeastStretches = 6;
+
+    /// <summary>How many days with play it takes before anything can be compared.</summary>
+    internal const int LeastDays = LeastRecentDays + (LeastStretches * StretchDays);
+
+    /// <summary>Early on, recent play is a shorter piece, so that enough is left to compare it with.</summary>
+    internal static int RecentDaysOutOf(int days) => Math.Clamp(days - (LeastStretches * StretchDays), LeastRecentDays, RecentDays);
 
     /// <summary>A long session, for deaths late in one.</summary>
     internal static readonly TimeSpan LongSession = TimeSpan.FromHours(2);
