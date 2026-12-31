@@ -41,7 +41,7 @@ public partial record ItemText(string Class, string Rarity, string Name, string 
         return new(
             itemClass, rarity, names[0], names.Length > 1 ? names[^1] : string.Empty,
             int.TryParse(Value(lines, "Item Level:"), CultureInfo.InvariantCulture, out var level) ? level : 0,
-            stack.Success ? int.Parse(Digits().Replace(stack.Groups[1].Value, string.Empty), CultureInfo.InvariantCulture) : 1,
+            stack.Success && int.TryParse(Digits().Replace(stack.Groups[1].Value, string.Empty), CultureInfo.InvariantCulture, out var count) ? count : 1,
             [.. lines.Where(line => !line.StartsWith("Item Level:", StringComparison.Ordinal) && !line.StartsWith("Stack Size:", StringComparison.Ordinal) && !line.StartsWith("Note:", StringComparison.Ordinal))]);
     }
 
