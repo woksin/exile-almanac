@@ -205,7 +205,7 @@ pre code { padding: 0; background: none; }
 .pivot-viewer .pv-viewport { background: var(--ink-0, transparent); }
 .pivot-viewer, .pivot-viewer button, .pivot-viewer select { font-family: inherit; }
 .bar > .field > :is(input, select).plain { min-height: 2.75rem; }
-.notice + .figures, form + .figures { margin-top: 1.75rem; }
+.notice + .figures, [role='status']:not(:empty) + .table-scroll, form + .figures { margin-top: 1.75rem; }
 .section + .figures { margin-top: 1rem; }
 .ledger tr.differs td { background: var(--ink-2); }
 .ledger tr.differs td:first-child { box-shadow: inset 3px 0 var(--brass); padding-left: 0.6rem; }

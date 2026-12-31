@@ -26,7 +26,7 @@ export const SessionsPage = () => {
                             <Figure label='Maps' value={formatWhole(sum(rows, row => row.maps))} />
                             <Figure label='Deaths' value={formatWhole(sum(rows, row => row.deaths))} />
                         </Figures>
-                        <Section title='Day by day' note='Midnight to midnight. Select a session to open it.'>
+                        <Section title='Day by day' note='One line per day, in the hours you play. Select a session to open it.'>
                             <QueryView result={ribbons} empty={null}>{data => <DayChart ribbons={data} days={31} />}</QueryView>
                         </Section>
                         <Section title='All sessions'>

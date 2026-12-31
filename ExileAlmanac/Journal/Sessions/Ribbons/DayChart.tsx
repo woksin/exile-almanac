@@ -4,20 +4,19 @@ import type { AreaKind } from '../../Areas/AreaKind';
 import { AreaKind as Kinds } from '../../Areas/AreaKind';
 import { areaKinds } from '../../../Ui/areaKinds';
 import { formatDate, formatDuration, formatTime, plural } from '../../../Ui/format';
+import { useWidth } from '../../../Ui/useWidth';
 import type { PlayRibbon } from './Ribbons';
 
 const day = 86400;
 const left = 92;
-const width = 1000;
 const row = 26;
 const top = 22;
-const hours = [0, 3, 6, 9, 12, 15, 18, 21, 24];
+const step = 3 * 3600;
 
 interface Piece { key: string; ribbon: PlayRibbon; from: number; to: number; stretches: { kind: AreaKind; from: number; to: number }[]; deaths: number[]; levels: number[] }
 interface Day { date: Date; seconds: number; pieces: Piece[] }
 
 const midnight = (at: Date) => new Date(at.getFullYear(), at.getMonth(), at.getDate());
-const x = (seconds: number) => left + (seconds / day) * (width - left);
 
 /** Cuts sessions at midnight, so a late night fills the end of one day and the start of the next. */
 const toDays = (ribbons: PlayRibbon[], count: number): Day[] => {
@@ -53,20 +52,27 @@ const describe = ({ ribbon }: Piece) => {
         ribbon.deaths.length > 0 && plural(ribbon.deaths.length, 'death'), ribbon.levels.length > 0 && `${plural(ribbon.levels.length, 'level')} gained`].filter(Boolean).join('. ');
 };
 
-/** The almanac's chart of play: one line per day, midnight to midnight, coloured by kind of place. */
+/** The almanac's chart of play: one line per day, coloured by kind of place. Hours no day has any play in are left out at both ends. */
 export const DayChart = ({ ribbons, days = 14 }: { ribbons: PlayRibbon[]; days?: number }) => {
     const navigate = useNavigate();
     const rows = useMemo(() => toDays(ribbons, days), [ribbons, days]);
+    const [frame, frameWidth] = useWidth<HTMLDivElement>(1000);
+    const width = Math.max(320, frameWidth);
+    const pieces = rows.flatMap(entry => entry.pieces);
+    const first = Math.floor(Math.min(day - step, ...pieces.map(piece => piece.from)) / step) * step;
+    const last = Math.max(first + step, Math.ceil(Math.max(0, ...pieces.map(piece => piece.to)) / step) * step);
+    const hours = Array.from({ length: (last - first) / step + 1 }, (_, index) => (first + index * step) / 3600);
+    const x = (seconds: number) => left + ((seconds - first) / (last - first)) * (width - left);
     const height = top + rows.length * row + 4;
     const kinds = [...new Set(ribbons.flatMap(ribbon => ribbon.stretches.map(stretch => stretch.kind)))].sort();
     return (
         <div>
-            <div className='table-scroll'>
-                <svg className='chart' style={{ minWidth: 640 }} viewBox={`0 0 ${width} ${height}`} role='group' aria-label={`When you played, ${plural(rows.length, 'day')}`}>
+            <div ref={frame}>
+                <svg className='chart' viewBox={`0 0 ${width} ${height}`} role='group' aria-label={`When you played, ${plural(rows.length, 'day')}`}>
                     {hours.map(hour => (
                         <g key={hour}>
                             <line x1={x(hour * 3600)} x2={x(hour * 3600)} y1={top - 5} y2={height} stroke='var(--rule)' />
-                            <text x={x(hour * 3600)} y={11} fontSize={12} textAnchor={hour === 24 ? 'end' : hour === 0 ? 'start' : 'middle'}>{String(hour).padStart(2, '0')}</text>
+                            <text x={x(hour * 3600)} y={11} fontSize={12} textAnchor={hour * 3600 === last ? 'end' : hour * 3600 === first ? 'start' : 'middle'}>{String(hour).padStart(2, '0')}</text>
                         </g>
                     ))}
                     {rows.map((entry, index) => {
