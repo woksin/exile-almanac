@@ -1,0 +1,15 @@
+**
+!ExileAlmanac/
+!ExileAlmanac/**
+!ExileAlmanac.Infrastructure/
+!ExileAlmanac.Infrastructure/**
+**/bin
+**/obj
+**/node_modules
+**/wwwroot
+**/*.tsbuildinfo
+**/.yarn/cache
+**/.yarn/install-state.gz
+**/.env*
+**/[Ll]ogs
+**/Client.txt

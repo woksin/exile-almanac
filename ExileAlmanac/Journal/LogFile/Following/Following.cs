@@ -127,6 +127,17 @@ public class ClaimedCharacterReactor(LogLibrary library) : IReactor
 [ReadModel]
 public record LogFollowing(LogState State, string Path, DateTimeOffset? ReadAt, MentionedName[] Names)
 {
+    const string MountedLog = "/game/Client.txt";
+
+    /// <summary>Gets the local time zone used to read the log's timestamps.</summary>
+    public string TimeZone => TimeZoneInfo.Local.Id;
+
+    /// <summary>Gets whether the almanac is running in a container.</summary>
+    public bool RunsInContainer => string.Equals(Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER"), "true", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>Gets the suggested path when a log is mounted in the container.</summary>
+    public string SuggestedPath => RunsInContainer && File.Exists(MountedLog) ? MountedLog : string.Empty;
+
     /// <summary>The current status.</summary>
     /// <param name="library">The logs read so far.</param>
     /// <returns>The status, again after every change.</returns>
