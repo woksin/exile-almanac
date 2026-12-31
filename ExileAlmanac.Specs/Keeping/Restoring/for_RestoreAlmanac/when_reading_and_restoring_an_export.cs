@@ -74,13 +74,35 @@ public class when_reading_and_restoring_an_export : Specification
         var restore = new RestoreAlmanac(target.EventLog, Defaults.Instance.EventTypes, TimeProvider.System);
         (await restore.IsNew(CancellationToken.None)).ShouldBeTrue();
         await target.EventLog.Append("other-league-choice", new LeagueChosen("Standard"));
-        var file = new CheckedExport(new(1, _last, _first, _last, true, [], 1), [new("league-choice", new LeagueChosen("Standard"))]);
+        var file = new CheckedExport(new(1, _last, _first, _last, true, [], 1), [[new("league-choice", new LeagueChosen("Standard"))]]);
 
         (await restore.Restore(file, CancellationToken.None)).GetError().Kind.ShouldEqual(RestoreRefusal.NotNew);
         // Try the atomic write as if this player event had arrived after the last precheck.
         (await restore.AppendPlayerHistory(file, CancellationToken.None)).GetError().Kind.ShouldEqual(RestoreRefusal.NotNew);
         (await target.EventLog.GetLatest(10)).Events.Single().Context.EventSourceId.Value.ShouldEqual("other-league-choice");
     }
+
+    [Fact]
+    async Task should_keep_the_order_of_a_history_that_takes_more_than_one_batch()
+    {
+        const int Count = ReadingExport.MaximumBatchEvents + 3;
+        using var target = new EventScenario();
+        var restore = new RestoreAlmanac(target.EventLog, Defaults.Instance.EventTypes, TimeProvider.System);
+        var type = Defaults.Instance.EventTypes.GetEventTypeFor(typeof(LeagueChosen));
+        var lines = new StringBuilder().AppendLine(JsonSerializer.Serialize(new ExportHeader(AlmanacExport.Format, AlmanacExport.Version, _last), _json));
+        for (var number = 0; number < Count; number++)
+            lines.AppendLine(JsonSerializer.Serialize(new { sequence = number, source = "league-choice", type = type.Id.Value, generation = type.Generation.Value, recordedAt = _first, content = new { league = $"League {number}" } }, _json));
+        lines.AppendLine(JsonSerializer.Serialize(new ExportFooter(Count), _json));
+        using var input = new MemoryStream(Encoding.UTF8.GetBytes(lines.ToString()));
+
+        var file = (await ReadingExport.Read(input, restore.KnownTypes, _json)).GetResult();
+        file.Batches.Count.ShouldEqual(2);
+        (await restore.Restore(file, CancellationToken.None)).GetResult().ShouldEqual(Count);
+
+        var latest = (await target.EventLog.GetPage(EventSequencePageRequest.Forward((ulong)(Count - 5), 10))).Events.ToArray();
+        latest.Select(entry => JsonSerializer.SerializeToElement(entry.Content, _json).GetProperty("league").GetString()).ShouldEqual(Enumerable.Range(Count - 5, 5).Select(number => $"League {number}").ToArray());
+    }
+
     [Theory]
     [InlineData(-1, false)]
     [InlineData(1, true)]

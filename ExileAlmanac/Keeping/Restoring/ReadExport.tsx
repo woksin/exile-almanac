@@ -34,8 +34,8 @@ export const ReadExport = () => {
         setNeedsNewAlmanac(false);
         setMessage('');
         if (!file) return;
-        if (file.size > 64 * 1024 * 1024) {
-            setMessage('The export is over 64 MiB.');
+        if (file.size > 512 * 1024 * 1024) {
+            setMessage('The export is over 512 MiB.');
             return;
         }
         setBusy(true);
@@ -75,7 +75,7 @@ export const ReadExport = () => {
         <Section title='Read an export' note='Choose your JSON Lines export to see what is in it. Nothing is written until you press Restore history.'>
             <p style={{ maxWidth: '65ch' }}>Restore keeps what each event was about, its time and its order. Events get new numbers; other recording details are not in the export. Feed prices are skipped. If price collection is on, it fills in its usual month of history. Choose your game log again if you want to follow it on this machine.</p>
             <div className='field'>
-                <label htmlFor='keeping-export-file'>Choose an export (up to 64 MiB)</label>
+                <label htmlFor='keeping-export-file'>Choose an export (up to 512 MiB)</label>
                 <input id='keeping-export-file' type='file' accept='.jsonl,application/x-ndjson' disabled={busy} onChange={event => {
                     void read(event.currentTarget.files?.[0]);
                     event.currentTarget.value = '';

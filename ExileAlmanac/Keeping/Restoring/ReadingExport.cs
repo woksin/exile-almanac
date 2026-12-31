@@ -18,27 +18,35 @@ internal enum RestoreRefusal
     TooLarge,
     NotNew,
     Expired,
-    NotSaved
+    NotSaved,
+    StoppedPartway
 }
 
 internal record RestoreError(RestoreRefusal Kind, string Reason);
 internal record ExportKind(string Type, int Count, bool Skipped);
 internal record ExportPreview(int Version, DateTimeOffset ExportedAt, DateTimeOffset? First, DateTimeOffset? Last, bool Complete, ExportKind[] Kinds, int ToRestore);
-internal record CheckedExport(ExportPreview Preview, IReadOnlyList<EventForEventSourceId> Events);
+
+/// <param name="Preview">What the file holds.</param>
+/// <param name="Batches">The player's events in their order, in pieces that each fit in one request.</param>
+internal record CheckedExport(ExportPreview Preview, IReadOnlyList<IReadOnlyList<EventForEventSourceId>> Batches);
 
 /// <summary>Reads version 1 JSON Lines without trusting the file to choose CLR types.</summary>
 internal static class ReadingExport
 {
-    internal const int MaximumUploadBytes = 64 * 1024 * 1024;
+    // Feed prices are most of a long export. They are skipped while reading and never held in memory.
+    internal const int MaximumUploadBytes = 512 * 1024 * 1024;
     const int MaximumLineBytes = 2 * 1024 * 1024;
     // One AppendMany uses one gRPC request (100 MiB by default on both ends). Leave room for wire metadata and escaping.
-    const int MaximumPlayerBytes = 8 * 1024 * 1024;
-    const int MaximumPlayerEvents = 20_000;
+    const int MaximumBatchBytes = 8 * 1024 * 1024;
+    internal const int MaximumBatchEvents = 5_000;
+
+    // The player's own events are held until they are confirmed.
+    const int MaximumPlayerBytes = 128 * 1024 * 1024;
 
     // The collector is the only writer at startup. League choices and watch history belong to the player.
     static readonly HashSet<Type> _automaticTypes = [typeof(PricesMoved)];
 
-    internal static readonly RestoreError UploadLimit = new(RestoreRefusal.TooLarge, "The export is over 64 MiB.");
+    internal static readonly RestoreError UploadLimit = new(RestoreRefusal.TooLarge, "The export is over 512 MiB.");
 
     internal static bool IsAutomatic(Type type) => _automaticTypes.Contains(type);
 
@@ -102,7 +110,7 @@ internal static class ReadingExport
 
     sealed class ExportInProgress(IReadOnlyDictionary<(string Id, uint Generation), Type> types, JsonSerializerOptions json)
     {
-        readonly List<EventForEventSourceId> _events = [];
+        readonly List<List<EventForEventSourceId>> _batches = [];
         readonly Dictionary<string, ExportKind> _kinds = new(StringComparer.Ordinal);
         ExportHeader? _header;
         DateTimeOffset? _first;
@@ -111,6 +119,7 @@ internal static class ReadingExport
         int _count;
         int _line;
         long _playerBytes;
+        long _batchBytes;
         bool _complete;
 
         internal RestoreError? ReadLine(ReadOnlySequence<byte> line)
@@ -135,7 +144,7 @@ internal static class ReadingExport
 
         internal Result<CheckedExport, RestoreError> Finish() => !_complete || _header is null
             ? new RestoreError(RestoreRefusal.Incomplete, "The export has no complete footer. It may have been cut short.")
-            : new CheckedExport(new(_header.Version, _header.ExportedAt, _first, _last, true, [.. _kinds.Values.OrderBy(kind => kind.Type, StringComparer.Ordinal)], _events.Count), _events.AsReadOnly());
+            : new CheckedExport(new(_header.Version, _header.ExportedAt, _first, _last, true, [.. _kinds.Values.OrderBy(kind => kind.Type, StringComparer.Ordinal)], _batches.Sum(batch => batch.Count)), _batches);
 
         RestoreError? ReadHeader(JsonElement root)
         {
@@ -184,9 +193,15 @@ internal static class ReadingExport
         RestoreError? Keep(EventLine entry, object content, long lineBytes)
         {
             _playerBytes += lineBytes;
-            if (_playerBytes > MaximumPlayerBytes || _events.Count == MaximumPlayerEvents)
-                return new(RestoreRefusal.TooLarge, "One restore can hold at most 20,000 player events and 8 MiB of player event lines. Nothing was restored.");
-            _events.Add(new(entry.Source, content) { Occurred = entry.RecordedAt });
+            if (_playerBytes > MaximumPlayerBytes)
+                return new(RestoreRefusal.TooLarge, "The player history in the export is over 128 MiB. Nothing was restored.");
+            if (_batches.Count == 0 || _batches[^1].Count == MaximumBatchEvents || _batchBytes + lineBytes > MaximumBatchBytes)
+            {
+                _batches.Add([]);
+                _batchBytes = 0;
+            }
+            _batchBytes += lineBytes;
+            _batches[^1].Add(new(entry.Source, content) { Occurred = entry.RecordedAt });
             return null;
         }
 

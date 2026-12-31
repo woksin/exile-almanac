@@ -69,7 +69,7 @@ internal static class RestoreEndpoint
         var file = result.GetResult();
         if (!await restore.IsNew(cancellationToken))
             return Results.Ok(new { file.Preview, refusal = RestoreAlmanac.NotNew.Reason, needsNewAlmanac = true });
-        return Results.Ok(new { file.Preview, token = file.Events.Count == 0 ? (Guid?)null : reviewed.Hold(file) });
+        return Results.Ok(new { file.Preview, token = file.Preview.ToRestore == 0 ? (Guid?)null : reviewed.Hold(file) });
     }
 
     static async Task<IResult> Confirm(HttpRequest request, RestoreAlmanac restore, ReviewedExport reviewed, CancellationToken cancellationToken)
@@ -84,11 +84,11 @@ internal static class RestoreEndpoint
         return result.TryGetError(out var refusal) ? Refused(refusal) : Results.Ok(new { restored = result.GetResult() });
     }
 
-    static IResult Refused(RestoreError refusal) => Results.Json(new { refusal = refusal.Reason, needsNewAlmanac = refusal.Kind == RestoreRefusal.NotNew }, statusCode: refusal.Kind switch
+    static IResult Refused(RestoreError refusal) => Results.Json(new { refusal = refusal.Reason, needsNewAlmanac = refusal.Kind is RestoreRefusal.NotNew or RestoreRefusal.StoppedPartway }, statusCode: refusal.Kind switch
     {
         RestoreRefusal.TooLarge => StatusCodes.Status413PayloadTooLarge,
         RestoreRefusal.NotNew or RestoreRefusal.Expired => StatusCodes.Status409Conflict,
-        RestoreRefusal.NotSaved => StatusCodes.Status503ServiceUnavailable,
+        RestoreRefusal.NotSaved or RestoreRefusal.StoppedPartway => StatusCodes.Status503ServiceUnavailable,
         _ => StatusCodes.Status400BadRequest
     });
 

@@ -26,7 +26,7 @@ internal static class RestoredHistory
     internal static bool Contains(EventContext context) => When(context) is not null;
 }
 
-/// <summary>Checks the target and saves the reviewed player events as one batch.</summary>
+/// <summary>Checks the target and saves the reviewed player events in their order.</summary>
 internal sealed class RestoreAlmanac(IEventLog log, IEventTypes types, TimeProvider clock)
 {
     internal static readonly RestoreError NotNew = new(RestoreRefusal.NotNew, "The almanac must be new. Restoring here would double up your history. See Start over below.");
@@ -75,27 +75,38 @@ internal sealed class RestoreAlmanac(IEventLog log, IEventTypes types, TimeProvi
     // The check above provides the early refusal. This guard also covers a player write racing the append.
     internal async Task<Result<int, RestoreError>> AppendPlayerHistory(CheckedExport file, CancellationToken cancellationToken)
     {
-        if (file.Events.Count == 0)
-            return 0;
-
         var playerTypes = PlayerTypes(AutomaticTypes());
         if (playerTypes.Length == 0)
             return new RestoreError(RestoreRefusal.NotSaved, "The almanac could not check the types for this restore.");
 
         // The label names the guard, not its scope. With no source filter it covers every source in the log.
-        var guard = new ConcurrencyScopeBuilder().WithEventTypes(playerTypes).ExpectingNoMatchingEvent().Build();
-        cancellationToken.ThrowIfCancellationRequested();
-        var result = await log.AppendMany(file.Events, tags: [RestoredHistory.At(clock.GetUtcNow())], concurrencyScopes: new Dictionary<EventSourceId, ConcurrencyScope>
+        var guards = new Dictionary<EventSourceId, ConcurrencyScope>
         {
-            ["almanac-restore"] = guard
-        });
-        if (result.HasConcurrencyViolations)
-            return NotNew;
-        // Chronicle also adds per-source default scopes. The response's ConcurrencyCheckPerformed means
-        // every scope was checked, not that our explicit absence guard was checked (covered by the racing-write spec).
-        if (!result.IsSuccess || result.SequenceNumbers.Count() != file.Events.Count)
-            return new RestoreError(RestoreRefusal.NotSaved, "Chronicle did not confirm the restore. Check your almanac before trying again.");
-        return file.Events.Count;
+            ["almanac-restore"] = new ConcurrencyScopeBuilder().WithEventTypes(playerTypes).ExpectingNoMatchingEvent().Build()
+        };
+        var tag = RestoredHistory.At(clock.GetUtcNow());
+        var restored = 0;
+        foreach (var batch in file.Batches)
+        {
+            // Once the first batch is in, the rest follows even if the page is closed: half a history is worse than a slow answer.
+            if (restored == 0)
+                cancellationToken.ThrowIfCancellationRequested();
+            var result = restored == 0
+                ? await log.AppendMany(batch, tags: [tag], concurrencyScopes: guards)
+                : await log.AppendMany(batch, tags: [tag]);
+            if (restored == 0 && result.HasConcurrencyViolations)
+                return NotNew;
+            // Chronicle also adds per-source default scopes. The response's ConcurrencyCheckPerformed means
+            // every scope was checked, not that our explicit absence guard was checked (covered by the racing-write spec).
+            if (!result.IsSuccess || result.SequenceNumbers.Count() != batch.Count)
+            {
+                return restored == 0
+                    ? new RestoreError(RestoreRefusal.NotSaved, "Chronicle did not confirm the restore. Check your almanac before trying again.")
+                    : new RestoreError(RestoreRefusal.StoppedPartway, $"The restore stopped after {restored} of {file.Preview.ToRestore} events. Start over with a new almanac and restore the export again.");
+            }
+            restored += batch.Count;
+        }
+        return restored;
     }
 
     EventType[] AutomaticTypes() => [.. types.AllClrTypes.Where(ReadingExport.IsAutomatic).Select(types.GetEventTypeFor)];
