@@ -6,18 +6,18 @@ public class when_naming_enum_values
 {
     public static TheoryData<Type, string[]> Named => new()
     {
-        { typeof(Journal.Areas.AreaKind), Words.AreaKind },
-        { typeof(Today.SinceLastHere.BriefingKind), Words.BriefingKind },
-        { typeof(Builds.Comparing.ChangeKind), Words.ChangeKind },
-        { typeof(Journal.Sessions.Debrief.ComparedMeasure), Words.ComparedMeasure },
-        { typeof(Workbench.Crafts.Listing.CraftState), Words.CraftState },
-        { typeof(Atlas.Drops.Rates.DropScope), Words.DropScope },
-        { typeof(Journal.Plans.Foreseeing.EstimateBasis), Words.EstimateBasis },
-        { typeof(Gear.GearSlot), Words.GearSlot },
-        { typeof(Gear.Reading.GearStat), Words.GearStat },
-        { typeof(Journal.Plans.Foreseeing.PlanFit), Words.PlanFit },
-        { typeof(Journal.Plans.Planning.PlanStepKind), Words.PlanStepKind },
-        { typeof(Vault.Sales.Listing.SaleState), Words.SaleState }
+        { typeof(global::ExileAlmanac.Journal.Areas.AreaKind), Words.AreaKind },
+        { typeof(global::ExileAlmanac.Today.SinceLastHere.BriefingKind), Words.BriefingKind },
+        { typeof(global::ExileAlmanac.Builds.Comparing.ChangeKind), Words.ChangeKind },
+        { typeof(global::ExileAlmanac.Journal.Sessions.Debrief.ComparedMeasure), Words.ComparedMeasure },
+        { typeof(global::ExileAlmanac.Workbench.Crafts.Listing.CraftState), Words.CraftState },
+        { typeof(global::ExileAlmanac.Atlas.Drops.Rates.DropScope), Words.DropScope },
+        { typeof(global::ExileAlmanac.Journal.Plans.Foreseeing.EstimateBasis), Words.EstimateBasis },
+        { typeof(global::ExileAlmanac.Gear.GearSlot), Words.GearSlot },
+        { typeof(global::ExileAlmanac.Gear.Reading.GearStat), Words.GearStat },
+        { typeof(global::ExileAlmanac.Journal.Plans.Foreseeing.PlanFit), Words.PlanFit },
+        { typeof(global::ExileAlmanac.Journal.Plans.Planning.PlanStepKind), Words.PlanStepKind },
+        { typeof(global::ExileAlmanac.Vault.Sales.Listing.SaleState), Words.SaleState }
     };
 
     // The names are matched to the values by position, so a new or reordered value must be noticed.
