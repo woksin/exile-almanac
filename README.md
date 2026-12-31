@@ -11,20 +11,29 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 | Screen | What you get |
 | --- | --- |
 | Today, Sessions | Each day drawn as a line from midnight to midnight, coloured by where you were. Open a session to see every area. |
-| Characters, Campaign | Level against time played, act times compared between your characters, and permanent rewards one got and another did not. |
-| Maps | Every map from first portal to last. Name a strategy and compare maps per hour, deaths and yield. |
-| Deaths | Which areas kill you, at what level, and how long after you entered. |
+| Characters, Campaign | Level against time played, act and area times split against your own earlier characters, and permanent rewards one got and another did not. |
+| Builds | Versions of a character's build from Path of Building codes: what changed in gems, items and passives, and how you played before and after. |
+| Maps | Every map from first portal to last, with your fastest, usual and latest time in each. Name a strategy and compare maps per hour, deaths and yield. |
+| Deaths | What led up to each death and what the level cost, patterns measured against time played, and the causes and lessons you write down. |
 | Prices | What people really paid on the currency exchange, with history, and a watch that tells you when an item reaches your price. |
+| Exchange | How the last day on the currency exchange went for an item: which payment got sellers the most, how much is on offer against how much trades, and at what time of day. |
 | Worth, Sales | Count what you own and see whether it grew from items or from prices. Follow what you sell and how long it takes. |
 | Crafts, Searches, Loot filter | The real cost of each craft, search texts tested on real items, and filter rules that follow prices. |
+| Hindsight | What you sold, kept and used in crafts, at later prices. |
 | Weeks, Explorer | Each week summed up, and every area you entered as a card to group and filter. |
 
-![Weeks: each week summed up](docs/screenshots/weeks.png)
+| | |
+| --- | --- |
+| ![Prices: what rose and fell since yesterday, and the price board](docs/screenshots/prices.png) | ![Maps: how long each map took, and where you died](docs/screenshots/maps.png) |
+| ![One item: its price day by day since the league started](docs/screenshots/price.png) | ![Weeks: each week summed up](docs/screenshots/weeks.png) |
+
+The characters in the pictures are invented. The prices are real.
 
 ## Where the information comes from
 
 - **The game's log file** (`Client.txt`). The almanac reads it and never writes to it. The log also names people you play with, so nothing is stored about a name until you say it is yours. Chat is not stored.
 - **Items you copy** in the game with Ctrl+C and paste into the almanac.
+- **Codes you paste** from Path of Building for Path of Exile 2. The almanac reads the code itself and never visits a build site.
 - **Grinding Gear Games' public currency exchange history** (`web.poecdn.com`) for prices, one file per finished hour. No sign-in, nothing about you is sent. Set `Market:Collect` to `false` to turn that off.
 
 It does not log in to the game or your account, draw over the game, press keys, or read the game's memory. Everything is stored on this machine, and the web server only listens on this machine.
@@ -56,6 +65,8 @@ No game log at hand? This writes three weeks of invented play, which you can upl
 python3 demo/make-log.py > Client.txt
 ```
 
+When the prices are in, `python3 demo/add-trade.py` adds an invented vault count, sales and a craft.
+
 For frontend work, run `corepack yarn dev` in `ExileAlmanac/` beside the app.
 
 ## How it is built
@@ -66,4 +77,4 @@ Events are stored in [Chronicle](https://www.cratis.io) and everything on screen
 
 ## Credits
 
-Area and item names come from [RePoE](https://github.com/repoe-fork) and belong to Grinding Gear Games.
+The build code format and the names of its numbers follow [Path of Building](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) (MIT). Area and item names come from [RePoE](https://github.com/repoe-fork) and belong to Grinding Gear Games.

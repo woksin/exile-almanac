@@ -5,6 +5,13 @@ export interface TimePoint { at: Date; value: number }
 const width = 1000;
 const left = 74;
 
+/** The nearest step a person would choose: 1, 2, 2.5 or 5 times a power of ten. */
+const roundStep = (wanted: number) => {
+    if (wanted <= 0) return 0;
+    const power = 10 ** Math.floor(Math.log10(wanted));
+    return power * ([1, 2, 2.5, 5].find(factor => factor * power >= wanted) ?? 10);
+};
+
 /** One value over time, as steps when the value holds until the next point. */
 export const TimeChart = ({ points, format, label, height = 260, stepped, mark }: {
     points: TimePoint[]; format: (value: number) => string; label: string; height?: number; stepped?: boolean; mark?: { value: number; label: string };
@@ -22,10 +29,11 @@ export const TimeChart = ({ points, format, label, height = 260, stepped, mark }
     const y = (value: number) => base - ((value - low + pad) / (high - low + 2 * pad)) * (base - 10);
     const line = points.map((point, index) => index === 0 ? `M${x(times[0]).toFixed(1)} ${y(point.value).toFixed(1)}`
         : `${stepped ? `H${x(times[index]).toFixed(1)}V` : `L${x(times[index]).toFixed(1)} `}${y(point.value).toFixed(1)}`).join('');
-    const levels = [0, 0.25, 0.5, 0.75, 1].map(part => low + part * (high - low));
+    const step = roundStep((high - low) / 4);
+    const levels = step > 0 ? Array.from({ length: 8 }, (_, index) => (Math.ceil(low / step) + index) * step).filter(value => value <= high) : [low];
     return (
         <svg className='chart' viewBox={`0 0 ${width} ${height}`} role='img' aria-label={`${label}: from ${format(points[0].value)} to ${format(points[points.length - 1].value)}`}>
-            {(high === low ? [low] : levels).map(value => (
+            {levels.map(value => (
                 <g key={value}>
                     <line x1={left} x2={width} y1={y(value)} y2={y(value)} stroke='var(--rule)' />
                     <text x={left - 8} y={y(value) + 4} fontSize={12} textAnchor='end'>{format(value)}</text>

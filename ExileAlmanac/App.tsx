@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { DialogComponents } from '@cratis/arc.react/dialogs';
 import { BusyIndicatorDialog, ConfirmationDialog } from '@cratis/components/Dialogs';
 import { AtlasPage } from './Atlas/AtlasPage';
+import { BuildsPage } from './Builds/BuildsPage';
 import { CampaignPage } from './Campaign/CampaignPage';
 import { CharacterPage } from './Journal/Characters/CharacterPage';
 import { CharactersPage } from './Journal/Characters/CharactersPage';
@@ -13,6 +14,8 @@ import { SessionsPage } from './Journal/Sessions/SessionsPage';
 import { KeepingPage } from './Keeping/KeepingPage';
 import { AppShell } from './Layout/AppShell';
 import { NotFoundPage } from './Layout/NotFoundPage';
+import { ExchangeItemPage } from './Market/Exchange/ExchangeItemPage';
+import { ExchangePage } from './Market/Exchange/ExchangePage';
 import { PricePage } from './Market/PricePage';
 import { PricesPage } from './Market/PricesPage';
 import { NowPage } from './NowPlaying/NowPage';
@@ -20,6 +23,7 @@ import { CapsulesPage } from './Recap/Capsules/CapsulesPage';
 import { RecapPage } from './Recap/RecapPage';
 import { StoryPage } from './Recap/Story/StoryPage';
 import { TodayPage } from './Today/TodayPage';
+import { HindsightPage } from './Vault/Hindsight/HindsightPage';
 import { SalesPage } from './Vault/Sales/SalesPage';
 import { WorthPage } from './Vault/Worth/WorthPage';
 import { CraftsPage } from './Workbench/Crafts/CraftsPage';
@@ -43,14 +47,18 @@ const App = () => (
                     <Route path='/deaths' element={<DeathsPage />} />
                     <Route path='/prices' element={<PricesPage />} />
                     <Route path='/prices/:itemId' element={<PricePage />} />
+                    <Route path='/exchange' element={<ExchangePage />} />
+                    <Route path='/exchange/:itemId' element={<ExchangeItemPage />} />
                     <Route path='/worth' element={<WorthPage />} />
                     <Route path='/sales' element={<SalesPage />} />
                     <Route path='/maps' element={<AtlasPage />} />
                     <Route path='/campaign' element={<CampaignPage />} />
+                    <Route path='/builds' element={<BuildsPage />} />
                     <Route path='/crafts' element={<CraftsPage />} />
                     <Route path='/searches' element={<SearchesPage />} />
                     <Route path='/filter' element={<FilterPage />} />
                     <Route path='/weeks' element={<RecapPage />} />
+                    <Route path='/hindsight' element={<HindsightPage />} />
                     <Route path='/explorer' element={<Suspense fallback={<main className='page'><p className='quiet' role='status'>Loading…</p></main>}><ExplorerPage /></Suspense>} />
                     <Route path='/league' element={<StoryPage />} />
                     <Route path='/capsules' element={<CapsulesPage />} />
