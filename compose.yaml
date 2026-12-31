@@ -8,6 +8,8 @@ services:
     environment:
       ASPNETCORE_URLS: http://0.0.0.0:5210
       TZ: "${TZ:-Etc/UTC}"
+      # ALMANAC_DEMO=true shows invented play, kept apart from yours.
+      Almanac__Demo: "${ALMANAC_DEMO:-false}"
       # The development image, its default client credentials and its self-signed
       # certificate are for this private network. Only the almanac can reach it.
       Cratis__Chronicle__ConnectionString: "chronicle://chronicle-dev-client:chronicle-dev-secret@chronicle:35000?skipTlsValidation=true"

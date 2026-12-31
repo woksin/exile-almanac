@@ -112,6 +112,8 @@ On another machine than the game, upload the file instead. Aspire stores history
 
 No game log at hand? Start the almanac with `Almanac__Demo` set, and it fills itself with five weeks of invented play by two invented characters:
 
+With Docker, set `ALMANAC_DEMO` to `true` (`$env:ALMANAC_DEMO = 'true'` in PowerShell, `export ALMANAC_DEMO=true` elsewhere) and run `docker compose up -d`. From source:
+
 ```bash
 Almanac__Demo=true dotnet run --project ExileAlmanac.Composition
 ```
