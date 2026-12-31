@@ -22,7 +22,7 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 | Maps | Every map from first portal to last, with your fastest, usual and latest time in each. Name a strategy and compare maps per hour, deaths and yield. |
 | Boss fights | Every try in a boss arena, with its length, deaths and how your latest tries compare with your first. Mark the wins yourself, since the log never says who won. |
 | Drops | Log what drops while you map, with its value that day and today. After 20 logged maps it says how often each thing drops, as a range, per strategy and area. |
-| Waystones | Paste copied waystones and see what your own rules say: what to avoid, what to look for and why. Compare several, and look up your earlier runs of the map. |
+| Waystones | Paste copied waystones and see what your own rules say: what to avoid, what to look for and why. Compare several, and look up your earlier runs of the map. Say which one you open, and see how your maps went with each modifier and without it. |
 | Deaths | What led up to each death and what the level cost, patterns measured against time played, and the causes and lessons you write down. |
 | Prices | What people really paid on the currency exchange, with history, and a watch that tells you when an item reaches your price. |
 | Exchange | How the last day on the currency exchange went for an item: which payment got sellers the most, how much is on offer against how much trades, and at what time of day. |

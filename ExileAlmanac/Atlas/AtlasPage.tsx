@@ -13,6 +13,7 @@ import { AllRuns } from './Runs/Listing/Listing';
 import { RunTimes } from './RunTimes';
 import { StrategyResults } from './Strategies/Listing/Listing';
 import { StrategySection } from './StrategySection';
+import { WaystonesOpened } from './Waystones';
 
 const step = 25;
 
@@ -20,6 +21,8 @@ export const AtlasPage = () => {
     const { money } = useMarket();
     const [runs] = AllRuns.use();
     const [strategies] = StrategyResults.use();
+    const [waystones] = WaystonesOpened.use();
+    const waystoneOf = useMemo(() => new Map((waystones.data ?? []).filter(use => use.runId).map(use => [use.runId, use])), [waystones.data]);
     const [shown, setShown] = useState(step);
     // One map's runs, when the address names it.
     const only = useSearchParams()[0].get('map');
@@ -43,7 +46,7 @@ export const AtlasPage = () => {
                                 <div style={{ margin: '1.2rem 0' }}><RunTimes runs={all} /></div>
                                 <div className='table-scroll'><table className='ledger'>
                                     <thead><tr><th>Map</th><th className='r'>Level</th><th>Opened</th><th className='r'>Inside</th><th className='r'>Entries</th><th className='r'>Deaths</th><th>Strategy</th><th className='r'>Yield</th><th><span className='sr-only'>Edit</span></th></tr></thead>
-                                    <tbody>{all.slice(0, shown).map(run => <RunRow key={run.id} run={run} money={money} />)}</tbody>
+                                    <tbody>{all.slice(0, shown).map(run => <RunRow key={run.id} run={run} money={money} waystone={waystoneOf.get(run.id)} />)}</tbody>
                                 </table></div>
                                 {all.length > shown && <p style={{ marginTop: '0.8rem' }}><Button outlined label={`Show ${Math.min(step, all.length - shown)} more`} onClick={() => setShown(shown + step)} /></p>}
                             </Section>

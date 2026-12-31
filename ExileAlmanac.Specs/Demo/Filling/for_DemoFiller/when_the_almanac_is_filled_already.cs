@@ -1,6 +1,7 @@
 using Cratis.Arc.Commands;
 using Cratis.Chronicle.ReadModels;
 using ExileAlmanac.Atlas.Drops.Listing;
+using ExileAlmanac.Atlas.Waystones.Opened;
 using ExileAlmanac.Demo;
 using ExileAlmanac.Demo.Filling;
 using ExileAlmanac.Demo.Showing;
@@ -35,6 +36,7 @@ public class when_the_almanac_is_filled_already : Specification
         models.GetInstances<Sale>().Returns([new Sale(DemoFiller.LastSale, "Invented", null!, SaleState.Offered, [], 0, null)]);
         models.GetInstances<SealedCapsule>().Returns([new SealedCapsule(DemoFiller.Capsule, "Invented", null!, default, null)]);
         models.GetInstances<Drop>().Returns([new Drop(DemoFiller.LastDrop, "Invented", null!, "", default)]);
+        models.GetInstances<OpenedWaystone>().Returns([new OpenedWaystone(DemoFiller.LastWaystone, "Invented", "Rare", 15, false, false, [], [], default, null, null)]);
         _services = new ServiceCollection().AddSingleton(models).AddSingleton(_pipeline).BuildServiceProvider();
         var scopes = _services.GetRequiredService<IServiceScopeFactory>();
         _library = new(scopes, TimeProvider.System, NullLogger<LogLibrary>.Instance);

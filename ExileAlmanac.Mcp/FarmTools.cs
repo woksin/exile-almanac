@@ -17,6 +17,19 @@ sealed class FarmTools(AlmanacQueries almanac)
         return CitedRows.Page(link, rates.Where(row => row.Matches("name", name)), limit, row => Rate(row, link));
     }
 
+    [McpServerTool(Name = "waystone_modifiers", ReadOnly = true, Destructive = false, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Deaths, times and noted yields in the player's maps with a waystone modifier against their maps without it. Only maps whose waystone the player recorded count. Modifiers come several at a time, so a difference is not proof of a cause; difference is about maps with a death, and timePercent is against the usual time in the same map without the modifier, where 100 is the same.")]
+    public async Task<JsonObject> WaystoneModifiers(
+        [Description("Part of a modifier, with # for a number.")] string? modifier = null,
+        int limit = CitedRows.DefaultLimit, CancellationToken cancellationToken = default)
+    {
+        var link = almanac.Link("/waystones");
+        var tolls = await almanac.Rows(Query.ModifierTolls, cancellationToken);
+        return CitedRows.Page(link, tolls.Where(row => row.Matches("pattern", modifier)), limit, row => row.Cite(
+            link, "pattern", "runsWith", "deathsWith", "runsWithout", "deathsWithout", "runsNeeded", "enough", "difference", "timedRuns", "timedRunsNeeded", "timePercent",
+            "yieldsWith", "yieldWith", "yieldsWithout", "yieldWithout").Say("difference", Words.RateDifference));
+    }
+
     [McpServerTool(Name = "crafts", ReadOnly = true, Destructive = false, OpenWorld = false, UseStructuredContent = true)]
     [Description("List crafts in a league: the plan made beforehand, what was spent and the result, all in Divine Orbs as recorded by the player.")]
     public async Task<JsonObject> Crafts(string? league = null, int limit = 10, CancellationToken cancellationToken = default)

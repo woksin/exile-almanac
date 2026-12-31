@@ -5,6 +5,7 @@ using Cratis.Arc.Commands;
 using ExileAlmanac.Atlas.Bosses;
 using ExileAlmanac.Atlas.Bosses.Winning;
 using ExileAlmanac.Atlas.Drops.Listing;
+using ExileAlmanac.Atlas.Waystones.Opened;
 using ExileAlmanac.Atlas.Runs.Noting;
 using ExileAlmanac.Campaign.Levelling.Noting;
 using ExileAlmanac.Demo.Showing;
@@ -72,6 +73,8 @@ public sealed partial class DemoFiller(
             await WriteDownPlay(path, moment, cancellationToken);
         if (!(await All<SealedCapsule>()).Any(capsule => capsule.Id.Value == Capsule))
             await WriteDownMore(Entries(moment), cancellationToken);
+        if (!(await All<OpenedWaystone>()).Any(waystone => waystone.Id.Value == LastWaystone))
+            await OpenWaystones(Entries(moment), cancellationToken);
         progress.Reach(DemoStep.WaitingForPrices);
         if (!(await All<Sale>()).Any(sale => sale.Id.Value == LastSale))
             await Trade(cancellationToken);
