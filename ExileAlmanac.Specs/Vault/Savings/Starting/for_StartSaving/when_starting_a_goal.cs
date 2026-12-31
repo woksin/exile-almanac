@@ -16,7 +16,7 @@ public class when_starting_a_goal : Specification
     static readonly Saving _existing = new(_id, "League", string.Empty, "A staff", 1, 40, [], null, SavingState.Underway, _at, null, null);
     readonly EventScenario _prices = new();
 
-    void Establish() => _prices.Given.ForEventSource(PriceListId.For("League", "Currency")).Events(
+    Task Establish() => _prices.Given.ForEventSource(PriceListId.For("League", "Currency")).Events(
         new PricesMoved("League", "Currency", [new("staff", "Staff", 20, 5)], _at));
 
     void Destroy() => _prices.Dispose();

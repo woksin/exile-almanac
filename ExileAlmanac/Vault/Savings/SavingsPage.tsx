@@ -12,7 +12,6 @@ import { SavingState } from './Listing/SavingState';
 import { ProgressInLeague } from './Measuring/Measuring';
 import { StartForm } from './StartForm';
 import { goalName } from './savingText';
-import './savings.css';
 
 export const SavingsPage = () => {
     const { league, prices, money } = useMarket();
