@@ -1,4 +1,3 @@
-using System.Net;
 using ExileAlmanac.Ask.Answering;
 using Microsoft.Extensions.Configuration;
 
@@ -38,18 +37,6 @@ public class when_reading_the_settings
     }
 
     [Fact] public void should_never_show_the_key() => Shown("https://api.example.com/v1", "small").ToString().ShouldNotContain("not-a-real-key");
-
-    [Theory]
-    [InlineData("http://localhost:5210", "127.0.0.1", false, true)]
-    [InlineData("http://localhost:5210", "::ffff:127.0.0.1", false, true)]
-    [InlineData("http://localhost:5210", "172.18.0.1", true, true)]
-    [InlineData("http://localhost:5210", "192.168.1.20", false, false)]
-    [InlineData("https://elsewhere.example", "127.0.0.1", false, false)]
-    [InlineData("https://elsewhere.example", "172.18.0.1", true, false)]
-    [InlineData("null", "127.0.0.1", false, false)]
-    [InlineData("", "127.0.0.1", false, false)]
-    public void should_only_take_questions_from_its_own_page(string origin, string from, bool inContainer, bool accepted) =>
-        AskEndpoint.IsOwnPage(origin, "http://localhost:5210", IPAddress.Parse(from), inContainer).ShouldEqual(accepted);
 
     static ModelInUse Shown(string endpoint, string name) => ModelInUse.FindModelInUse(new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
     {

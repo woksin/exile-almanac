@@ -1,4 +1,3 @@
-using System.Net;
 using Cratis.Arc;
 using ExileAlmanac.Demo;
 using Microsoft.AspNetCore.Http.Features;
@@ -42,6 +41,7 @@ internal sealed class ReviewedExport(TimeProvider clock)
 }
 
 /// <summary>Only the almanac's own pages can send an export for review or confirm it.</summary>
+// Neither the upload's media type nor the confirmation header can be sent by a cross-site form or simple fetch.
 internal static class RestoreEndpoint
 {
     const string ExportContentType = "application/x-ndjson";
@@ -55,7 +55,7 @@ internal static class RestoreEndpoint
 
     static async Task<IResult> Review(HttpRequest request, RestoreAlmanac restore, ReviewedExport reviewed, DemoMode demo, IOptions<ArcOptions> options, CancellationToken cancellationToken)
     {
-        if (!IsLocal(request) || !string.Equals(request.ContentType, ExportContentType, StringComparison.OrdinalIgnoreCase))
+        if (!OwnPage.Sent(request) || !string.Equals(request.ContentType, ExportContentType, StringComparison.OrdinalIgnoreCase))
             return Results.StatusCode(StatusCodes.Status403Forbidden);
 
         request.HttpContext.Response.Headers.CacheControl = "no-store";
@@ -77,7 +77,7 @@ internal static class RestoreEndpoint
 
     static async Task<IResult> Confirm(HttpRequest request, RestoreAlmanac restore, ReviewedExport reviewed, CancellationToken cancellationToken)
     {
-        if (!IsLocal(request) || !Guid.TryParse(request.Headers[ReviewHeader].ToString(), out var token))
+        if (!OwnPage.Sent(request) || !Guid.TryParse(request.Headers[ReviewHeader].ToString(), out var token))
             return Results.StatusCode(StatusCodes.Status403Forbidden);
 
         request.HttpContext.Response.Headers.CacheControl = "no-store";
@@ -94,14 +94,4 @@ internal static class RestoreEndpoint
         RestoreRefusal.NotSaved or RestoreRefusal.StoppedPartway => StatusCodes.Status503ServiceUnavailable,
         _ => StatusCodes.Status400BadRequest
     });
-
-    static bool IsLocal(HttpRequest request)
-    {
-        if (request.HttpContext.Connection.RemoteIpAddress is not { } address || !IPAddress.IsLoopback(address.IsIPv4MappedToIPv6 ? address.MapToIPv4() : address))
-            return false;
-
-        // Neither the upload media type nor the confirmation header can be sent by a cross-site form or simple fetch.
-        return !request.Headers.TryGetValue("Origin", out var origin) ||
-            string.Equals(origin.ToString(), $"{request.Scheme}://{request.Host}", StringComparison.OrdinalIgnoreCase);
-    }
 }

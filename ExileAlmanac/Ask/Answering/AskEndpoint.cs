@@ -1,4 +1,3 @@
-using System.Net;
 using ExileAlmanac.Mcp;
 using Microsoft.AspNetCore.Mvc;
 
@@ -20,8 +19,7 @@ internal static class AskEndpoint
 
     static async Task<IResult> Reply(HttpContext context, Question question, IConfiguration configuration, TimeProvider clock)
     {
-        var inContainer = configuration.GetValue("DOTNET_RUNNING_IN_CONTAINER", false);
-        if (!IsOwnPage(context.Request.Headers.Origin.ToString(), $"{context.Request.Scheme}://{context.Request.Host}", context.Connection.RemoteIpAddress, inContainer))
+        if (!OwnPage.Sent(context.Request))
             return Results.StatusCode(StatusCodes.Status403Forbidden);
 
         context.Response.Headers.CacheControl = "no-store";
@@ -48,16 +46,6 @@ internal static class AskEndpoint
             return Results.Empty;
         }
     }
-
-    /// <summary>Whether a request came from a page the almanac itself served to this machine.</summary>
-    /// <param name="origin">The page's origin. A browser always sends it with a question.</param>
-    /// <param name="own">The almanac's own origin.</param>
-    /// <param name="from">Where the connection came from.</param>
-    /// <param name="inContainer">In a container this machine's browser arrives through a gateway, so its address says nothing.</param>
-    /// <returns>True when it did.</returns>
-    internal static bool IsOwnPage(string origin, string own, IPAddress? from, bool inContainer) =>
-        string.Equals(origin, own, StringComparison.OrdinalIgnoreCase) &&
-        (inContainer || (from is not null && IPAddress.IsLoopback(from.IsIPv4MappedToIPv6 ? from.MapToIPv4() : from)));
 
     static IResult Refused(string problem, int status) => Results.Json(new { problem }, statusCode: status);
 }
