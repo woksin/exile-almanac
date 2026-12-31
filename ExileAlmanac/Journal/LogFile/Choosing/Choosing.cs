@@ -1,3 +1,5 @@
+using ExileAlmanac.Keeping.Restoring;
+
 namespace ExileAlmanac.Journal.LogFile.Choosing;
 
 /// <summary>Identifies the one log the almanac follows on this machine.</summary>
@@ -42,7 +44,7 @@ public record LogFileChosen(string Path);
 public record ChosenLogFile(string Id, string Path)
 {
     public static ChosenLogFile Reduce(LogFileChosen chosen, ChosenLogFile? current, EventContext context) =>
-        new(context.EventSourceId.Value, chosen.Path);
+        new(context.EventSourceId.Value, RestoredHistory.Contains(context) ? string.Empty : chosen.Path);
 
     public static ChosenLogFile? Reduce(Forgetting.LogFileForgotten forgotten, ChosenLogFile? current) =>
         current is null ? null : current with { Path = string.Empty };

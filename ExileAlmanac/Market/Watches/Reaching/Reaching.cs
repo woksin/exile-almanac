@@ -1,5 +1,6 @@
 using Cratis.Arc.Commands;
 using Cratis.Chronicle.Reactors;
+using ExileAlmanac.Keeping.Restoring;
 using ExileAlmanac.Market.Prices.Collecting;
 using ExileAlmanac.Market.Prices.Listing;
 using ExileAlmanac.Market.Watches.Listing;
@@ -32,6 +33,9 @@ public class PriceWatcher(IReadModels models, ICommandPipeline pipeline) : IReac
     /// <summary>A price that is already good enough when the watch is set counts at once, rather than at its next move.</summary>
     public async Task Set(PriceWatchSet set, EventContext context)
     {
+        if (RestoredHistory.Contains(context))
+            return;
+
         var lists = await models.GetInstances<PriceList>();
         var item = lists.Where(list => list.League == set.League).SelectMany(list => list.Items).FirstOrDefault(priced => priced.ItemId == set.ItemId);
         if (item is not null)
@@ -43,7 +47,7 @@ public class PriceWatcher(IReadModels models, ICommandPipeline pipeline) : IReac
         var prices = moved.Prices.ToDictionary(price => price.ItemId, price => price.Divine);
         foreach (var watch in await models.GetInstances<PriceWatch>())
         {
-            if (watch is { Dropped: false, ReachedAt: null } && watch.SetAt <= moved.MovedAt && watch.League == moved.League && prices.TryGetValue(watch.ItemId, out var divine) && watch.IsReachedBy(divine))
+            if (watch is { Dropped: false, ReachedAt: null } && watch.WatchesPricesAt(moved.MovedAt) && watch.League == moved.League && prices.TryGetValue(watch.ItemId, out var divine) && watch.IsReachedBy(divine))
                 await pipeline.Execute(new RecordPriceReached(watch.Id, divine, moved.MovedAt));
         }
     }

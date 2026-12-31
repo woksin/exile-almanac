@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Page, Section } from '../Ui/Page';
+import { ReadExport } from './Restoring/ReadExport';
 
 export const KeepingPage = () => (
     <Page title='Keeping' lead='Your history belongs to you. Here is where it lives, and how to take a copy with you.'>
@@ -9,9 +10,22 @@ export const KeepingPage = () => (
             <ul className='facts quiet' style={{ maxWidth: '65ch' }}>
                 <li>It holds the names of the characters you said are yours, and what you wrote in capsules that are still sealed. Think of that before you give it to anybody.</li>
                 <li>It is plain text in the JSON Lines format: one JSON object per line. The first line names the format and its version. The last line says how many events there are; if it is missing, the download was cut short.</li>
-                <li>The almanac cannot read this file back in yet. It is a copy to keep, or to use in your own tools.</li>
             </ul>
         </Section>
+        <ReadExport />
+        <div id='start-over' tabIndex={-1}>
+            <Section title='Start over' note='Removing the data volume permanently deletes all recorded history.'>
+                <p style={{ maxWidth: '65ch' }}>Chronicle does not let the almanac empty its active event store, so there is no erase button.</p>
+                <ol className='facts' style={{ maxWidth: '65ch' }}>
+                    <li><a href='/api/keeping/export' download>Download everything first</a> if you want to keep a copy.</li>
+                    <li>Stop the Aspire AppHost and its resources (Ctrl+C in the terminal that started it).</li>
+                    <li>Run <code>docker volume ls</code>. Find this AppHost’s volume whose name ends in <code>chronicle-data</code>.</li>
+                    <li>Run <code>docker volume rm &lt;name&gt;</code> with that exact name. This deletes everything recorded in the almanac, not your game log or browser settings.</li>
+                    <li>If Docker says the volume is in use, run <code>docker ps -a --filter volume=&lt;name&gt;</code>. Remove only the stopped Chronicle container listed there with <code>docker container rm &lt;id&gt;</code>, then retry removing the volume.</li>
+                    <li>Start the AppHost again with <code>dotnet run --project ExileAlmanac.Composition</code>.</li>
+                </ol>
+            </Section>
+        </div>
         <div className='columns'>
             <Section title='Where it lives'>
                 <ul className='facts' style={{ maxWidth: '65ch' }}>

@@ -1,7 +1,9 @@
 using Cratis.Arc;
+using Cratis.Chronicle;
 using ExileAlmanac.Journal.LogFile.Following;
 using ExileAlmanac.Journal.LogFile.Importing;
 using ExileAlmanac.Keeping.Exporting;
+using ExileAlmanac.Keeping.Restoring;
 using ExileAlmanac.Market.Prices.Collecting;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -23,6 +25,12 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<LogLibrary>();
 builder.Services.AddHostedService<LogFollower>();
 builder.Services.AddSingleton<PriceBoard>();
+builder.Services.AddSingleton<ReviewedExport>();
+builder.Services.AddScoped(services =>
+{
+    var store = services.GetRequiredService<IEventStore>();
+    return new RestoreAlmanac(store.EventLog, store.EventTypes, services.GetRequiredService<TimeProvider>());
+});
 builder.Services.AddHostedService<PriceCollector>();
 builder.Services.AddHttpClient<ExchangeFeed>(client =>
 {
@@ -41,6 +49,7 @@ app.UseStaticFiles();
 app.UseWebSockets();
 app.MapLogImport();
 app.MapExport();
+app.MapRestore();
 app.UseCratis();
 
 if (app.Environment.IsDevelopment())
