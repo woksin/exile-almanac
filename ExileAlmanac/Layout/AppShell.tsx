@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
+import { DemoLine } from '../Demo/Showing/DemoLine';
 import { FindDialog } from '../Finding/FindDialog';
 import { rememberPage } from '../Finding/pages';
 import { useFind } from '../Finding/useFind';
@@ -18,6 +19,7 @@ export const AppShell = () => {
         <div className='shell'>
             <Menu notice={notice} onFind={openFind} />
             <div className='main'>
+                <DemoLine />
                 <WhereaboutsBar />
                 <PageBoundary key={pathname}><Outlet /></PageBoundary>
                 <footer className='page-foot'>{notice}</footer>

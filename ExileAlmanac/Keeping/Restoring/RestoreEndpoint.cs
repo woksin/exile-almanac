@@ -1,5 +1,6 @@
 using System.Net;
 using Cratis.Arc;
+using ExileAlmanac.Demo;
 using Microsoft.AspNetCore.Http.Features;
 using Microsoft.Extensions.Options;
 
@@ -52,12 +53,14 @@ internal static class RestoreEndpoint
         app.MapPost("/api/keeping/restore", Confirm);
     }
 
-    static async Task<IResult> Review(HttpRequest request, RestoreAlmanac restore, ReviewedExport reviewed, IOptions<ArcOptions> options, CancellationToken cancellationToken)
+    static async Task<IResult> Review(HttpRequest request, RestoreAlmanac restore, ReviewedExport reviewed, DemoMode demo, IOptions<ArcOptions> options, CancellationToken cancellationToken)
     {
         if (!IsLocal(request) || !string.Equals(request.ContentType, ExportContentType, StringComparison.OrdinalIgnoreCase))
             return Results.StatusCode(StatusCodes.Status403Forbidden);
 
         request.HttpContext.Response.Headers.CacheControl = "no-store";
+        if (demo.On)
+            return Refused(new(RestoreRefusal.NotNew, DemoMode.Refusal));
         if (request.ContentLength > ReadingExport.MaximumUploadBytes)
             return Refused(ReadingExport.UploadLimit);
         if (request.HttpContext.Features.Get<IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } limit)

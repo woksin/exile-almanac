@@ -25,6 +25,7 @@ builder.AddDotnetProject("backend", "../ExileAlmanac/ExileAlmanac.csproj")
         "Cratis__Chronicle__ConnectionString",
         ReferenceExpression.Create($"chronicle://chronicle-dev-client:chronicle-dev-secret@{chronicleGrpc.Property(EndpointProperty.Host)}:{chronicleGrpc.Property(EndpointProperty.Port)}"))
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
+    .WithEnvironment("Almanac__Demo", builder.Configuration["Almanac:Demo"] ?? "false")
     .WaitFor(chronicle);
 
 builder.Build().Run();
