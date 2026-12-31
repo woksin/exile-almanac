@@ -42,7 +42,7 @@ export const TollSection = ({ tolls, onRule }: { tolls: ReturnType<typeof TollOf
                     return (
                         <>
                             {enough.length > 0
-                                ? <><Tolls tolls={enough} money={money} onRule={onRule} /><p className='quiet'>Most extra deaths per map first. Times are from finished maps without a death, unless you decided otherwise on the maps page.</p></>
+                                ? <><Tolls tolls={enough} money={money} onRule={onRule} /><p className='quiet'>Most extra deaths per map first. With many modifiers side by side, one can stand out by luck alone. Times are from finished maps without a death, unless you decided otherwise on the maps page.</p></>
                                 : <p>No modifier has {all[0].runsNeeded} maps with it and {all[0].runsNeeded} without it yet, so none are ranked.</p>}
                             {few.length > 0 && <details className='few-tolls' open={enough.length === 0}><summary>{few.length} with too few maps to compare, by name</summary><Tolls tolls={few} money={money} onRule={onRule} /></details>}
                         </>
