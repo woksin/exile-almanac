@@ -13,6 +13,7 @@ const words: Record<string, string[]> = {
     '/plan': ['time', 'goals', 'tonight', 'to do'],
     '/levelling': ['next area', 'alt', 'area notes', 'leveling'],
     '/builds': ['path of building', 'pob', 'passive tree', 'skills'],
+    '/drops': ['loot', 'drop rate', 'luck', 'rates'],
     '/maps': ['atlas', 'waystones', 'runs', 'strategies'],
     '/deaths': ['died', 'rip', 'killed'],
     '/prices': ['currency', 'market', 'value', 'divine', 'exalt', 'watches'],

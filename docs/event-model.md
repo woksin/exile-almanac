@@ -18,6 +18,9 @@ Every event is something that happened, in the player's words. What a screen sho
 | Area (its code) | `AreaNoted`, `AreaNoteRemoved` | Levelling guide |
 | Death (character and time) | `DeathExplained` | Deaths screen |
 | Strategy | `StrategyStarted`, `StrategyEnded` | Maps screen |
+| Drop log | `DropLoggingStarted`, `DropLoggingStopped` | Drops screen |
+| Drop | `DropFound`, `DropMoved`, `DropLoggedByMistake` | Drops screen |
+| Map run, drops | `RunDropsMissed`, `RunDropsCounted` | Drops screen |
 | Build version | `BuildSaved`, `BuildDiscarded` | Builds screen |
 | Craft | `CraftStarted`, `CraftBaseChosen`, `CraftMaterialSpent`, `CraftFinished` | Crafts screen |
 | Notebook item | `ItemKept`, `ItemNoted`, `ItemOriginCorrected`, `KeptItemDiscarded`, `ItemPutOn`, `ItemTakenOff` | Notebook and Gear screens |
@@ -40,6 +43,7 @@ Every event is something that happened, in the player's words. What a screen sho
 - **Being replaced is not an event.** `Wardrobe` works it out from the next item put on in the same slot. The gear history joins this with `Timeline` for levels and deaths.
 - **Sales and craft bases are linked by text.** The game gives a copied item no identity, so an identical copy counts as the same item.
 - **Resistances need a number from the player.** Sources disagree on the campaign penalty, so it is typed, or worked out from the character panel. The 75% maximum, the 90% limit and that the penalty leaves chaos alone come from the [wiki](https://www.poe2wiki.net/wiki/Resistance).
+- **Drop rates count only whole maps between start and stop.** The player says so before knowing what drops, so empty maps count and lucky ones are not picked.
 - **The last day on the exchange is not stored.** The Exchange screen reads the hours the price collector holds in memory, and they are read again after a restart.
 - **Hindsight has no events.** Sales, vault counts and crafts already hold what was paid; later prices come from `PricesMoved`.
 - **The log never says what killed the player.** The Deaths screen works out what led up to a death and compares deaths with time played. Only the player can say the cause, as `DeathExplained`.
