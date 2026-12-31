@@ -19,7 +19,12 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 | Crafts, Searches, Loot filter | The real cost of each craft, search texts tested on real items, and filter rules that follow prices. |
 | Weeks, Explorer | Each week summed up, and every area you entered as a card to group and filter. |
 
-![Weeks: each week summed up](docs/screenshots/weeks.png)
+| | |
+| --- | --- |
+| ![Prices: what rose and fell since yesterday, and the price board](docs/screenshots/prices.png) | ![Maps: how long each map took, and where you died](docs/screenshots/maps.png) |
+| ![One item: its price day by day since the league started](docs/screenshots/price.png) | ![Weeks: each week summed up](docs/screenshots/weeks.png) |
+
+The characters in the pictures are invented. The prices are real.
 
 ## Where the information comes from
 
