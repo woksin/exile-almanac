@@ -8,11 +8,24 @@ import { formatSigned, isMainStat, mainStatsFirst, statLabel } from './pobStats'
 export const describeGem = (gem: LinkedGem) =>
     [gem.name, gem.level > 0 && `level ${gem.level}`, gem.quality > 0 && `${gem.quality}% quality`, !gem.enabled && 'switched off'].filter(Boolean).join(', ');
 
+const WholeSkill = ({ change }: { change: SkillChange }) => {
+    const added = change.kind === ChangeKind.added;
+    const gems = added ? change.added : change.removed;
+    const main = gems.find(gem => !gem.support) ?? gems[0];
+    const links = gems.filter(gem => gem !== main);
+    const title = <><strong className={added ? 'good' : 'bad'}>{added ? 'Added' : 'Removed'}</strong> {main ? describeGem(main) : change.skill}{added && !change.enabledAfter && ' (switched off)'}</>;
+    return (
+        <li>{links.length === 0 ? title : (
+            <details>
+                <summary>{title}</summary>
+                <ul>{links.map((gem, index) => <li key={index}>{describeGem(gem)}</li>)}</ul>
+            </details>
+        )}</li>
+    );
+};
+
 const Skill = ({ change }: { change: SkillChange }) => {
-    if (change.kind !== ChangeKind.changed) {
-        const added = change.kind === ChangeKind.added;
-        return <li><strong className={added ? 'good' : 'bad'}>{added ? 'Added' : 'Removed'}</strong> {(added ? change.added : change.removed).map(describeGem).join(' + ')}{added && !change.enabledAfter && ' (switched off)'}</li>;
-    }
+    if (change.kind !== ChangeKind.changed) return <WholeSkill change={change} />;
     return (
         <li><strong>{change.skill}</strong>
             <ul style={{ paddingLeft: '1rem' }}>
@@ -31,12 +44,15 @@ const Line = ({ line }: { line: LineChange }) => {
     return <li>{line.before} → {line.after}{typeof line.difference === 'number' && <strong> ({formatSigned(line.difference)})</strong>}</li>;
 };
 
-const Item = ({ change: { slot, before, after, lines } }: { change: ItemChange }) => {
-    const same = before && after && before.name === after.name && before.base === after.base;
+const Item = ({ change: { slot, before, after, lines, sameItem, highlights } }: { change: ItemChange }) => {
+    const showBases = !sameItem && before?.name === after?.name;
+    const name = (item?: ItemChange['before']) => item ? `${item.name}${showBases && item.base ? ` (${item.base})` : ''}` : 'empty';
+    const stats = highlights.map(stat => `${formatSigned(stat.difference)}${stat.percent ? '%' : ''} ${stat.stat}`);
+    const title = <><span className='quiet'>{slot}:</span> <strong>{sameItem ? name(after) : `${name(before)} → ${name(after)}`}</strong>{stats.length > 0 && `, ${stats.join(', ')}`}</>;
+    const list = <ul style={{ paddingLeft: '1rem' }}>{lines.map((line, index) => <Line key={index} line={line} />)}</ul>;
     return (
         <li style={{ padding: '0.3rem 0' }}>
-            <span className='quiet'>{slot}:</span> <strong>{same ? after.name : `${before?.name ?? 'empty'} → ${after?.name ?? 'empty'}`}</strong>
-            <ul style={{ paddingLeft: '1rem' }}>{lines.map((line, index) => <Line key={index} line={line} />)}</ul>
+            {sameItem ? <>{title}{list}</> : lines.length === 0 ? title : <details><summary>{title}</summary>{list}</details>}
         </li>
     );
 };
@@ -86,6 +102,7 @@ export const Changes = ({ step, changes }: { step: BuildStep; changes: BuildChan
     }
     return (
         <>
+            {changes.mostlyDifferent && <p><strong>This is mostly a different build.</strong></p>}
             {facts.length > 0 && <p>{facts.join('. ')}.</p>}
             {changes.skills.length > 0 && <><h4>Gems</h4><ul className='facts'>{changes.skills.map((change, index) => <Skill key={index} change={change} />)}</ul></>}
             {changes.items.length > 0 && <><h4>Items</h4><ul>{changes.items.map(change => <Item key={change.slot} change={change} />)}</ul></>}

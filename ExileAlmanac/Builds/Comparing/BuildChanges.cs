@@ -39,7 +39,9 @@ public record LineChange(string Before, string After, double? Difference);
 /// <param name="Before">The item before, if any.</param>
 /// <param name="After">The item after, if any.</param>
 /// <param name="Lines">What differs between the two.</param>
-public record ItemChange(string Slot, ItemText? Before, ItemText? After, LineChange[] Lines);
+/// <param name="SameItem">Whether both have the same name and base.</param>
+/// <param name="Highlights">The most notable stat differences on a replacement.</param>
+public record ItemChange(string Slot, ItemText? Before, ItemText? After, LineChange[] Lines, bool SameItem, ItemStatChange[] Highlights);
 
 /// <summary>A number of Path of Building's that moved.</summary>
 /// <param name="Name">Path of Building's name for it.</param>
@@ -53,6 +55,7 @@ public record StatChange(string Name, double? Before, double? After);
 /// <param name="AscendancyBefore">The ascendancy before, or empty.</param>
 /// <param name="MainSkillBefore">The skill the damage numbers were about before.</param>
 /// <param name="Skills">Gem groups that differ.</param>
+/// <param name="MostlyDifferent">Whether most gem groups only exist in one version.</param>
 /// <param name="Items">Slots that differ.</param>
 /// <param name="PassivesAdded">Numbers of the passives that were added.</param>
 /// <param name="PassivesRemoved">Numbers of the passives that were removed.</param>
@@ -61,7 +64,7 @@ public record StatChange(string Name, double? Before, double? After);
 /// <param name="NotesChanged">Whether the notes in Path of Building differ.</param>
 /// <param name="Stats">Path of Building's numbers that moved.</param>
 public partial record BuildChanges(
-    int LevelBefore, string ClassBefore, string AscendancyBefore, string MainSkillBefore, SkillChange[] Skills, ItemChange[] Items,
+    int LevelBefore, string ClassBefore, string AscendancyBefore, string MainSkillBefore, SkillChange[] Skills, bool MostlyDifferent, ItemChange[] Items,
     int[] PassivesAdded, int[] PassivesRemoved, int[] PassivesMoved, bool OtherTree, bool NotesChanged, StatChange[] Stats)
 {
     // Which of these equal slots an item sits in changes nothing worth telling.
@@ -75,8 +78,12 @@ public partial record BuildChanges(
     {
         var old = before.Passives.ToDictionary(passive => passive.Id, passive => passive.WeaponSet);
         var now = after.Passives.ToDictionary(passive => passive.Id, passive => passive.WeaponSet);
+        var skills = CompareSkills(before.Skills, after.Skills).ToArray();
+        var appeared = skills.Count(change => change.Kind == ChangeKind.Added);
+        var disappeared = skills.Count(change => change.Kind == ChangeKind.Removed);
+        var mostlyDifferent = appeared + disappeared > (before.Skills.Length + appeared) / 2;
         return new(
-            before.Level, before.Class, before.Ascendancy, before.MainSkill, [.. CompareSkills(before.Skills, after.Skills)], [.. CompareItems(before.Items, after.Items)],
+            before.Level, before.Class, before.Ascendancy, before.MainSkill, skills, mostlyDifferent, [.. CompareItems(before.Items, after.Items)],
             [.. now.Keys.Except(old.Keys)], [.. old.Keys.Except(now.Keys)], [.. now.Keys.Where(id => old.TryGetValue(id, out var set) && set != now[id])],
             before.TreeVersion != after.TreeVersion, before.Notes != after.Notes, [.. CompareStats(before.Stats, after.Stats)]);
     }
@@ -121,11 +128,24 @@ public partial record BuildChanges(
         foreach (var (now, sameSlot) in pairs)
         {
             var old = sameSlot ?? (TakeFirst(gone, candidate => Family(candidate.Slot) == Family(now.Slot), out var kin) ? kin : null);
-            yield return new(now.Slot, old?.Item, now.Item, CompareLines(old?.Item.Lines ?? [], now.Item.Lines));
+            var change = ItemInSlot(now.Slot, old?.Item, now.Item);
+            if (!change.SameItem || change.Lines.Length > 0)
+                yield return change;
         }
         foreach (var old in gone)
-            yield return new(old.Slot, old.Item, null, CompareLines(old.Item.Lines, []));
+            yield return ItemInSlot(old.Slot, old.Item, null);
     }
+
+    static ItemChange ItemInSlot(string slot, ItemText? before, ItemText? after)
+    {
+        var was = ShownLines(before).ToArray();
+        var now = ShownLines(after).ToArray();
+        var same = before is not null && after is not null && (before.Name, before.Base) == (after.Name, after.Base);
+        return new(slot, before, after, CompareLines(was, now), same, same ? [] : ItemHighlights.Between(was, now));
+    }
+
+    static IEnumerable<string> ShownLines(ItemText? item) => (item?.Lines ?? []).Where(line =>
+        !line.StartsWith("Requires:", StringComparison.Ordinal) && !line.StartsWith("Sockets:", StringComparison.Ordinal));
 
     static LineChange[] CompareLines(string[] before, string[] after)
     {
@@ -155,7 +175,7 @@ public partial record BuildChanges(
     }
 
     static bool Same(ItemText one, ItemText other) =>
-        (one.Rarity, one.Name, one.Base, one.Level) == (other.Rarity, other.Name, other.Base, other.Level) && one.Lines.SequenceEqual(other.Lines);
+        (one.Rarity, one.Name, one.Base, one.Level) == (other.Rarity, other.Name, other.Base, other.Level) && ShownLines(one).SequenceEqual(ShownLines(other));
 
     static string Family(string slot) => _interchangeable.FirstOrDefault(family => slot.StartsWith(family, StringComparison.Ordinal)) ?? slot;
 

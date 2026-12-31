@@ -20,7 +20,7 @@ public class when_reading_an_export : Specification
     [Fact] void should_tell_supports_apart() => _build.Skills[1].Gems.Select(gem => gem.Support).ShouldEqual([true, false]);
     [Fact] void should_take_the_open_item_set_without_empty_slots() => _build.Items.Select(worn => worn.Slot).ShouldEqual(["Ring 1", "Helmet"]);
     [Fact] void should_read_an_item_without_bookkeeping() => _build.Items[0].Item.Lines.ShouldEqual(
-        ["Requires: Level 60", "+29% to Cold Resistance", "+(80-90) to maximum Life (roll at 50%) (crafted)"]);
+        ["Requires: Level 60", "+29% to Cold Resistance", "+85 to maximum Life (crafted)"]);
     [Fact] void should_keep_only_the_lines_of_the_selected_variant() => _build.Items[1].Item.Lines.ShouldEqual(["+20 to Spirit"]);
     [Fact] void should_take_the_open_tree() => _build.Passives.ShouldEqual([new(10, 0), new(20, 1), new(30, 0)]);
     [Fact] void should_leave_out_endless_numbers() => _build.Stats.ShouldEqual([new("Life", 1850), new("TotalDPS", 12345.5)]);
