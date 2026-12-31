@@ -33,6 +33,7 @@ import { HindsightPage } from './Vault/Hindsight/HindsightPage';
 import { rememberVisits } from './Today/SinceLastHere/lastHere';
 import { SalesPage } from './Vault/Sales/SalesPage';
 import { WorthPage } from './Vault/Worth/WorthPage';
+import { ChancesPage } from './Workbench/Chances/ChancesPage';
 import { CraftsPage } from './Workbench/Crafts/CraftsPage';
 import { FilterPage } from './Workbench/Filter/FilterPage';
 import { SearchesPage } from './Workbench/Searches/SearchesPage';
@@ -69,6 +70,7 @@ const App = () => (
                     <Route path='/gear' element={<GearPage />} />
                     <Route path='/builds' element={<BuildsPage />} />
                     <Route path='/crafts' element={<CraftsPage />} />
+                    <Route path='/chances' element={<ChancesPage />} />
                     <Route path='/searches' element={<SearchesPage />} />
                     <Route path='/filter' element={<FilterPage />} />
                     <Route path='/weeks' element={<RecapPage />} />
