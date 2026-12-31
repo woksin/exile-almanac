@@ -54,7 +54,7 @@ export const StartChart = ({ sides, now, format, clock, label }: {
                             <g clipPath={`url(#${clip}-after)`} opacity={0.35}>{line}</g>
                             {/* A single point has no line to see. */}
                             <circle cx={x(last.at)} cy={y(last.value)} r={3} fill={look.colour} />
-                            <text x={Math.max(left + 90, x(last.at))} y={y(last.value) + look.label} fontSize={12} textAnchor='end' style={{ fill: look.colour }}>{side.name}</text>
+                            <text x={Math.max(left + 90, x(last.at))} y={y(last.value) + look.label} fontSize={12} textAnchor='end' style={{ fill: look.colour, stroke: 'var(--ink-0)', strokeWidth: 4, paintOrder: 'stroke' }}>{side.name}</text>
                         </g>
                     );
                 })}

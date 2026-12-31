@@ -84,7 +84,7 @@ export const WaystonesPage = () => {
                 </Section>
             )}
             <OpenedSection />
-            <TollSection tolls={tolls} onRule={makeRule} />
+            <TollSection tolls={tolls} rules={ownRules} onRule={makeRule} />
             <RuleSection rules={rules} draft={draft} onDraft={setDraft} textField={textField} />
             <EarlierRuns map={map} onMap={setMap} />
         </Page>

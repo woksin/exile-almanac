@@ -338,5 +338,5 @@ pre code { padding: 0; background: none; }
 
 .ask-answer { white-space: pre-wrap; overflow-wrap: anywhere; max-width: 65ch; }
 .ask-actions { margin: 0.7rem 0; }
-ul.ask-examples { display: grid; gap: 0.4rem; justify-items: start; }
+ul.ask-examples { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.7rem; }
 .ask-examples button { white-space: normal; text-align: left; }

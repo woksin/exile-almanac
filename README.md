@@ -55,6 +55,7 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 | ![Your league: the story so far, a card at a time](docs/screenshots/league.png) | ![Builds: level over time with a line where each version began](docs/screenshots/builds.png) |
 | ![Boss fights: every try in an arena, and how the latest compare with the first](docs/screenshots/bosses.png) | ![Waystones: copied waystones held against your own rules](docs/screenshots/waystones.png) |
 | ![Levelling guide: this character beside one you played before](docs/screenshots/levelling.png) | ![Chances: how likely something is over a number of tries](docs/screenshots/chances.png) |
+| ![Waystones: your own maps with a modifier against those without it](docs/screenshots/waystone-cost.png) | ![Then and now: two characters at the same number of hours in](docs/screenshots/then-and-now.png) |
 | ![Second screen: where you are, in large type](docs/screenshots/now.png) | ![Look back: recent play beside your own usual range](docs/screenshots/look-back.png) |
 
 The characters in the pictures are invented. The prices are real, and the build is read from a public Path of Building code.

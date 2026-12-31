@@ -49,7 +49,7 @@ const Compared = ({ sides, now, days }: { sides: StartSide[]; now: number; days:
 
                 const [one, other] = lines.map(line => line.atNow ?? undefined);
                 const sentence = `At ${clock(now)}: ${lines.map((line, index) => `${line.atNow == null ? missing : say(line.atNow)} for ${names[index]}`).join(', ')}.`
-                    + (measure !== StartMeasure.campaign && one !== undefined && other !== undefined ? ` Difference: ${format(Math.abs(one - other))}.` : '');
+                    + (measure !== StartMeasure.campaign && one !== undefined && other !== undefined ? (format(one) === format(other) ? ' The same.' : ` ${names[one > other ? 0 : 1]} has ${format(Math.abs(one - other))} more.`) : '');
                 const finished = measure === StartMeasure.campaign
                     ? lines.map((line, index) => ({ name: names[index], at: line.points.find(point => point.value >= 1)?.at })).filter(found => found.at !== undefined)
                     : [];
@@ -58,8 +58,8 @@ const Compared = ({ sides, now, days }: { sides: StartSide[]; now: number; days:
                     <Section key={measure} title={title}>
                         {now > 0 && <p>{sentence}</p>}
                         {finished.map(found => <p key={found.name} className='quiet'>{found.name} finished the campaign {clock(found.at!)} in.</p>)}
-                        <StartChart sides={sides.map((side, index) => ({ name: names[index], length: side.length, points: lines[index].points }))}
-                            now={now} format={format} clock={clock} label={`${title}: ${names.join(' and ')}`} />
+                        {measure !== StartMeasure.campaign && <StartChart sides={sides.map((side, index) => ({ name: names[index], length: side.length, points: lines[index].points }))}
+                            now={now} format={format} clock={clock} label={`${title}: ${names.join(' and ')}`} />}
                         <table className='sr'>
                             <caption>{title}</caption>
                             <thead><tr><th scope='col'>Time in</th>{names.map((name, index) => <th key={index} scope='col'>{name}</th>)}</tr></thead>

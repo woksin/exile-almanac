@@ -53,9 +53,19 @@ const LogLocation = ({ status }: { status?: LogFollowing }) => {
     );
 };
 
+// Some machines know their zone by a name the player has never seen, so the clock there says whether it is right.
+const clockIn = (timeZone: string) => {
+    try {
+        return new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', minute: '2-digit' }).format(new Date());
+    } catch {
+        return undefined;
+    }
+};
+
 const LogTimeZone = ({ status }: { status?: LogFollowing }) => {
     if (!status?.timeZone) return null;
-    return <>The log is read in <strong>{status.timeZone}</strong>.{status.runsInContainer && ' Set TZ to the time zone where you played.'}</>;
+    const clock = clockIn(status.timeZone);
+    return <>The log is read in the time zone <strong>{status.timeZone}</strong>{clock && `, where the clock says ${clock}`}.{status.runsInContainer && ' Set TZ to the time zone where you played.'}</>;
 };
 
 const ImportForm = () => {
@@ -115,7 +125,7 @@ export const LogPage = () => {
             <Section title='The file' note={status && <LogTimeZone status={status} />}>
                 {status?.state === LogState.following && (
                     <Notice title='Following your log' actions={<Button size='small' variant='outline' tone='neutral' label='Stop following' onClick={() => void forget.execute()} />}>
-                        {status.path}{status.readAt && `. Last checked ${formatDateTime(status.readAt)}.`}
+                        <span style={{ overflowWrap: 'anywhere' }}>{status.path}</span>{status.readAt && `. Last checked ${formatDateTime(status.readAt)}.`}
                     </Notice>
                 )}
                 {status?.state === LogState.missing && <Notice failed title='The log is not there any more'>Nothing exists at {status.path}. Following resumes by itself if it comes back, or enter a new path below.</Notice>}
