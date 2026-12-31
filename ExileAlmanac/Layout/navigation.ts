@@ -21,7 +21,8 @@ export const navigation: NavigationGroup[] = [
     ] },
     { title: 'Look back', items: [
         { path: '/weeks', label: 'Weeks' },
-        { path: '/explorer', label: 'Explorer' }
+        { path: '/explorer', label: 'Explorer' },
+        { path: '/ask', label: 'Ask your almanac' }
     ] },
     { title: 'Setup', items: [{ path: '/log', label: 'Game log' }] }
 ];

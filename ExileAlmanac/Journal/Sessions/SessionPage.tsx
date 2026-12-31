@@ -5,6 +5,7 @@ import { formatDuration, formatLongDate, formatTime, formatWhole } from '../../U
 import { Figure, Figures, Page, Section } from '../../Ui/Page';
 import { Notice, QueryView } from '../../Ui/QueryView';
 import { AreaKind } from '../Areas/AreaKind';
+import { SessionDebrief } from './Debrief/DebriefPanel';
 import { type SessionVisit, VisitsInSession } from './Listing/Listing';
 import { VisitStrip } from './VisitStrip';
 
@@ -30,6 +31,7 @@ export const SessionPage = () => {
                                 {levels.length > 0 && <Figure label='Levels' value={`${levels[0].level - 1} to ${levels[levels.length - 1].level}`} />}
                                 <Figure label='Deaths' value={formatWhole(rows.reduce((sum, visit) => sum + visit.deaths, 0))} />
                             </Figures>
+                            <SessionDebrief id={id} />
                             <Section title='The run of it' note='Each block is one stay. Its width is time and its height is the area’s level.'>
                                 <VisitStrip visits={rows} />
                             </Section>
