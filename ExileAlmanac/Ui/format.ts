@@ -29,3 +29,12 @@ export const formatDuration = (seconds: number) => {
 };
 
 export const plural = (count: number, one: string, many = `${one}s`) => `${whole.format(count)} ${count === 1 ? one : many}`;
+
+/** A chance from 0 to 1, never rounded to certain or impossible when it is neither. */
+export const formatChance = (chance: number) => {
+    if (chance <= 0) return '0%';
+    if (chance > 1 - 1e-9) return '100%';
+    if (chance > 0.999) return 'over 99.9%';
+    if (chance < 0.0001) return 'under 0.01%';
+    return `${formatAmount(chance * 100)}%`;
+};

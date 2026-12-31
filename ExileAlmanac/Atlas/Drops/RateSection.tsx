@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import type { Money } from '../../Market/units';
 import { formatWhole, plural } from '../../Ui/format';
 import { Figure, Figures, Section } from '../../Ui/Page';
@@ -8,6 +9,8 @@ import type { DropRates, ItemRate } from './Rates/Rates';
 import { inWords } from './rateWords';
 
 const roundUpTo = 5;
+
+const chancesOf = (item: ItemRate) => `/chances?${new URLSearchParams({ percent: String(Number(item.per100.toPrecision(3))), item: item.name })}`;
 
 const Range = ({ item, end }: { item: ItemRate; end: number }) => (
     <div className='rate-track' aria-hidden='true'>
@@ -23,7 +26,7 @@ const Rates = ({ rates }: { rates: DropRates }) => {
             <ul className='plain-list'>{rates.items.map(item => (
                 <li key={item.name} className='rate'>
                     <div><h3>{item.name}</h3><p className='quiet'>in {item.mapsWith} of {plural(rates.maps, 'map')}{item.found > item.mapsWith && `, ${formatWhole(item.found)} in all`}</p></div>
-                    <div><p>{inWords(item.low, item.high)}</p><Range item={item} end={end} /></div>
+                    <div><p>{inWords(item.low, item.high)}. <Link to={chancesOf(item)} aria-label={`Chances of ${item.name} over many maps`}>Over many maps</Link></p><Range item={item} end={end} /></div>
                 </li>
             ))}</ul>
             <p className='quiet'>The mark is what you saw, and the band is where the true rate most likely lies. All bands run from 0 to {end} of 100 maps. A range made this way holds the true rate about 19 times out of 20, as long as the maps were alike. More maps make it narrower.</p>

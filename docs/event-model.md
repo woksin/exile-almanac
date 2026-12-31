@@ -22,7 +22,7 @@ Every event is something that happened, in the player's words. What a screen sho
 | Drop | `DropFound`, `DropMoved`, `DropLoggedByMistake` | Drops screen |
 | Map run, drops | `RunDropsMissed`, `RunDropsCounted` | Drops screen |
 | Build version | `BuildSaved`, `BuildDiscarded` | Builds screen |
-| Craft | `CraftStarted`, `CraftBaseChosen`, `CraftMaterialSpent`, `CraftFinished` | Crafts screen |
+| Craft | `CraftPlanned`, `CraftPlanAbandoned`, `CraftStarted`, `CraftBaseChosen`, `CraftMaterialSpent`, `CraftFinished` | Crafts screen |
 | Notebook item | `ItemKept`, `ItemNoted`, `ItemOriginCorrected`, `KeptItemDiscarded`, `ItemPutOn`, `ItemTakenOff` | Notebook and Gear screens |
 | Resistances (character name) | `PanelResistancesNoted`, `ResistanceSourcesNoted` | Gear screen |
 | Search | `SearchSaved`, `SearchDiscarded` | Searches screen |
