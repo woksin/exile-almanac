@@ -128,7 +128,7 @@ const richest = ({ richest: count }: LeagueStory, money: Money): StoryCard | fal
 const sale = ({ sale: best }: LeagueStory, money: Money): StoryCard | false => !!best && {
     id: 'sale', tone: '--verdigris', lead: `Somebody bought ${best.item} for`, figure: money.format(best.divine),
     text: sentences(
-        `It took ${formatLong(best.seconds)} to sell.`,
+        best.seconds < 60 ? 'It sold within a minute.' : `It took ${formatLong(best.seconds)} to sell.`,
         best.askedDivine > best.divine * 1.01 ? `You first asked ${money.format(best.askedDivine)}.` : 'You got the price you first asked.',
         `Of all that your ${formatWhole(best.sold)} sales brought, ${share(best.divine, best.allDivine)} came from this one.`),
     picture: drawLengths([best.divine, best.allDivine - best.divine], '--verdigris')
