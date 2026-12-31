@@ -31,7 +31,7 @@ Every event is something that happened, in the player's words. What a screen sho
 - **Prices are recorded when they move**, by 2% or more, not every hour. They are stored in Divine Orbs and converted when shown.
 - **What was paid is part of the event.** `VaultCounted` and `CraftMaterialSpent` hold the unit price at that moment, so later prices never change what a craft cost.
 - **A map run is not an event.** The same area with the same seed is the same map, so portals are joined when reading. Only what the player adds, the yield and a note, is recorded.
-- **`BuildSaved` holds both the meaning and the code.** What changed between versions is worked out when reading, never recorded. The code is kept so it can go back into Path of Building, and its numbers are Path of Building's own.
+- **`BuildSaved` holds both the meaning and the code.** What changed between versions is worked out when reading, never recorded. The code is kept so it can go back into Path of Building, and its numbers are Path of Building's own. The in-game Build Planner download is also worked out when reading. It joins the saved versions with the log's levels, and reads gem IDs from the original code for versions saved without them.
 - **A strategy ends when it is stopped or when another starts.** Maps count towards the one that was running when they were opened.
 - **A kept item is stored as it was copied.** Lines and totals are read from the text each time, so a better reader also improves old items.
 - **Being replaced is not an event.** `Wardrobe` works it out from the next item put on in the same slot. The gear history joins this with `Timeline` for levels and deaths.

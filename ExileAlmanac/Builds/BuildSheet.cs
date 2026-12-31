@@ -8,7 +8,11 @@ namespace ExileAlmanac.Builds;
 /// <param name="Quality">Its quality.</param>
 /// <param name="Enabled">Whether it is switched on in Path of Building.</param>
 /// <param name="Support">Whether it is a support gem.</param>
-public record LinkedGem(string Name, int Level, int Quality, bool Enabled, bool Support);
+public record LinkedGem(string Name, int Level, int Quality, bool Enabled, bool Support)
+{
+    /// <summary>The gem's game data ID, when read by this version of the almanac.</summary>
+    public string? BaseItemId { get; init; }
+}
 
 /// <summary>Gems that are linked together.</summary>
 /// <param name="Skill">What the group is about: its first gem that is not a support.</param>

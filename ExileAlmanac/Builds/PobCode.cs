@@ -212,10 +212,15 @@ public static partial class PobCode
 
     static GemGroup Group(XElement skill)
     {
-        LinkedGem[] gems = [.. skill.Elements("Gem").Select(gem => new LinkedGem(
-            Text(gem, "nameSpec"), Whole(gem, "level") ?? 0, Whole(gem, "quality") ?? 0, Text(gem, "enabled") != "false",
-            Text(gem, "gemId").Contains("/SupportGem", StringComparison.Ordinal))).Where(gem => gem.Name.Length > 0)];
+        LinkedGem[] gems = [.. skill.Elements("Gem").Select(Gem).Where(gem => gem.Name.Length > 0)];
         return new((gems.FirstOrDefault(gem => !gem.Support) ?? gems.FirstOrDefault())?.Name ?? string.Empty, Text(skill, "enabled") != "false", gems);
+    }
+
+    static LinkedGem Gem(XElement gem)
+    {
+        var id = Text(gem, "gemId");
+        return new(Text(gem, "nameSpec"), Whole(gem, "level") ?? 0, Whole(gem, "quality") ?? 0, Text(gem, "enabled") != "false",
+            id.Contains("/SupportGem", StringComparison.Ordinal)) { BaseItemId = id };
     }
 
     static IEnumerable<(string Slot, int Id)> Slots(XElement? worn, XElement? spec) =>

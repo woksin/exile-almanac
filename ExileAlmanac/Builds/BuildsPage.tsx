@@ -11,6 +11,7 @@ import { Changes } from './Changes';
 import { type BuildStep, StepsOfCharacter } from './Comparing/Comparing';
 import { DiscardBuild } from './Discarding/Discarding';
 import { PlayAround } from './PlayAround';
+import { PlayInGame } from './Playing/PlayInGame';
 import { SaveForm } from './SaveForm';
 import { VersionTimeline } from './VersionTimeline';
 import { WholeBuild } from './WholeBuild';
@@ -36,6 +37,7 @@ const Version = ({ step, number }: { step: BuildStep; number: number }) => {
                 <summary>The whole build and its code</summary>
                 {open && <WholeBuild version={String(step.id)} />}
             </details>
+            <PlayInGame version={step.id} />
             <p style={{ marginTop: '0.8rem' }}><Button size='small' text label='Remove' aria-label={`Remove version ${number}`} onClick={() => void remove()} /></p>
             {message && <p role='alert' className='bad'>{message}</p>}
         </Section>
@@ -50,7 +52,7 @@ const History = ({ character }: { character: CharacterSummary }) => {
             <QueryView result={steps} empty={<div style={{ marginTop: '1.75rem' }}><Notice title={`No versions of ${character.id} yet`}>Paste a code above. Save a new one each time you change the build, and the almanac shows what differs and how you played on either side.</Notice></div>}>
                 {all => (
                     <>
-                        <Section title='Level and versions' note='Each numbered line is where a version began.'><VersionTimeline steps={all} curve={character.curve} until={character.lastSeenAt} /></Section>
+                        <Section title='Level and versions' note='Each numbered line is where a version began.'><VersionTimeline steps={all} curve={character.curve} until={character.lastSeenAt} /><PlayInGame character={character.id} /></Section>
                         {all.map((step, index) => <Version key={String(step.id)} step={step} number={all.length - index} />)}
                     </>
                 )}

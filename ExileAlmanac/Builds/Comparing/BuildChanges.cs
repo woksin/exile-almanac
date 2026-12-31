@@ -92,7 +92,7 @@ public partial record BuildChanges(
     {
         // One skill can be in several groups, so pair the identical ones before looking for what changed.
         var gone = before.ToList();
-        var other = after.Where(group => !TakeFirst(gone, old => old.Enabled == group.Enabled && old.Gems.SequenceEqual(group.Gems), out _)).ToArray();
+        var other = after.Where(group => !TakeFirst(gone, old => old.Enabled == group.Enabled && old.Gems.Select(ComparableGem).SequenceEqual(group.Gems.Select(ComparableGem)), out _)).ToArray();
         foreach (var group in other)
         {
             if (!TakeFirst(gone, old => old.Skill == group.Skill, out var old))
@@ -108,7 +108,7 @@ public partial record BuildChanges(
             {
                 if (!TakeFirst(left, candidate => candidate.Name == gem.Name, out var same))
                     added.Add(gem);
-                else if (same! with { Support = gem.Support } != gem)
+                else if (ComparableGem(same! with { Support = gem.Support }) != ComparableGem(gem))
                     changed.Add(new(same!, gem));
             }
             if (added.Count + left.Count + changed.Count > 0 || old.Enabled != group.Enabled)
@@ -117,6 +117,9 @@ public partial record BuildChanges(
         foreach (var group in gone)
             yield return new(group.Skill, ChangeKind.Removed, group.Enabled, false, [], group.Gems, []);
     }
+
+    // The optional export ID is not a change to how the player uses this gem.
+    static LinkedGem ComparableGem(LinkedGem gem) => gem with { BaseItemId = null };
 
     static IEnumerable<ItemChange> CompareItems(WornItem[] before, WornItem[] after)
     {

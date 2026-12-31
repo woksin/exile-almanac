@@ -25,6 +25,7 @@
         <EmbeddedResource Include="Journal/Areas/areas.json" LogicalName="ExileAlmanac.Journal.Areas.areas.json" />
         <EmbeddedResource Include="Market/Prices/Collecting/goods.json" LogicalName="ExileAlmanac.Market.Prices.Collecting.goods.json" />
         <EmbeddedResource Include="Builds/Data/passives.json" LogicalName="ExileAlmanac.Builds.Data.passives.json" />
+        <EmbeddedResource Include="Builds/Data/gems.json" LogicalName="ExileAlmanac.Builds.Data.gems.json" />
         <Content Remove="Journal/**/*.json;Market/**/*.json;Builds/Data/*.json" />
         <InternalsVisibleTo Include="ExileAlmanac.Specs" />
     </ItemGroup>
