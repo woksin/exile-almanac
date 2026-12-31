@@ -123,7 +123,7 @@ With Docker, set `ALMANAC_DEMO` to `true` (`$env:ALMANAC_DEMO = 'true'` in Power
 Almanac__Demo=true dotnet run --project ExileAlmanac.Composition
 ```
 
-The invented vault count, sales and craft use today's real prices, so they appear a minute or two later, when the prices are in. They are dated now, because the almanac lets nobody write its past.
+The invented vault count, sales, craft and drops use today's real prices, so they appear a minute or two later, when the prices are in. They are dated now, because the almanac lets nobody write its past.
 
 Invented play is kept in an event store of its own, `ExileAlmanacDemo`, and never mixes with yours. The demo therefore takes no log or export of your own. Start without `Almanac__Demo` to go back to your almanac.
 

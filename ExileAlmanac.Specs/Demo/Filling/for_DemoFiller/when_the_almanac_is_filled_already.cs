@@ -1,5 +1,6 @@
 using Cratis.Arc.Commands;
 using Cratis.Chronicle.ReadModels;
+using ExileAlmanac.Atlas.Drops.Listing;
 using ExileAlmanac.Demo;
 using ExileAlmanac.Demo.Filling;
 using ExileAlmanac.Demo.Showing;
@@ -7,6 +8,7 @@ using ExileAlmanac.Journal.LogFile.Choosing;
 using ExileAlmanac.Journal.LogFile.Following;
 using ExileAlmanac.Journal.Plans.Listing;
 using ExileAlmanac.Market.Prices.Collecting;
+using ExileAlmanac.Recap.Capsules.Listing;
 using ExileAlmanac.Vault.Sales.Listing;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -31,6 +33,8 @@ public class when_the_almanac_is_filled_already : Specification
         models.GetInstances<ChosenLogFile>().Returns([new ChosenLogFile("this-machine", _path)]);
         models.GetInstances<SessionPlan>().Returns([new SessionPlan(DemoFiller.Plan, default, 90, [], [], null)]);
         models.GetInstances<Sale>().Returns([new Sale(DemoFiller.LastSale, "Invented", null!, SaleState.Offered, [], 0, null)]);
+        models.GetInstances<SealedCapsule>().Returns([new SealedCapsule(DemoFiller.Capsule, "Invented", null!, default, null)]);
+        models.GetInstances<Drop>().Returns([new Drop(DemoFiller.LastDrop, "Invented", null!, "", default)]);
         _services = new ServiceCollection().AddSingleton(models).AddSingleton(_pipeline).BuildServiceProvider();
         var scopes = _services.GetRequiredService<IServiceScopeFactory>();
         _library = new(scopes, TimeProvider.System, NullLogger<LogLibrary>.Instance);

@@ -4,6 +4,7 @@ using System.Text;
 using Cratis.Arc.Commands;
 using ExileAlmanac.Atlas.Bosses;
 using ExileAlmanac.Atlas.Bosses.Winning;
+using ExileAlmanac.Atlas.Drops.Listing;
 using ExileAlmanac.Atlas.Runs.Noting;
 using ExileAlmanac.Campaign.Levelling.Noting;
 using ExileAlmanac.Demo.Showing;
@@ -25,6 +26,7 @@ using ExileAlmanac.Market.Prices.Collecting;
 using ExileAlmanac.Market.Prices.Listing;
 using ExileAlmanac.Market.Watches;
 using ExileAlmanac.Market.Watches.Setting;
+using ExileAlmanac.Recap.Capsules.Listing;
 using ExileAlmanac.Vault.Sales.Listing;
 using ExileAlmanac.Vault.Sales.Offering;
 using ExileAlmanac.Vault.Sales.Selling;
@@ -40,7 +42,7 @@ namespace ExileAlmanac.Demo.Filling;
 /// Plays the invented player once: every step is a command a click could have sent, so no rule is skipped. Each part ends
 /// with something it looks for before it starts, so another start adds nothing.
 /// </summary>
-public sealed class DemoFiller(
+public sealed partial class DemoFiller(
     IServiceScopeFactory scopes, LogLibrary library, PriceBoard board, DemoProgress progress, TimeProvider clock, IHostApplicationLifetime lifetime, ILogger<DemoFiller> logger) : BackgroundService
 {
     internal static readonly Guid Plan = Id("plan");
@@ -68,10 +70,29 @@ public sealed class DemoFiller(
 
         if (!(await All<SessionPlan>()).Any(plan => plan.Id.Value == Plan))
             await WriteDownPlay(path, moment, cancellationToken);
+        if (!(await All<SealedCapsule>()).Any(capsule => capsule.Id.Value == Capsule))
+            await WriteDownMore(Entries(moment), cancellationToken);
         progress.Reach(DemoStep.WaitingForPrices);
         if (!(await All<Sale>()).Any(sale => sale.Id.Value == LastSale))
             await Trade(cancellationToken);
+        if (!(await All<Drop>()).Any(drop => drop.Id.Value == LastDrop))
+        {
+            var (league, prices) = await Prices(cancellationToken);
+            await TradeMore(league, prices, Entries(moment), cancellationToken);
+        }
     }
+
+    static PlayEntry[] Entries(DateTime moment)
+    {
+        var reader = new LogReader(TimeZoneInfo.Local);
+        foreach (var line in InventedLog.Write(moment))
+            reader.Read(line);
+        return [.. reader.Sessions.SelectMany(session => session.Entries)];
+    }
+
+    static IEnumerable<string> Runs(PlayEntry[] entries) => entries
+        .Where(entry => entry.Kind == PlayEntryKind.Area && !BossArenas.Holds(RunOf(entry)) && AreaCatalog.Find(entry.Subject).Kind == AreaKind.Map)
+        .Select(RunOf).Distinct();
 
     /// <inheritdoc/>
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -113,10 +134,7 @@ public sealed class DemoFiller(
         await library.Status.FirstAsync(status => status.State == LogState.Following && status.Path == path).ToTask(cancellationToken);
         await Until<ClaimedCharacter>(claims => claims.Count(claim => !claim.Released) >= 2, cancellationToken);
 
-        var reader = new LogReader(TimeZoneInfo.Local);
-        foreach (var line in InventedLog.Write(moment))
-            reader.Read(line);
-        PlayEntry[] entries = [.. reader.Sessions.SelectMany(session => session.Entries)];
+        var entries = Entries(moment);
 
         await ExplainDeaths(entries, cancellationToken);
         await NoteRuns(entries, cancellationToken);
@@ -145,8 +163,7 @@ public sealed class DemoFiller(
     async Task NoteRuns(PlayEntry[] entries, CancellationToken cancellationToken)
     {
         (double Divine, string Note)[] notes = [(0.4, ""), (2.1, "Two good drops from one chest"), (0.2, "Skip this layout next time")];
-        var runs = entries.Where(entry => entry.Kind == PlayEntryKind.Area && !BossArenas.Holds(RunOf(entry)) && AreaCatalog.Find(entry.Subject).Kind == AreaKind.Map)
-            .Select(RunOf).Distinct().TakeLast(notes.Length + 1).Zip(notes);
+        var runs = Runs(entries).TakeLast(notes.Length + 1).Zip(notes);
         foreach (var (run, (divine, note)) in runs)
             await Tell(new NoteRun(run, divine, note), cancellationToken);
     }
@@ -176,11 +193,7 @@ public sealed class DemoFiller(
 
     async Task Trade(CancellationToken cancellationToken)
     {
-        // Wait for the whole month of prices, so nothing is counted at a price of weeks ago.
-        var priced = await board.Source.FirstAsync(source => source is { League.Length: > 0, PricedUntil: not null, HoursLeft: 0 }).ToTask(cancellationToken);
-        var league = priced.League;
-        var lists = await Until<PriceList>(known => known.Any(list => list.League == league), cancellationToken);
-        var prices = lists.Where(list => list.League == league).SelectMany(list => list.Items).DistinctBy(item => item.Name).ToDictionary(item => item.Name);
+        var (league, prices) = await Prices(cancellationToken);
 
         await Tell(new CountVault(league, [.. InventedItems.Vault.Where(item => prices.ContainsKey(item.Name)).Select(item => new ItemCount(prices[item.Name].ItemId, item.Count))]), cancellationToken);
         await Until<VaultLedger>(ledgers => ledgers.Any(ledger => ledger.Id.Value == league), cancellationToken);
@@ -201,6 +214,16 @@ public sealed class DemoFiller(
             if (sale.Got is { } got)
                 await Tell(new SellItem(Id($"sale {at}"), Math.Round(got * worth, 2)), cancellationToken);
         }
+    }
+
+    async Task<(string League, Dictionary<string, PricedItem> Items)> Prices(CancellationToken cancellationToken)
+    {
+        // Wait for the whole month of prices, so nothing is counted at a price of weeks ago.
+        var priced = await board.Source.FirstAsync(source => source is { League.Length: > 0, PricedUntil: not null, HoursLeft: 0 }).ToTask(cancellationToken);
+        var league = priced.League;
+        var lists = await Until<PriceList>(known => known.Any(list => list.League == league), cancellationToken);
+        var prices = lists.Where(list => list.League == league).SelectMany(list => list.Items).DistinctBy(item => item.Name).ToDictionary(item => item.Name);
+        return (league, prices);
     }
 
     async Task<T[]> All<T>()
