@@ -10,6 +10,7 @@ The output, in short names because there are thousands of rows:
   nodes      [number, x, y, kind, name, stats, ascendancy or 0, shown only for this ascendancy ("*": only when taken) or 0]
   links      [node row, node row] for a straight line, with the centre [.., x, y] for an arc (always the short way round)
   overrides  number: [kind, name, stats] of passives that take another's place for some classes
+  needs      number: [numbers] of passives that stay locked until those are allocated
   classes    name: {start, over: {number: number that replaces it}, ascendancies: {name: {id, over}}}
 """
 import json
@@ -124,13 +125,16 @@ def main(source: Path, patch: str, commit: str) -> None:
     replacing = {str(new) for entry in classes.values() for over in [entry['over'], *(a['over'] for a in entry['ascendancies'].values())] for new in over.values()}
     overrides = {number: words(tree['skillOverrides'][number]) for number in sorted(replacing, key=int)}
 
+    # Passives that stay locked until others are allocated.
+    needs = {number: node['unlockConstraint']['nodes'] for number, node in kept.items() if node.get('unlockConstraint', {}).get('nodes')}
+
     def dump(value: object) -> str:
         return json.dumps(value, ensure_ascii=False, separators=(',', ':'))
 
     output = Path(__file__).with_name('passive-tree.json')
     parts = {'nodes': nodes, 'links': list(links.values()), 'texts': list(texts.rows)}
     output.write_text(
-        '{\n' + f'"patch":{dump(patch)},\n"commit":{dump(commit)},\n"classes":{dump(classes)},\n"overrides":{dump(overrides)},\n'
+        '{\n' + f'"patch":{dump(patch)},\n"commit":{dump(commit)},\n"classes":{dump(classes)},\n"overrides":{dump(overrides)},\n"needs":{dump(needs)},\n'
         + ',\n'.join(f'"{name}":[\n' + ',\n'.join(map(dump, values)) + '\n]' for name, values in parts.items()) + '\n}\n', encoding='utf-8')
     print(f'{len(nodes)} nodes, {len(links)} links, {len(overrides)} overrides, {output.stat().st_size / 1000:.0f} kB')
 
