@@ -75,9 +75,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@cratis/components@npm:4.87.0":
-  version: 4.87.0
-  resolution: "@cratis/components@npm:4.87.0"
+"@cratis/components@npm:4.87.1":
+  version: 4.87.1
+  resolution: "@cratis/components@npm:4.87.1"
   dependencies:
     "@internationalized/date": "npm:3.12.4"
     allotment: "npm:1.20.5"
@@ -101,7 +101,7 @@ __metadata:
       optional: true
     tsyringe:
       optional: true
-  checksum: 10c0/97fa995dccc1f147a2eac8a271cf02fad2d7874233f6c63fc8a8273e574d7071d468eefb25f42bd2a61de1a372138f713839b09e2b1cfdce19c88f64b5a7ffce
+  checksum: 10c0/dfb289600953510cd0b54d2a532966108dd2506ac7edbeb70b2020464987a530680722f67e355c8470379982cb570890fd54afcdc078daf6f3985e91713406ec
   languageName: node
   linkType: hard
 
@@ -132,12 +132,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@cratis/eslint-plugin-components@npm:4.87.0":
-  version: 4.87.0
-  resolution: "@cratis/eslint-plugin-components@npm:4.87.0"
+"@cratis/eslint-plugin-components@npm:4.87.1":
+  version: 4.87.1
+  resolution: "@cratis/eslint-plugin-components@npm:4.87.1"
   peerDependencies:
     eslint: ">=9"
-  checksum: 10c0/3e2ca81fe683a6200eb994427a6fa72dfd0393c324a877b1795de474acc942e31c0d9b1d070402aa66374f095d88063eb8d60e6bc318b3e0d7ebe7050f1b374c
+  checksum: 10c0/31e6e3c5a45fe4f413596b6ff3e5eadad098af379dfd8a132c779339d8a8466c8f4c4e7bdf781671c7119440b8639e6da07c24b51df4076207d08000e29cabdf
   languageName: node
   linkType: hard
 
@@ -1886,10 +1886,10 @@ __metadata:
     "@cratis/arc": "npm:25.95.1"
     "@cratis/arc.react": "npm:25.95.1"
     "@cratis/arc.vite": "npm:25.95.1"
-    "@cratis/components": "npm:4.87.0"
+    "@cratis/components": "npm:4.87.1"
     "@cratis/eslint-config": "npm:7.42.0"
     "@cratis/eslint-plugin-arc": "npm:25.95.1"
-    "@cratis/eslint-plugin-components": "npm:4.87.0"
+    "@cratis/eslint-plugin-components": "npm:4.87.1"
     "@cratis/fundamentals": "npm:7.42.0"
     "@fontsource/alegreya-sans": "npm:^6.0.1"
     "@fontsource/im-fell-english": "npm:^6.0.0"

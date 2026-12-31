@@ -10,7 +10,8 @@ const describe = ({ slot, item, before }: SlotChange) =>
 
 const levels = ({ level, levelAfter }: GearPeriod) => {
     if (levelAfter === 0) return 'level not known';
-    return level > 0 && level !== levelAfter ? `level ${level} to ${levelAfter}` : `level ${levelAfter}`;
+    if (level === 0) return `up to level ${levelAfter}`;
+    return level === levelAfter ? `level ${level}` : `level ${level} to ${levelAfter}`;
 };
 
 const Period = ({ period }: { period: GearPeriod }) => {
