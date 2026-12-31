@@ -10,6 +10,7 @@ import { OnThisDaySection } from '../Recap/Story/OnThisDay/OnThisDaySection';
 import { formatDuration, formatWhole } from '../Ui/format';
 import { Figure, Figures, Page, Section } from '../Ui/Page';
 import { QueryView } from '../Ui/QueryView';
+import { SavingLine } from '../Vault/Savings/SavingLine';
 import { SinceLastHereSection } from './SinceLastHere/SinceLastHereSection';
 
 const week = 7 * 86400000;
@@ -45,6 +46,7 @@ export const TodayPage = () => {
                                 <QueryView result={ribbons} empty={null}>{data => <DayChart ribbons={data} days={14} />}</QueryView>
                             </Section>
                             <LookBackLine />
+                            <SavingLine />
                             <OnThisDaySection />
                             {deadly.data?.length > 0 && (
                                 <Section title='Watch out for' note={<Link to='/deaths'>All deaths</Link>}>

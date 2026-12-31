@@ -63,6 +63,21 @@ sealed class MarketTools(AlmanacQueries almanac)
         return page;
     }
 
+    [McpServerTool(Name = "savings", ReadOnly = true, Destructive = false, OpenWorld = false, UseStructuredContent = true)]
+    [Description("What the player saves for in a league, in Divine Orbs: target, saved at the last count, why something is still left, and hours left as a range from their own past pace. Null hours mean that pace never gets there or there are too few counts. Finished and given up goals follow.")]
+    public async Task<JsonObject> Savings(string? league = null, int limit = 10, CancellationToken cancellationToken = default)
+    {
+        var selected = await almanac.SelectedLeague(league, cancellationToken);
+        var underway = await almanac.Rows(Query.SavingsUnderway, cancellationToken, ("league", selected));
+        var closed = await almanac.Rows(Query.SavingsClosed, cancellationToken, ("league", selected));
+        var link = almanac.Link("/goals");
+        var rows = underway.Select(progress => (Goal: progress["goal"] as JsonObject ?? [], Progress: (JsonObject?)progress))
+            .Concat(closed.Select(goal => (Goal: goal, Progress: (JsonObject?)null)));
+        var page = CitedRows.Page(link, rows, limit, row => Saving(row.Goal, row.Progress, link));
+        page["league"] = selected;
+        return page;
+    }
+
     string PriceLink(string itemId) => almanac.Link($"/prices/{Uri.EscapeDataString(itemId)}");
 
     static JsonObject Sale(JsonObject row, string link)
@@ -74,5 +89,18 @@ sealed class MarketTools(AlmanacQueries almanac)
         if (lastAsk is not null)
             sale["lastAsk"] = lastAsk.Cite(link, "at", "divine");
         return sale;
+    }
+
+    static JsonObject Saving(JsonObject goal, JsonObject? progress, string link)
+    {
+        var row = goal.Cite(link, "id", "name", "itemId", "count", "state", "startedAt", "closedAt", "paidDivine").Say("state", Words.SavingState)
+            .With("only", goal["only"].Objects(), item => item.Pick("name"));
+        if (progress is null)
+            return row;
+
+        row["target"] = progress.Pick("targetAtStart", "target", "targetMoved", "priceMissing");
+        row["saved"] = progress["saved"].Pick("divine", "countedAt", "hoursSince", "leftAtStart", "earned", "fromPrices", "left", "hoursLow", "hoursHigh");
+        row["pacePerHour"] = progress["pace"].Pick("stretches", "missing", "low", "high");
+        return row;
     }
 }

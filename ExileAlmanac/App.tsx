@@ -35,6 +35,7 @@ import { TodayPage } from './Today/TodayPage';
 import { HindsightPage } from './Vault/Hindsight/HindsightPage';
 import { rememberVisits } from './Today/SinceLastHere/lastHere';
 import { SalesPage } from './Vault/Sales/SalesPage';
+import { SavingsPage } from './Vault/Savings/SavingsPage';
 import { WorthPage } from './Vault/Worth/WorthPage';
 import { ChancesPage } from './Workbench/Chances/ChancesPage';
 import { CraftsPage } from './Workbench/Crafts/CraftsPage';
@@ -65,6 +66,7 @@ const App = () => (
                     <Route path='/exchange/:itemId' element={<ExchangeItemPage />} />
                     <Route path='/worth' element={<WorthPage />} />
                     <Route path='/sales' element={<SalesPage />} />
+                    <Route path='/goals' element={<SavingsPage />} />
                     <Route path='/maps' element={<AtlasPage />} />
                     <Route path='/bosses' element={<BossesPage />} />
                     <Route path='/drops' element={<DropsPage />} />

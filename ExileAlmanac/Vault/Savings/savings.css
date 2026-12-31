@@ -1,0 +1,12 @@
+.saving-form { display: grid; gap: 0.9rem; justify-items: start; }
+.saving-form fieldset { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+.saving-form fieldset label { display: inline-flex; align-items: center; gap: 0.4rem; min-height: 2.75rem; }
+.saving-form legend { padding: 0; color: var(--chalk-2); font-size: 0.95rem; }
+.saving-form .bar { margin: 0; }
+.saving { padding: 1rem 0 1.2rem; border-bottom: 1px solid var(--rule); }
+.saving h3 { font-size: 1.35rem; line-height: 1.2; }
+.saving p { max-width: 65ch; }
+.saving-track { height: 0.7rem; margin: 0.6rem 0 0.4rem; border: 1px solid var(--rule-strong); }
+.saving-track span { display: block; height: 100%; background: var(--verdigris); }
+.saving .ledger { max-width: 34rem; margin: 0.6rem 0; }
+.saving .ledger th { white-space: normal; }

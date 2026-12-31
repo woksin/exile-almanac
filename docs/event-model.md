@@ -12,6 +12,7 @@ Every event is something that happened, in the player's words. What a screen sho
 | Price watch | `PriceWatchSet`, `PriceTargetReached`, `PriceWatchDropped` | Price screen; the target by a reactor, when prices move and when a watch is set |
 | Vault (league) | `VaultCounted` | Worth screen |
 | Sale | `ItemOffered`, `ItemRepriced`, `ItemSold`, `ItemWithdrawn` | Sales screen |
+| Saving | `SavingStarted`, `SavingGivenUp`, `SavingFinished` | Saving up screen, one line on Today |
 | Session plan | `SessionPlanned`, `PlanStepTicked`, `PlanStepTickWithdrawn`, `SessionPlanClosed` | Session plan screen |
 | Map run (area and seed) | `RunNoted` | Maps screen |
 | Timed run (a map run, or a character and a campaign area) | `RunTimeCounted`, `RunTimeLeftOut` | Maps and Campaign screens |
@@ -63,3 +64,4 @@ Every event is something that happened, in the player's words. What a screen sho
 - **A visit to the almanac is not an event.** The browser remembers when it last showed the almanac. The "Since you were last here" briefing is a query from that moment, shown after a pause of four hours or more.
 - **A pasted waystone is not recorded, only the player's rules are.** The verdict is what those rules say, each weighing the same, never a claim about the game. A rule keeps # for each number, so it holds whatever was rolled. The copied text does not name the map, so the player picks it.
 - **Looking back records only the player's words.** What stands out is worked out again each time from `Timeline`, map runs and the death patterns, so it is not an event. One rule serves every number: outside the middle 80 percent of earlier stretches of three days with play. A try keeps its start and its number's name, never a result, because later play and corrections change both sides.
+- **A goal keeps only what the player decided.** `SavingStarted` holds the price and the counted worth of that moment, so later changes can be split into items earned, the target's price and the prices of what is held. Having enough is worked out, not recorded: a price move can undo it. A different target is a new goal, which keeps the split honest. The pace is a range over stretches between counts with at least an hour of play, the middle half of the latest ten, and needs three. The log never names a league, so all play counts.

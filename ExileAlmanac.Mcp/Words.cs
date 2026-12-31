@@ -21,6 +21,7 @@ static class Words
     internal static readonly string[] PlanFit = ["Unknown", "Fits", "Tight", "Too much"];
     internal static readonly string[] PlanStepKind = ["Unknown", "Run maps", "Reach a level", "Enter an area", "Something else"];
     internal static readonly string[] SaleState = ["Unknown", "Offered", "Sold", "Withdrawn"];
+    internal static readonly string[] SavingState = ["Unknown", "Underway", "Finished", "Given up"];
 
     /// <summary>Replaces an enum number in a row with its name. A value newer than this list stays a number.</summary>
     internal static JsonObject Say(this JsonObject row, string field, string[] names)

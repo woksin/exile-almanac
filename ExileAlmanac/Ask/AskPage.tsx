@@ -53,7 +53,7 @@ export const AskPage = () => {
                     <Snippet label='Copy VS Code config' text={vsCode} />
                 </Section>
                 <Section title='What your assistant can read'>
-                    <p>It can read session and week debriefs, a briefing since a date, claimed characters, deaths, map times and personal bests, drops and rates, session plans, build versions, gear history, crafts, the currency exchange, item prices, counted vault worth, recorded sales and your league story. It cannot edit the almanac, control the game, or read arbitrary files through this bridge.</p>
+                    <p>It can read session and week debriefs, a briefing since a date, claimed characters, deaths, map times and personal bests, drops and rates, session plans, build versions, gear history, crafts, the currency exchange, item prices, counted vault worth, recorded sales, what you save for and your league story. It cannot edit the almanac, control the game, or read arbitrary files through this bridge.</p>
                     <p>Your assistant provider receives the tool results it uses and may keep them. Only configure a client you trust. ChatGPT’s hosted connector cannot reach this local bridge.</p>
                 </Section>
                 <Section title='Questions to try'>

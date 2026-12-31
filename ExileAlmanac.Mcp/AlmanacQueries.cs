@@ -90,6 +90,8 @@ sealed record Query
     internal static readonly Query PriceHistory = new("market/prices/listing/history-of-item");
     internal static readonly Query Worth = new("vault/worth/listing/worth-in-league");
     internal static readonly Query Sales = new("vault/sales/listing/sales-in-league");
+    internal static readonly Query SavingsUnderway = new("vault/savings/measuring/progress-in-league");
+    internal static readonly Query SavingsClosed = new("vault/savings/listing/closed-in-league");
     internal static readonly Query BuildSteps = new("builds/comparing/steps-of-character");
     internal static readonly Query Gear = new("gear/worn/gear-of-my-characters");
     internal static readonly Query DropRates = new("atlas/drops/rates/rates-per-map");
