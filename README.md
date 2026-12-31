@@ -38,7 +38,7 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 | Time capsules | A note or prediction that stays sealed until a date, a level or a price, and then shows how things were beside how they are. |
 | Second screen | `/now` in large type for a tablet or second monitor on this machine. Add `?transparent=1` for a browser source in OBS. |
 | Find | Ctrl+K (Cmd+K), `/` or the Find button: go to a page, a character, a map, a priced good, a notebook item or a session by its date. |
-| Keeping | Export everything, restore player history into a new almanac, or see how to delete the data volume and start over. |
+| Keeping | Export everything, restore player history into a new almanac, or see how to start over. |
 
 | | |
 | --- | --- |
@@ -63,6 +63,34 @@ It does not log in to the game or your account, draw over the game, press keys, 
 
 ## Run it
 
+### Docker Desktop
+
+Install and start [Docker Desktop](https://www.docker.com/products/docker-desktop/). Save [compose.yaml](compose.yaml) in a folder of its own and open a terminal there. No source checkout is needed.
+
+Set `POE2_LOGS` to the folder containing `Client.txt`, not to the file itself. On Windows, Steam can open the install folder with **Manage → Browse local files**. The standalone install is usually in `C:\Program Files (x86)\Grinding Gear Games\Path of Exile 2`. In either install, use the `logs` subfolder. Set `TZ` to the IANA time zone where you played, so the log’s times are read correctly. Replace the example below with yours.
+
+**Windows PowerShell:**
+
+```powershell
+$env:POE2_LOGS = 'C:\Program Files (x86)\Steam\steamapps\common\Path of Exile 2\logs'
+$env:TZ = 'America/New_York'
+docker compose up -d
+```
+
+**macOS or Linux:**
+
+```bash
+export POE2_LOGS="$HOME/.local/share/Steam/steamapps/common/Path of Exile 2/logs"
+export TZ='Europe/Oslo'
+docker compose up -d
+```
+
+Open <http://localhost:5210>, go to **Game log**, check the time zone and choose `/game/Client.txt`. If you only want to upload a copy, you can leave `POE2_LOGS` unset. Docker mounts `./logs` by default, but you still need the right time zone for the upload.
+
+To update, set the same variables again if you opened a new terminal (or keep them in a `.env` file beside `compose.yaml`), then run `docker compose pull` and `docker compose up -d`. The named Docker volume `exile-almanac_chronicle-data` keeps your history through updates and ordinary stops. See **Keeping** before deleting that volume or starting over.
+
+### From source
+
 You need the .NET 11 SDK, Docker, and Node.js 20.19 or 22.12 and later with Corepack.
 
 ```bash
@@ -78,7 +106,7 @@ When the `backend` resource is running in the Aspire dashboard, open <http://loc
 - Steam: `C:\Program Files (x86)\Steam\steamapps\common\Path of Exile 2\logs\Client.txt`
 - Standalone: `C:\Program Files (x86)\Grinding Gear Games\Path of Exile 2\logs\Client.txt`
 
-On another machine than the game, upload the file instead.
+On another machine than the game, upload the file instead. Aspire stores history in its own Docker volume; see **Keeping** for backup and reset instructions.
 
 ### Try it with invented play
 
@@ -94,7 +122,7 @@ For frontend work, run `corepack yarn dev` in `ExileAlmanac/` beside the app.
 
 ## How it is built
 
-Events are stored in [Chronicle](https://www.cratis.io) and everything on screen is worked out from them. [Arc](https://www.cratis.io) connects the C# commands and queries to React with generated TypeScript, and queries push changes to the browser as they happen. The explorer is the PivotViewer from Cratis Components. Aspire starts it all.
+Events are stored in [Chronicle](https://www.cratis.io) and everything on screen is worked out from them. [Arc](https://www.cratis.io) connects the C# commands and queries to React with generated TypeScript, and queries push changes to the browser as they happen. The explorer is the PivotViewer from Cratis Components. Docker Compose starts the published app and Chronicle. Aspire starts them when you run from source.
 
 [docs/event-model.md](docs/event-model.md) lists the events and who uses them.
 

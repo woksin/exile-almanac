@@ -1,0 +1,44 @@
+name: exile-almanac
+
+services:
+  almanac:
+    image: ghcr.io/woksin/exile-almanac:latest
+    ports:
+      - "127.0.0.1:5210:5210"
+    environment:
+      ASPNETCORE_URLS: http://0.0.0.0:5210
+      TZ: "${TZ:-Etc/UTC}"
+      # The development image, its default client credentials and its self-signed
+      # certificate are for this private network. Only the almanac can reach it.
+      Cratis__Chronicle__ConnectionString: "chronicle://chronicle-dev-client:chronicle-dev-secret@chronicle:35000?skipTlsValidation=true"
+    volumes:
+      - "${POE2_LOGS:-./logs}:/game:ro"
+    depends_on:
+      chronicle:
+        condition: service_healthy
+    networks:
+      - default
+      - chronicle-internal
+
+  chronicle:
+    image: cratis/chronicle:19.286.0-development-slim
+    environment:
+      Cratis__Chronicle__Storage__Type: Sqlite
+      Cratis__Chronicle__Storage__ConnectionDetails: Data Source=/data/chronicle.db
+    volumes:
+      - chronicle-data:/data
+    healthcheck:
+      test: [CMD, curl, -fkSs, https://localhost:35000/health]
+      interval: 5s
+      timeout: 3s
+      start_period: 30s
+      retries: 12
+    networks:
+      - chronicle-internal
+
+volumes:
+  chronicle-data:
+
+networks:
+  chronicle-internal:
+    internal: true

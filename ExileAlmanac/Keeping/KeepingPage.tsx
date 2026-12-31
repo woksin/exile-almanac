@@ -16,11 +16,13 @@ export const KeepingPage = () => (
         <div id='start-over' tabIndex={-1}>
             <Section title='Start over' note='Removing the data volume permanently deletes all recorded history.'>
                 <p style={{ maxWidth: '65ch' }}>Chronicle does not let the almanac empty its active event store, so there is no erase button.</p>
+                <p style={{ maxWidth: '65ch' }}><a href='/api/keeping/export' download>Download everything first</a> if you want to keep a copy. Removing the volume does not delete your game log or browser settings.</p>
+                <p style={{ maxWidth: '65ch' }}><strong>Docker Compose:</strong> In the folder with <code>compose.yaml</code>, run <code>docker compose down -v</code> to delete the history, then <code>docker compose up -d</code> to start again.</p>
+                <p><strong>From source:</strong></p>
                 <ol className='facts' style={{ maxWidth: '65ch' }}>
-                    <li><a href='/api/keeping/export' download>Download everything first</a> if you want to keep a copy.</li>
                     <li>Stop the Aspire AppHost and its resources (Ctrl+C in the terminal that started it).</li>
                     <li>Run <code>docker volume ls</code>. Find this AppHost’s volume whose name ends in <code>chronicle-data</code>.</li>
-                    <li>Run <code>docker volume rm &lt;name&gt;</code> with that exact name. This deletes everything recorded in the almanac, not your game log or browser settings.</li>
+                    <li>Run <code>docker volume rm &lt;name&gt;</code> with that exact name.</li>
                     <li>If Docker says the volume is in use, run <code>docker ps -a --filter volume=&lt;name&gt;</code>. Remove only the stopped Chronicle container listed there with <code>docker container rm &lt;id&gt;</code>, then retry removing the volume.</li>
                     <li>Start the AppHost again with <code>dotnet run --project ExileAlmanac.Composition</code>.</li>
                 </ol>
@@ -30,7 +32,7 @@ export const KeepingPage = () => (
             <Section title='Where it lives'>
                 <ul className='facts' style={{ maxWidth: '65ch' }}>
                     <li>Everything is stored on this machine, in Chronicle, the event store the almanac runs beside itself.</li>
-                    <li>If you started the almanac as the README describes, that is a Docker volume with a name that ends in <code>chronicle-data</code>. You can find it with <code>docker volume ls</code>. Removing that volume removes your history.</li>
+                    <li>Both Docker Compose and Aspire keep Chronicle’s data in a Docker volume with a name that ends in <code>chronicle-data</code>. You can find it with <code>docker volume ls</code>. The two installs use separate volumes.</li>
                     <li>A few settings stay in this browser only: the currency prices are shown in, the prices in your loot filter, and the day your league story counts from. They are not in the file.</li>
                     <li>Your game log is only read, never changed or moved. You choose it on the <Link to='/log'>Game log</Link> page.</li>
                 </ul>

@@ -6,7 +6,7 @@ import { Notice } from '../../Ui/QueryView';
 import { ClaimCharacter } from '../Characters/Claiming/Claiming';
 import { MyCharacters } from '../Characters/Listing/Listing';
 import { ChooseLogFile } from './Choosing/Choosing';
-import { CurrentLogFollowing } from './Following/Following';
+import { CurrentLogFollowing, type LogFollowing } from './Following/Following';
 import { LogState } from './Following/LogState';
 import { ForgetLogFile } from './Forgetting/Forgetting';
 
@@ -16,7 +16,7 @@ const usualPlaces = [
     ['Linux, Steam', '~/.local/share/Steam/steamapps/common/Path of Exile 2/logs/Client.txt']
 ];
 
-const ChooseForm = () => {
+const ChooseForm = ({ suggestedPath }: { suggestedPath?: string }) => {
     const [command, setValues] = ChooseLogFile.use({ path: '' });
     const [problem, setProblem] = useState('');
     const submit = async (event: React.FormEvent) => {
@@ -31,10 +31,28 @@ const ChooseForm = () => {
                 <input id='log-path' className='plain' value={command.path ?? ''} spellCheck={false} aria-invalid={problem !== ''} aria-describedby='log-problem'
                     onChange={event => setValues({ path: event.target.value } as ChooseLogFile)} />
             </div>
+            {suggestedPath && <Button type='button' variant='outline' label={`Use ${suggestedPath}`} onClick={() => setValues({ path: suggestedPath } as ChooseLogFile)} />}
             <Button type='submit' label='Follow this log' />
             <p id='log-problem' role='alert' className='bad' style={{ flexBasis: '100%' }}>{problem}</p>
         </form>
     );
+};
+
+const LogLocation = ({ status }: { status?: LogFollowing }) => {
+    if (status?.runsInContainer) {
+        return status.suggestedPath ? null : <p className='quiet'>No Client.txt at /game. Set POE2_LOGS to the game’s logs folder and run Docker Compose again, or upload the file below.</p>;
+    }
+    return (
+        <details style={{ marginBottom: '1.25rem' }}>
+            <summary>Where to find it</summary>
+            <table className='ledger' style={{ width: 'auto' }}><tbody>{usualPlaces.map(([label, path]) => <tr key={label}><td className='quiet'>{label}</td><td><code>{path}</code></td></tr>)}</tbody></table>
+        </details>
+    );
+};
+
+const LogTimeZone = ({ status }: { status?: LogFollowing }) => {
+    if (!status?.timeZone) return null;
+    return <>The log is read in <strong>{status.timeZone}</strong>.{status.runsInContainer && ' Set TZ to the time zone where you played.'}</>;
 };
 
 const ImportForm = () => {
@@ -84,7 +102,7 @@ export const LogPage = () => {
     const followed = status?.state !== undefined && status.state !== LogState.notChosen;
     return (
         <Page title='Game log' lead='Path of Exile 2 writes a log while you play. The almanac reads that file and nothing else: it never touches the game, and nothing in it leaves this machine.'>
-            <Section title='The file'>
+            <Section title='The file' note={status && <LogTimeZone status={status} />}>
                 {status?.state === LogState.following && (
                     <Notice title='Following your log' actions={<Button size='small' variant='outline' tone='neutral' label='Stop following' onClick={() => void forget.execute()} />}>
                         {status.path}{status.readAt && `. Last checked ${formatDateTime(status.readAt)}.`}
@@ -94,11 +112,8 @@ export const LogPage = () => {
                 {status?.state === LogState.unreadable && <Notice failed title='The log cannot be read'>The almanac is not allowed to open {status.path}. It keeps trying.</Notice>}
                 {status?.state !== LogState.following && (
                     <div style={{ marginTop: followed ? '1.25rem' : 0 }}>
-                        <ChooseForm />
-                        <details style={{ marginBottom: '1.25rem' }}>
-                            <summary>Where to find it</summary>
-                            <table className='ledger' style={{ width: 'auto' }}><tbody>{usualPlaces.map(([label, path]) => <tr key={label}><td className='quiet'>{label}</td><td><code>{path}</code></td></tr>)}</tbody></table>
-                        </details>
+                        <ChooseForm suggestedPath={status?.suggestedPath} />
+                        <LogLocation status={status} />
                     </div>
                 )}
                 <div style={{ marginTop: '1.25rem' }}><ImportForm /></div>
