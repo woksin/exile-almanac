@@ -1,3 +1,4 @@
+import { UnreadSection } from './Unread/UnreadSection';
 import { Link } from 'react-router-dom';
 import { Page, Section } from '../Ui/Page';
 import { ReadExport } from './Restoring/ReadExport';
@@ -13,6 +14,7 @@ export const KeepingPage = () => (
             </ul>
         </Section>
         <ReadExport />
+        <UnreadSection />
         <div id='start-over' tabIndex={-1}>
             <Section title='Start over' note='Removing the data volume permanently deletes all recorded history.'>
                 <p style={{ maxWidth: '65ch' }}>Chronicle does not let the almanac empty its active event store, so there is no erase button.</p>
