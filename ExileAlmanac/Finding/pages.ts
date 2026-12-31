@@ -10,6 +10,7 @@ const words: Record<string, string[]> = {
     '/sessions': ['history', 'play time', 'played'],
     '/characters': ['levels', 'class', 'my characters'],
     '/campaign': ['acts', 'story', 'splits'],
+    '/plan': ['time', 'goals', 'tonight', 'to do'],
     '/levelling': ['next area', 'alt', 'area notes', 'leveling'],
     '/builds': ['path of building', 'pob', 'passive tree', 'skills'],
     '/maps': ['atlas', 'waystones', 'runs', 'strategies'],

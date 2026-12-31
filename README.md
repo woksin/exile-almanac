@@ -11,6 +11,7 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 | Screen | What you get |
 | --- | --- |
 | Today, Sessions | Each day drawn as a line from midnight to midnight, coloured by where you were. Open a session to see every area. |
+| Session plan | Say how long you have and what you want to do, and see whether it fits, judged by your own earlier maps and levels. The log ticks off what it can prove. |
 | Characters, Campaign | Level against time played, act and area times split against your own earlier characters, and permanent rewards one got and another did not. |
 | Levelling guide | Your current character against one you played before, in the order that one went: when it got to each area, at what level, and what it took that this one has not. Notes you write on an area come back when any character enters it. |
 | Builds | Versions of a character's build from Path of Building codes: what changed in gems, items and passives, and how you played before and after. |

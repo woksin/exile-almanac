@@ -1,0 +1,80 @@
+/* Session plan: the time there is as a ruled line, with the plan laid along it. */
+.plan-form { display: grid; gap: 1.75rem; justify-items: start; }
+.plan-form > * { width: 100%; box-sizing: border-box; }
+.plan-form > button { width: auto; }
+.plan-form fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+.plan-form legend { font-family: var(--display); font-size: 1.35rem; padding: 0; margin-bottom: 0.7rem; }
+.plan-times { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.plan-times label { position: relative; cursor: pointer; }
+.plan-times input[type='radio'] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.plan-times span { display: block; padding: 0.55rem 1rem; border: 1px solid var(--rule-strong); border-radius: 3px; color: var(--chalk-2); }
+.plan-times label:hover span { color: var(--chalk); background: var(--ink-1); }
+.plan-times input:checked + span { color: var(--chalk); background: var(--verdigris-deep); border-color: var(--verdigris); }
+.plan-times input:focus-visible + span { outline: 2px solid var(--verdigris); outline-offset: 2px; }
+.plan-exact { color: var(--chalk-2); margin-left: 0.5rem; }
+.plan-form input[type='number'].plain { width: 5rem; min-height: 2.6rem; }
+
+.plan-drafts > li { padding: 0.8rem 0; border-bottom: 1px solid var(--rule); }
+.plan-drafts > li:first-child { border-top: 1px solid var(--rule); }
+.plan-draft { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; font-size: 1.15rem; }
+.plan-draft label { display: inline-flex; align-items: center; gap: 0.5rem; max-width: 100%; }
+.plan-draft label.wide { flex: 1 1 14rem; max-width: 34rem; }
+.plan-draft .wide input { flex: 1; min-width: 0; min-height: 2.6rem; }
+.plan-draft select.plain { min-width: 0; max-width: 100%; min-height: 2.6rem; }
+.plan-drafts p { color: var(--chalk-2); margin-top: 0.35rem; max-width: 70ch; }
+.plan-remove { all: unset; cursor: pointer; margin-left: auto; padding: 0.4rem 0; font-size: 0.95rem; color: var(--chalk-3); text-decoration: underline; text-underline-offset: 0.2em; }
+.plan-remove:hover { color: var(--chalk); }
+.plan-add { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; margin-top: 0.9rem; color: var(--chalk-2); }
+.plan-add button { font: inherit; color: var(--verdigris); background: none; border: 1px dashed var(--rule-strong); border-radius: 3px; padding: 0.45rem 0.8rem; cursor: pointer; }
+.plan-add button:hover { background: var(--ink-1); border-style: solid; }
+:is(.plan-remove, .plan-add button):focus-visible { outline: 2px solid var(--verdigris); outline-offset: 2px; }
+
+.plan-verdict { background: var(--ink-1); border-top: 1px solid var(--rule-strong); border-bottom: 1px solid var(--rule-strong); padding: 1.25rem 1.5rem 1.1rem; }
+.plan-form .plan-verdict { min-height: 10.5rem; }
+.plan-verdict h3 { font-size: clamp(1.5rem, 1.1rem + 1.6vw, 2.15rem); line-height: 1.15; }
+.plan-verdict > p { color: var(--chalk-2); margin-top: 0.3rem; }
+
+.plan-track { position: relative; margin: 1.1rem 0 0.5rem; padding-top: 0.5rem; }
+.plan-lane { position: relative; display: flex; height: 1.9rem; background: var(--ink-3); }
+.plan-lane.played { height: 0.45rem; margin-top: 3px; }
+.plan-lane.played > div { background: var(--chalk); }
+.plan-maps { display: flex; gap: 2px; padding-right: 2px; box-sizing: border-box; min-width: 0; }
+.plan-maps span { flex: 1; min-width: 0; background: var(--kind-map); }
+.plan-maps + .plan-maps span { background: var(--kind-endgame); }
+.plan-levels { background: var(--verdigris); }
+.plan-over { position: absolute; inset: 0 0 0 auto; background: repeating-linear-gradient(135deg, var(--ink-1) 0 3px, transparent 3px 8px); }
+.plan-end { position: absolute; top: 0; bottom: 1.75rem; width: 2px; margin-left: -2px; background: var(--chalk); }
+.plan-scale { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1.5rem; margin-top: 0.4rem; min-height: 1.45rem; color: var(--chalk-2); font-size: 0.98rem; }
+.plan-scale em { font-style: normal; color: var(--chalk); margin-left: 1.25rem; }
+
+.plan-steps { margin-top: 0.6rem; }
+.plan-steps > li { display: grid; grid-template-columns: 1.7rem minmax(0, 1fr) auto; gap: 0.2rem 1rem; align-items: start; padding: 0.95rem 0; border-bottom: 1px solid var(--rule); }
+.plan-steps h3 { font-size: 1.35rem; line-height: 1.25; overflow-wrap: anywhere; }
+.plan-steps p { color: var(--chalk-2); max-width: 70ch; }
+.plan-steps p strong { color: var(--chalk); font-weight: 500; }
+.plan-mark { width: 1.7rem; height: 1.7rem; fill: none; stroke: var(--chalk-3); stroke-width: 1.5; overflow: visible; }
+.plan-mark path { stroke: var(--verdigris); stroke-width: 3; }
+.plan-mark.done rect { stroke: var(--verdigris); fill: var(--verdigris-deep); }
+.plan-pips { display: flex; flex-wrap: wrap; gap: 4px; margin: 0.45rem 0 0.4rem; }
+.plan-pips span { width: 1.05rem; height: 1.05rem; box-sizing: border-box; border: 1px solid var(--rule-strong); }
+.plan-pips span.done { background: var(--kind-map); border-color: var(--kind-map); }
+.plan-long { height: 0.8rem; margin: 0.5rem 0; background: var(--ink-3); }
+.plan-long span { display: block; height: 100%; background: var(--kind-map); }
+.plan-close { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; align-items: center; margin-top: 1.25rem; }
+.plan-told { font-size: 1.15rem; line-height: 1.5; max-width: 65ch; }
+
+.plan-earlier { border-bottom: 1px solid var(--rule); }
+.plan-earlier summary { display: flex; flex-wrap: wrap; gap: 0.1rem 1.75rem; padding: 0.7rem 0; cursor: pointer; color: var(--chalk-2); }
+.plan-earlier summary::before { content: '+'; width: 0.7rem; color: var(--verdigris); }
+.plan-earlier[open] summary::before { content: '−'; }
+.plan-earlier summary strong { color: var(--chalk); font-weight: 500; min-width: 11rem; }
+.plan-earlier[open] { padding-bottom: 1rem; }
+.plan-earlier .plan-steps > li:last-child { border-bottom: 0; }
+
+@media (max-width: 560px) {
+    .plan-verdict { margin-left: -1rem; margin-right: -1rem; padding: 1.1rem 1rem; }
+    .plan-form .plan-verdict { width: auto; }
+    .plan-exact { margin-left: 0; }
+    .plan-steps > li { grid-template-columns: 1.7rem minmax(0, 1fr); gap: 0.4rem 0.8rem; }
+    .plan-steps > li > button { grid-column: 2; justify-self: start; }
+}

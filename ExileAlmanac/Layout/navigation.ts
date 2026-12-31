@@ -3,6 +3,7 @@ export interface NavigationGroup { title: string; items: { path: string; label: 
 export const navigation: NavigationGroup[] = [
     { title: 'Play', items: [
         { path: '/', label: 'Today' },
+        { path: '/plan', label: 'Session plan' },
         { path: '/sessions', label: 'Sessions' },
         { path: '/characters', label: 'Characters' },
         { path: '/campaign', label: 'Campaign' },
