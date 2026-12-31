@@ -26,21 +26,29 @@ sealed class PlayTools(AlmanacQueries almanac)
     }
 
     [McpServerTool(Name = "deaths", ReadOnly = true, Destructive = false, OpenWorld = false, UseStructuredContent = true)]
-    [Description("List recent deaths with area and character, optionally filtered. The log does not say what killed the character.")]
+    [Description("Deaths, optionally filtered. perArea counts every death by area, the deadliest first: use it for where or how often. rows are only the latest deaths, one by one. The log does not say what killed the character.")]
     public async Task<JsonObject> Deaths(string? area = null, string? character = null, int limit = CitedRows.DefaultLimit, CancellationToken cancellationToken = default)
     {
         var link = almanac.Link("/deaths");
         var areas = await almanac.Rows(Query.Deaths, cancellationToken);
         var matches = areas.Where(row => row.Matches("areaName", area))
             .SelectMany(row => row["deaths"].Objects().Where(death => death.Matches("character", character)).Select(death => (Area: row, Death: death)))
-            .OrderByDescending(match => match.Death.Time("at"));
-        return CitedRows.Page(link, matches, limit, match =>
+            .OrderByDescending(match => match.Death.Time("at")).ToArray();
+        var page = CitedRows.Page(link, matches, limit, match =>
         {
             var row = match.Death.Cite(link, "at", "character", "characterLevel", "areaLevel", "secondsIn");
             row["areaName"] = match.Area.Text("areaName");
             row["areaCode"] = match.Area.Text("id");
             return row;
         });
+        page["deaths"] = matches.Length;
+        return page.With("perArea", matches.GroupBy(match => match.Area).OrderByDescending(group => group.Count()).Select(group => new JsonObject
+        {
+            ["areaName"] = group.Key.Text("areaName"),
+            ["deaths"] = group.Count(),
+            ["visits"] = group.Key.Number("visits"),
+            ["secondsPlayed"] = group.Key.Number("secondsPlayed")
+        }), row => row);
     }
 
     [McpServerTool(Name = "map_runs", ReadOnly = true, Destructive = false, OpenWorld = false, UseStructuredContent = true)]
