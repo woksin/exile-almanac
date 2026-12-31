@@ -10,7 +10,7 @@ const verdict = ({ toAvoid, toLookFor, unidentified }: CheckedWaystone, hasRules
     if (toAvoid > 0) return { tone: 'avoid', text: toAvoid === 1 ? 'Your rule says avoid' : `${toAvoid} of your rules say avoid` };
     if (toLookFor > 0) return { tone: 'look', text: toLookFor === 1 ? 'Your rule says look for this' : `${toLookFor} of your rules say look for this` };
     if (unidentified) return { tone: '', text: 'Not identified, so your rules cannot judge it yet' };
-    return { tone: '', text: hasRules ? 'None of your rules is about this one' : 'You have no rules yet' };
+    return { tone: '', text: hasRules ? 'None of your rules is about this one' : '' };
 };
 
 const toneOf = (line: CheckedLine) =>
@@ -42,7 +42,7 @@ export const StoneCard = ({ stone, of, hasRules, onRule }: { stone: CheckedWayst
                 </div>
                 <TierMark tier={stone.tier} />
             </header>
-            <p className='stone-verdict'>{of > 1 && <span className='quiet'>Place {stone.rank} of {of}. </span>}{text}</p>
+            {text && <p className='stone-verdict'>{of > 1 && <span className='quiet'>Place {stone.rank} of {of}. </span>}{text}</p>}
             {stone.modifiers.length > 0
                 ? <ul aria-label={`Modifiers of ${stone.name}`}>{stone.modifiers.map((line, index) => <Line key={index} line={line} onRule={onRule} />)}</ul>
                 : <p className='quiet'>{stone.unidentified ? 'Identify it and copy it again to see its modifiers.' : 'No modifiers.'}</p>}

@@ -66,7 +66,7 @@ export const WaystonesPage = () => {
                 {stones.length > 0 && <p className='sr'>{plural(stones.length, 'waystone')} checked.</p>}
             </div>
             {stones.length > 0 && (
-                <Section title={stones.length > 1 ? 'In the order of your rules' : 'What your rules say'} note={stones.length > 1 ? 'Fewest rules to avoid first, then most to look for. Those not identified come last.' : undefined}>
+                <Section title={ownRules.length === 0 ? 'What they say' : stones.length > 1 ? 'In the order of your rules' : 'What your rules say'} note={ownRules.length === 0 ? 'Make a rule from a modifier you know, and the almanac holds every waystone against it.' : stones.length > 1 ? 'Fewest rules to avoid first, then most to look for. Those not identified come last.' : undefined}>
                     <ol className='stones'>{stones.map((stone, index) => <StoneCard key={index} stone={stone} of={stones.length} hasRules={ownRules.length > 0} onRule={makeRule} />)}</ol>
                     {!!check?.otherItems && <p className='quiet'>{plural(check.otherItems, 'other item')} in the text left out.</p>}
                 </Section>
