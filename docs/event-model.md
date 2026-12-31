@@ -12,7 +12,7 @@ Every event is something that happened, in the player's words. What a screen sho
 | Price watch | `PriceWatchSet`, `PriceTargetReached`, `PriceWatchDropped` | Price screen; the target by a reactor, when prices move and when a watch is set |
 | Vault (league) | `VaultCounted` | Worth screen |
 | Sale | `ItemOffered`, `ItemRepriced`, `ItemSold`, `ItemWithdrawn` | Sales screen |
-| Session plan | `SessionPlanned`, `PlanStepTicked`, `SessionPlanClosed` | Session plan screen |
+| Session plan | `SessionPlanned`, `PlanStepTicked`, `PlanStepTickWithdrawn`, `SessionPlanClosed` | Session plan screen |
 | Map run (area and seed) | `RunNoted` | Maps screen |
 | Timed run (a map run, or a character and a campaign area) | `RunTimeCounted`, `RunTimeLeftOut` | Maps and Campaign screens |
 | Area (its code) | `AreaNoted`, `AreaNoteRemoved` | Levelling guide |

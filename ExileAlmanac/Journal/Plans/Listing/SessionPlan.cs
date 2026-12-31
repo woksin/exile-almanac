@@ -1,6 +1,7 @@
 using ExileAlmanac.Journal.Plans.Closing;
 using ExileAlmanac.Journal.Plans.Planning;
 using ExileAlmanac.Journal.Plans.Ticking;
+using ExileAlmanac.Journal.Plans.Unticking;
 
 namespace ExileAlmanac.Journal.Plans.Listing;
 
@@ -27,6 +28,9 @@ public record SessionPlan(PlanId Id, DateTimeOffset PlannedAt, int Minutes, Plan
 
     public static SessionPlan? Reduce(PlanStepTicked ticked, SessionPlan? current) =>
         current is null ? null : current with { Ticks = [.. current.Ticks, new(ticked.Step, ticked.TickedAt)] };
+
+    public static SessionPlan? Reduce(PlanStepTickWithdrawn withdrawn, SessionPlan? current) =>
+        current is null ? null : current with { Ticks = [.. current.Ticks.Where(tick => tick.Step != withdrawn.Step)] };
 
     public static SessionPlan? Reduce(SessionPlanClosed closed, SessionPlan? current) =>
         current is null ? null : current with { ClosedAt = closed.ClosedAt };
