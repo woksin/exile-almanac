@@ -1,3 +1,4 @@
+import { MarksBetween } from './MarksBetween';
 import { useState } from 'react';
 import { NothingRecorded } from '../../Journal/LogFile/NothingRecorded';
 import { formatDate, plural } from '../../Ui/format';
@@ -64,7 +65,7 @@ export const LookBackPage = () => {
             <QueryView result={looked} empty={recent || league
                 ? <Notice title='Nothing was played since that day'>Choose an earlier day, or empty the fields.</Notice>
                 : <NothingRecorded />}>
-                {([look]) => <Compared look={look} leagueChosen={league !== ''} />}
+                {([look]) => <><MarksBetween from={look.earlierFrom} /><Compared look={look} leagueChosen={league !== ''} /></>}
             </QueryView>
         </Page>
     );

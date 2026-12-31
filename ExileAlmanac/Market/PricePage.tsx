@@ -1,3 +1,4 @@
+import { MarksSection } from '../Journal/Markers/MarksSection';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { Guid } from '@cratis/fundamentals';
@@ -73,6 +74,7 @@ export const PricePage = () => {
                         </Figures>
                         <Section title='Day by day' note='The last price of each day.'><TimeChart points={known.daily.map(point => ({ at: point.at, value: point.divine }))} format={money.format} label={`Daily price of ${known.name}`} /></Section>
                         {known.recent.length > 1 && <Section title='Latest moves'><TimeChart stepped height={200} points={known.recent.map(point => ({ at: point.at, value: point.divine }))} format={money.format} label={`Latest moves of ${known.name}`} /></Section>}
+                        <MarksSection />
                         <WatchList money={money} itemId={itemId} />
                         <div className='columns'>
                             <Section title='Wait for a price'><WatchForm item={known} league={league} money={money} /></Section>

@@ -326,3 +326,7 @@ pre code { padding: 0; background: none; }
 .guess-week { display: inline-flex; align-items: center; gap: 0.5rem; }
 .guess-misses li { border-top: 1px solid var(--rule); padding-top: 0.5rem; }
 .guess-source { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; margin-top: 1.5rem; }
+
+.mark-words { position: relative; height: 1.3rem; overflow: visible; }
+.mark-words > span { position: absolute; bottom: 0; white-space: nowrap; font-size: 0.8rem; color: var(--brass); }
+.mark-list { margin: 0.5rem 0 0; padding-left: 1.5rem; font-size: 0.9rem; overflow-wrap: anywhere; }

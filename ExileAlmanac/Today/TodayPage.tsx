@@ -1,3 +1,4 @@
+import { MarksSection } from '../Journal/Markers/MarksSection';
 import { Link } from 'react-router-dom';
 import { DeadlyAreas } from '../Journal/Deaths/Listing/Listing';
 import { NothingRecorded } from '../Journal/LogFile/NothingRecorded';
@@ -45,6 +46,7 @@ export const TodayPage = () => {
                             <Section title='When you played' note={<Link to='/sessions'>All sessions</Link>}>
                                 <QueryView result={ribbons} empty={null}>{data => <DayChart ribbons={data} days={14} />}</QueryView>
                             </Section>
+                            <MarksSection />
                             <LookBackLine />
                             <SavingLine />
                             <OnThisDaySection />

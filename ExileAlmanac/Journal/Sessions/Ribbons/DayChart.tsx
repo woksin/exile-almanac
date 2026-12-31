@@ -5,6 +5,7 @@ import { AreaKind as Kinds } from '../../Areas/AreaKind';
 import { areaKinds } from '../../../Ui/areaKinds';
 import { formatDate, formatDuration, formatTime, plural } from '../../../Ui/format';
 import { useWidth } from '../../../Ui/useWidth';
+import { dayKey, MarkList, numberOf, useMarkers } from '../../../Ui/marks';
 import type { PlayRibbon } from './Ribbons';
 
 const day = 86400;
@@ -56,6 +57,11 @@ const describe = ({ ribbon }: Piece) => {
 export const DayChart = ({ ribbons, days = 14 }: { ribbons: PlayRibbon[]; days?: number }) => {
     const navigate = useNavigate();
     const rows = useMemo(() => toDays(ribbons, days), [ribbons, days]);
+    const markers = useMarkers();
+    const oldest = rows.length > 0 ? dayKey(rows[rows.length - 1].date) : '';
+    const shown = oldest ? markers.filter(marker => marker.day >= oldest && marker.day <= dayKey(new Date())) : [];
+    // Rows are only days with play, so a mark sits on the first day played on or after it.
+    const rowOf = (day: string) => rows.reduce((found, entry, index) => dayKey(entry.date) >= day ? index : found, -1);
     const [frame, frameWidth] = useWidth<HTMLDivElement>(1000);
     const width = Math.max(320, frameWidth);
     const pieces = rows.flatMap(entry => entry.pieces);
@@ -98,8 +104,21 @@ export const DayChart = ({ ribbons, days = 14 }: { ribbons: PlayRibbon[]; days?:
                             </g>
                         );
                     })}
+                    {rows.map((entry, index) => {
+                        const here = shown.flatMap((marker, position) => rowOf(marker.day) === index ? [position] : []);
+                        if (here.length === 0) return null;
+                        const y = top + index * row;
+                        return (
+                            <g key={`mark-${entry.date.getTime()}`}>
+                                <title>{here.map(position => shown[position].what).join(', ')}</title>
+                                <line x1={left - 3} x2={left - 3} y1={y} y2={y + row - 1} stroke='var(--brass)' strokeWidth={1} />
+                                <text x={left - 6} y={y + 11} fontSize={11} textAnchor='end' style={{ fill: 'var(--brass)' }}>{numberOf(here)}</text>
+                            </g>
+                        );
+                    })}
                 </svg>
             </div>
+            <MarkList markers={shown} />
             <div className='legend' style={{ marginTop: '0.75rem' }}>
                 {kinds.map(kind => <span key={kind} className='kind' style={{ '--kind': areaKinds[kind].color } as React.CSSProperties}>{areaKinds[kind].label}</span>)}
                 <span className='death-mark'>Death</span>

@@ -40,6 +40,9 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 | Find | Ctrl+K (Cmd+K), `/` or the Find button: go to a page, a character, a map, a priced good, a notebook item or a session by its date. |
 | Keeping | Export everything, restore player history into a new almanac, or see how to start over. |
 
+- **Marked days.** Mark a patch, a new controller or a holiday, and see it on the charts over time. Look back says when one lies inside the play it compares.
+- **What it could not read.** Keeping lists item lines the almanac does not understand, as text you can copy into a bug report.
+
 | | |
 | --- | --- |
 | ![Prices: what rose and fell since yesterday, and the price board](docs/screenshots/prices.png) | ![Maps: how long each map took, and where you died](docs/screenshots/maps.png) |
