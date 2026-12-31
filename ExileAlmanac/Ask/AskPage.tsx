@@ -53,7 +53,7 @@ export const AskPage = () => {
                     <Snippet label='Copy VS Code config' text={vsCode} />
                 </Section>
                 <Section title='What your assistant can read'>
-                    <p>It can read session and week debriefs, claimed characters, deaths, maps, item prices, counted vault worth and recorded sales. It cannot edit the almanac, control the game, or read arbitrary files through this bridge.</p>
+                    <p>It can read session and week debriefs, a briefing since a date, claimed characters, deaths, map times and personal bests, drops and rates, session plans, build versions, gear history, crafts, the currency exchange, item prices, counted vault worth, recorded sales and your league story. It cannot edit the almanac, control the game, or read arbitrary files through this bridge.</p>
                     <p>Your assistant provider receives the tool results it uses and may keep them. Only configure a client you trust. ChatGPT’s hosted connector cannot reach this local bridge.</p>
                 </Section>
                 <Section title='Questions to try'>
@@ -61,7 +61,11 @@ export const AskPage = () => {
                         <li>What stood out last week compared with my earlier weeks? Cite the debrief.</li>
                         <li>Where did my character die most recently, and what does the log actually say?</li>
                         <li>What moved in price while I played, and which records support that?</li>
+                        <li>Is my farming strategy worth it, and have I counted enough maps to say?</li>
+                        <li>What did I change in my build or gear before I started dying more?</li>
+                        <li>What happened since last Monday?</li>
                     </ul>
+                    <p>If your assistant offers saved prompts, try “Review my last session”, “What should I do differently next week” or “Is this strategy worth it”.</p>
                 </Section>
                 <Section title='Share a debrief instead'>
                     <p>Open a recorded session or week, copy or download its Markdown, and review it before sharing. Ask your assistant to cite the links in the note.</p>

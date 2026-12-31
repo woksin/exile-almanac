@@ -33,6 +33,28 @@ static class CitedRows
         return cited;
     }
 
+    /// <summary>Adds a list inside a row, bounded like the rows themselves and saying so when it was cut.</summary>
+    internal static JsonObject With(this JsonObject row, string name, IEnumerable<JsonObject> items, Func<JsonObject, JsonNode?> map, int max = DefaultLimit)
+    {
+        var window = items.Take(max + 1).ToArray();
+        row[name] = new JsonArray([.. window.Take(max).Select(map)]);
+        if (window.Length > max)
+            row[$"{name}Truncated"] = true;
+        return row;
+    }
+
+    /// <summary>The named fields of an object inside a row, which shares the row's link.</summary>
+    internal static JsonObject? Pick(this JsonNode? node, params string[] fields)
+    {
+        if (node is not JsonObject source)
+            return null;
+        var picked = new JsonObject();
+        foreach (var field in fields)
+            if (source.TryGetPropertyValue(field, out var value))
+                picked[field] = value?.DeepClone();
+        return picked;
+    }
+
     internal static JsonObject[] Objects(this JsonNode? array) => array is JsonArray rows ? [.. rows.OfType<JsonObject>()] : [];
 
     internal static string Text(this JsonObject row, string field) => row[field] is JsonValue value && value.TryGetValue<string>(out var text) ? text : string.Empty;

@@ -7,7 +7,7 @@ namespace ExileAlmanac.Mcp;
 sealed class PlayTools(AlmanacQueries almanac)
 {
     [McpServerTool(Name = "recent_sessions", ReadOnly = true, Destructive = false, OpenWorld = false, UseStructuredContent = true)]
-    [Description("List the latest recorded sessions, with time by type of area, maps, deaths and levels. The log can only infer who was playing and does not identify a league.")]
+    [Description("List the latest sessions with time per type of area (seconds), maps, deaths and levels. The log cannot say which league was played, and who was playing is inferred.")]
     public async Task<JsonObject> RecentSessions(int limit = CitedRows.DefaultLimit, CancellationToken cancellationToken = default)
     {
         var rows = await almanac.FirstRows(Query.Sessions, limit, cancellationToken);
@@ -17,7 +17,7 @@ sealed class PlayTools(AlmanacQueries almanac)
     }
 
     [McpServerTool(Name = "characters", ReadOnly = true, Destructive = false, OpenWorld = false, UseStructuredContent = true)]
-    [Description("List player-claimed characters with levels, logged play time, maps, and deaths. Characters not claimed by the player are not listed; some visits may have been attributed by inference.")]
+    [Description("List the characters the player has claimed, with levels, play time in seconds, maps and deaths. Which visits belong to them is partly inferred.")]
     public async Task<JsonObject> Characters(int limit = CitedRows.DefaultLimit, CancellationToken cancellationToken = default)
     {
         var rows = await almanac.FirstRows(Query.Characters, limit, cancellationToken);
@@ -26,7 +26,7 @@ sealed class PlayTools(AlmanacQueries almanac)
     }
 
     [McpServerTool(Name = "deaths", ReadOnly = true, Destructive = false, OpenWorld = false, UseStructuredContent = true)]
-    [Description("List recent recorded deaths with area and character, optionally filtered by area or character. The log does not tell what killed the character.")]
+    [Description("List recent deaths with area and character, optionally filtered. The log does not say what killed the character.")]
     public async Task<JsonObject> Deaths(string? area = null, string? character = null, int limit = CitedRows.DefaultLimit, CancellationToken cancellationToken = default)
     {
         var link = almanac.Link("/deaths");
@@ -44,7 +44,7 @@ sealed class PlayTools(AlmanacQueries almanac)
     }
 
     [McpServerTool(Name = "map_runs", ReadOnly = true, Destructive = false, OpenWorld = false, UseStructuredContent = true)]
-    [Description("List recent map runs or sort shortest logged time inside first. For personal bests, compare the same map, area level and character. Time inside is not a confirmed clear and character attribution can be inferred.")]
+    [Description("List map runs, latest or shortest first, with time inside in seconds and yield in Divine Orbs. Time inside is not a confirmed clear.")]
     public async Task<JsonObject> MapRuns(
         string? map = null, string? character = null, int? areaLevel = null, bool shortestFirst = false,
         int limit = CitedRows.DefaultLimit, CancellationToken cancellationToken = default)

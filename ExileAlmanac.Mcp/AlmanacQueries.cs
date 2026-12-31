@@ -26,6 +26,12 @@ sealed class AlmanacQueries(LoopbackAddress address) : IDisposable
         return source is JsonObject row ? row.Text("league") : string.Empty;
     }
 
+    internal async Task<string> SelectedLeague(string? league, CancellationToken cancellationToken)
+    {
+        var selected = await League(league, cancellationToken);
+        return selected.Length > 0 ? selected : throw new McpException("No price league is selected. Specify a league or choose one on the almanac's price board.");
+    }
+
     internal Task<JsonObject[]> FirstRows(Query query, int limit, CancellationToken cancellationToken, params (string Name, string Value)[] arguments) =>
         Rows(query, cancellationToken, [.. arguments, ("pageSize", (CitedRows.Clamp(limit) + 1).ToString(CultureInfo.InvariantCulture))]);
 
@@ -84,4 +90,17 @@ sealed record Query
     internal static readonly Query PriceHistory = new("market/prices/listing/history-of-item");
     internal static readonly Query Worth = new("vault/worth/listing/worth-in-league");
     internal static readonly Query Sales = new("vault/sales/listing/sales-in-league");
+    internal static readonly Query BuildSteps = new("builds/comparing/steps-of-character");
+    internal static readonly Query Gear = new("gear/worn/gear-of-my-characters");
+    internal static readonly Query DropRates = new("atlas/drops/rates/rates-per-map");
+    internal static readonly Query Plans = new("journal/plans/listing/all-plans");
+    internal static readonly Query Crafts = new("workbench/crafts/listing/crafts-in-league");
+    internal static readonly Query CraftPlans = new("workbench/crafts/plans/plans-in-league");
+    internal static readonly Query BusyItems = new("market/exchange/busiest/busiest-items");
+    internal static readonly Query Loops = new("market/exchange/looping/loops-above-one");
+    internal static readonly Query ItemTrade = new("market/exchange/trading/trade-of-item");
+    internal static readonly Query MapPace = new("atlas/bests/pace/pace-per-map");
+    internal static readonly Query Splits = new("campaign/splits/splits-per-character");
+    internal static readonly Query SinceLastHere = new("today/since-last-here/since-last-here");
+    internal static readonly Query Story = new("recap/story/story-of-league");
 }
