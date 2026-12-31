@@ -9,7 +9,7 @@ namespace ExileAlmanac.Mcp;
 sealed class DebriefTools(AlmanacQueries almanac)
 {
     [McpServerTool(Name = "session_debrief", ReadOnly = true, Destructive = false, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Get a session's ordered visits, differences from the player's own history and estimated price moves for counted items. Character attribution can be uncertain. The league parameter only selects the price source.")]
+    [Description("A session's visits in order, how it differed from the player's own history (seconds) and price moves in Divine Orbs for counted items. The league only selects prices.")]
     public async Task<JsonObject> SessionDebrief(
         [Description("Session ID from recent_sessions, or from a Sessions link.")] string sessionId,
         string? league = null, int limit = CitedRows.DefaultLimit, CancellationToken cancellationToken = default)
@@ -23,7 +23,7 @@ sealed class DebriefTools(AlmanacQueries almanac)
     }
 
     [McpServerTool(Name = "week_debrief", ReadOnly = true, Destructive = false, OpenWorld = false, UseStructuredContent = true)]
-    [Description("Get a week's sessions in play order, differences from the player's own history and counted-item price moves. Defaults to the latest week with play. Weeks start Monday locally; the log does not identify the played league.")]
+    [Description("A week's sessions, how it differed from the player's own history (seconds) and price moves in Divine Orbs. Weeks start on Monday; the latest week with play is the default.")]
     public async Task<JsonObject> WeekDebrief(
         [Description("The week's Monday (YYYY-MM-DD). Omit for the latest recorded week.")] string? weekId = null,
         string? league = null, int limit = CitedRows.DefaultLimit, CancellationToken cancellationToken = default)
