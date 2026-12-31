@@ -36,6 +36,7 @@ export const navigation: NavigationGroup[] = [
     { title: 'Over time', items: [
         { path: '/look-back', label: 'Look back' },
         { path: '/league', label: 'Your league' },
+        { path: '/then-and-now', label: 'Then and now' },
         { path: '/capsules', label: 'Time capsules' },
         { path: '/weeks', label: 'Weeks' },
         { path: '/hindsight', label: 'Hindsight' },

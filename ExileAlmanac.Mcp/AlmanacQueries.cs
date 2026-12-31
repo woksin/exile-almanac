@@ -105,4 +105,5 @@ sealed record Query
     internal static readonly Query Splits = new("campaign/splits/splits-per-character");
     internal static readonly Query SinceLastHere = new("today/since-last-here/since-last-here");
     internal static readonly Query Story = new("recap/story/story-of-league");
+    internal static readonly Query TwoStarts = new("recap/then-and-now/side-by-side");
 }

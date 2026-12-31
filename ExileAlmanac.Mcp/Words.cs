@@ -30,4 +30,6 @@ static class Words
             row[field] = names[number];
         return row;
     }
+    internal static readonly string[] StartKind = ["League", "Character"];
+    internal static readonly string[] StartMeasure = ["Level", "Maps", "Deaths", "Campaign finished", "Vault worth"];
 }
