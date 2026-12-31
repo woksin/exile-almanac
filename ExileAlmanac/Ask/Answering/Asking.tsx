@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@cratis/components/Common';
 import { Section } from '../../Ui/Page';
+import { pageAddress } from '../../Layout/pageAddress';
 import { Notice } from '../../Ui/QueryView';
 import { FindModelInUse } from './ModelInUse';
 
@@ -38,7 +39,7 @@ const Answered = ({ question, reply, onNew }: { question: string; reply: Reply; 
     const lookUps = reply.lookUps ?? [];
     const copy = async () => {
         const sources = lookUps.length > 0
-            ? `From the almanac: ${lookUps.map(used => `${words(used.name)} ${window.location.origin}${used.page}`).join(', ')}`
+            ? `From the almanac: ${lookUps.map(used => `${words(used.name)} ${pageAddress(used.page)}`).join(', ')}`
             : 'Not from the almanac: no query was used.';
         try {
             await navigator.clipboard.writeText(`${question}\n\n${reply.text}\n\n${sources}`);

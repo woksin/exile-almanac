@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { Button } from '@cratis/components/Common';
 import { Guid } from '@cratis/fundamentals';
+import { pageAddress } from '../../../Layout/pageAddress';
 import { CurrentPriceSource } from '../../../Market/Leagues/Leagues';
 import { Notice, QueryView } from '../../../Ui/QueryView';
 import { Section } from '../../../Ui/Page';
@@ -13,7 +14,7 @@ import {
 
 const DebriefNote = ({ note, week }: { note: PlayDebrief; week: boolean }) => {
     const [message, setMessage] = useState('');
-    const source = () => new URL(week ? `/weeks#week-${note.id}` : sessionPath(note.id), window.location.origin).href;
+    const source = () => pageAddress(week ? `/weeks#week-${note.id}` : sessionPath(note.id));
     const markdown = () => asMarkdown(note, week, source());
     const copy = async () => {
         try {

@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { AreaKind } from '../../Areas/AreaKind';
 import { AreaKind as Kinds } from '../../Areas/AreaKind';
+import { pageAddress } from '../../../Layout/pageAddress';
 import { areaKinds } from '../../../Ui/areaKinds';
 import { formatDate, formatDuration, formatTime, plural } from '../../../Ui/format';
 import { useWidth } from '../../../Ui/useWidth';
@@ -88,7 +89,7 @@ export const DayChart = ({ ribbons, days = 14 }: { ribbons: PlayRibbon[]; days?:
                                 <line x1={0} x2={width} y1={y + row - 1} y2={y + row - 1} stroke='var(--rule)' />
                                 <text x={0} y={y + 17} fontSize={13}>{formatDate(entry.date)}</text>
                                 {entry.pieces.map(piece => (
-                                    <a key={piece.key} href={`/sessions/${piece.ribbon.id}`} aria-label={describe(piece)}
+                                    <a key={piece.key} href={pageAddress(`/sessions/${piece.ribbon.id}`)} aria-label={describe(piece)}
                                         onClick={event => { if (event.metaKey || event.ctrlKey) return; event.preventDefault(); navigate(`/sessions/${piece.ribbon.id}`); }}>
                                         <title>{describe(piece)}</title>
                                         <rect x={x(piece.from)} y={y + 4} width={Math.max(3, x(piece.to) - x(piece.from))} height={row - 9} fill='var(--ink-3)' />

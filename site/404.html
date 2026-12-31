@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found | Exile Almanac</title>
+<link rel="stylesheet" href="/exile-almanac/site.css">
+<script>
+// The demo's pages exist only inside the demo, so a reload there lands here and is sent on.
+const demo = '/exile-almanac/demo/';
+if (location.pathname.startsWith(demo) && !/^(data|assets)\//.test(location.pathname.slice(demo.length)))
+    location.replace(`${demo}?page=${encodeURIComponent(location.pathname.slice(demo.length) + location.search + location.hash)}`);
+</script>
+</head>
+<body>
+<main><section class="run"><h1>There is no page here</h1><p><a href="/exile-almanac/">Go to Exile Almanac</a></p></section></main>
+</body>
+</html>

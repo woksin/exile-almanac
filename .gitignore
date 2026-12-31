@@ -68,3 +68,6 @@ chronicle-data/
 # Agent scratch
 .ai-work/
 site/screenshots
+
+# The demo in the browser is built when the website is published
+site/demo/

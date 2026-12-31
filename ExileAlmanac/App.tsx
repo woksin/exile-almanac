@@ -51,7 +51,7 @@ rememberVisits();
 
 const App = () => (
     <DialogComponents confirmation={ConfirmationDialog} busyIndicator={BusyIndicatorDialog}>
-        <BrowserRouter>
+        <BrowserRouter basename={import.meta.env.BASE_URL}>
             <Routes>
                 <Route path='/now' element={<NowPage />} />
                 <Route element={<AppShell />}>
