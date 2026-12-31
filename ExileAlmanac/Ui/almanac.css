@@ -161,7 +161,7 @@ svg text { font-family: var(--text); fill: var(--chalk-2); font-variant-numeric:
 svg.chart { display: block; width: 100%; height: auto; overflow: visible; }
 
 @media (max-width: 860px) {
-    .shell { grid-template-columns: minmax(0, 1fr); }
+    .shell { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
     .rail { position: static; height: auto; padding: 0; gap: 0; border-right: 0; border-bottom: 1px solid var(--rule); }
     .rail-bar { flex-direction: row; align-items: center; gap: 0.5rem; padding: 0.6rem 0.75rem; }
     .rail-name { margin-right: auto; white-space: nowrap; font-size: 1.3rem; }
@@ -272,6 +272,7 @@ pre code { padding: 0; background: none; }
 .boss-mark .sign { flex: 0 0 1.2rem; line-height: 1.2rem; text-align: center; font-size: 0.9rem; color: var(--vermilion); }
 .boss-mark.won .sign { color: var(--brass); }
 /* The passive tree */
+.plan-head { margin: 1.75rem 0 0.6rem; }
 .tree-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(12rem, 17rem); gap: 1rem 1.5rem; margin: 0.8rem 0; }
 .tree-view { position: relative; overflow: hidden; height: min(38rem, 70vh); border: 1px solid var(--rule-strong); }
 .tree-view canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }

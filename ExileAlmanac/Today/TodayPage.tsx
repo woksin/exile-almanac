@@ -45,9 +45,9 @@ export const TodayPage = () => {
                             </Section>
                             <Section title='When you played' note={<Link to='/sessions'>All sessions</Link>}>
                                 <QueryView result={ribbons} empty={null}>{data => <DayChart ribbons={data} days={14} />}</QueryView>
+                                <LookBackLine />
+                                <MarksSection />
                             </Section>
-                            <MarksSection />
-                            <LookBackLine />
                             <SavingLine />
                             <OnThisDaySection />
                             {deadly.data?.length > 0 && (

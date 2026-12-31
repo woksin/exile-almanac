@@ -35,11 +35,8 @@ export const KeptPlans = ({ character, onOpen }: { character: string; onOpen: (p
     const [plans] = PlansOfCharacter.use({ character });
     const [progress] = ProgressOfCharacter.use({ character });
     return (
-        <>
-            <h3>Kept plans</h3>
-            <QueryView result={plans} empty={<p className='quiet'>None yet. Pick passives below, then keep the plan under a name.</p>}>
-                {all => <ul className='plain-list'>{all.map(plan => <Kept key={String(plan.id)} plan={plan} progress={progress.data.find(one => String(one.id) === String(plan.id))} onOpen={onOpen} />)}</ul>}
-            </QueryView>
-        </>
+        <QueryView result={plans} empty={null}>
+            {all => <><h3 className='plan-head'>Kept plans</h3><ul className='plain-list'>{all.map(plan => <Kept key={String(plan.id)} plan={plan} progress={progress.data.find(one => String(one.id) === String(plan.id))} onOpen={onOpen} />)}</ul></>}
+        </QueryView>
     );
 };

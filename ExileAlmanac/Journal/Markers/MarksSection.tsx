@@ -4,7 +4,6 @@ import { Button } from '@cratis/components/Common';
 import { formatDate } from '../../Ui/format';
 import { failure } from '../../Ui/failure';
 import { dayKey, dayStart, useMarkers } from '../../Ui/marks';
-import { Section } from '../../Ui/Page';
 import { MarkDay } from './Marking/Marking';
 import { WithdrawDayMark } from './Withdrawing/Withdrawing';
 
@@ -24,7 +23,9 @@ export const MarksSection = () => {
         if (result.isSuccess) setWhat('');
     };
     return (
-        <Section title='Mark a day' note='A patch, a new controller, a holiday: anything that may explain why your numbers move.'>
+        <details style={{ marginTop: '0.75rem' }}>
+            <summary>Mark a day that may explain why your numbers move</summary>
+            <p className='quiet' style={{ margin: '0.75rem 0' }}>A patch, a new controller, a holiday. It shows as a line on every chart over time.</p>
             <form className='bar' onSubmit={event => void save(event)}>
                 <div className='field'><label htmlFor='mark-day'>Day</label><input id='mark-day' className='plain' type='date' required value={day} onChange={event => setDay(event.target.value)} /></div>
                 <div className='field' style={{ flex: '1 1 16rem' }}><label htmlFor='mark-what'>What happened</label><input id='mark-what' className='plain' required maxLength={80} value={what} onChange={event => setWhat(event.target.value)} /></div>
@@ -45,6 +46,6 @@ export const MarksSection = () => {
                 </details>
             )}
             <p className='quiet'>A league start is added on its own when the almanac saw trade begin. It is worked out from the prices, not an announced date, and leagues older than the almanac’s first look are not marked.</p>
-        </Section>
+        </details>
     );
 };

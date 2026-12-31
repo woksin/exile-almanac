@@ -123,10 +123,10 @@ export const Planner = ({ character, tree, versions, from }: PlannerProps) => {
                         <li key={node.id}><button type='button' className='tree-pick' onClick={() => { pick(node); canvas.current?.show(node); }}>{node.name}</button></li>))}</ul></details>
                 </div>
             </div>
-            <h3>Which is worth its points?</h3>
+            <h3 className='plan-head'>Which is worth its points?</h3>
             <FindPassives reachable={reachable} wanted={wants} onWant={want} onShow={node => { setSelected(node); canvas.current?.show(node); }} />
-            {(added.length > 0 || lost.length > 0) && <><h3>What it adds up to</h3><PlanTotals added={added} dropped={lost} /></>}
-            <h3>Keep the plan</h3>
+            {(added.length > 0 || lost.length > 0) && <><h3 className='plan-head'>What it adds up to</h3><PlanTotals added={added} dropped={lost} /></>}
+            <h3 className='plan-head'>Keep the plan</h3>
             <KeepForm disabled={searching || failed || (added.length === 0 && dropped.length === 0)} plan={{
                 character, class: grown.class, ascendancy: grown.ascendancy, level: grown.level, wanted, dropped, taken: grown.passives,
                 planned: added.map(node => ({ id: node.id, otherId: node.otherId }))
