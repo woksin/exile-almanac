@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { DialogComponents } from '@cratis/arc.react/dialogs';
 import { BusyIndicatorDialog, ConfirmationDialog } from '@cratis/components/Dialogs';
 import { AtlasPage } from './Atlas/AtlasPage';
+import { BuildsPage } from './Builds/BuildsPage';
 import { CampaignPage } from './Campaign/CampaignPage';
 import { CharacterPage } from './Journal/Characters/CharacterPage';
 import { CharactersPage } from './Journal/Characters/CharactersPage';
@@ -42,6 +43,7 @@ const App = () => (
                     <Route path='/sales' element={<SalesPage />} />
                     <Route path='/maps' element={<AtlasPage />} />
                     <Route path='/campaign' element={<CampaignPage />} />
+                    <Route path='/builds' element={<BuildsPage />} />
                     <Route path='/crafts' element={<CraftsPage />} />
                     <Route path='/searches' element={<SearchesPage />} />
                     <Route path='/filter' element={<FilterPage />} />
