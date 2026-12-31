@@ -1,3 +1,4 @@
+using ExileAlmanac.Atlas.Bests;
 using ExileAlmanac.Atlas.Runs.Listing;
 using ExileAlmanac.Journal.Sessions.Debrief;
 
@@ -23,6 +24,6 @@ public class when_play_differs_from_the_players_own_history : Specification
     static MapRun Run(int day, int seconds, int level = 70, string character = "Wayfarer")
     {
         var at = _start.AddDays(day);
-        return new($"map:{day}", "MapDemo", "Demo Map", level, character, at, at.AddSeconds(seconds), seconds, 1, 0, 0, Guid.Empty, "", false, 0, "");
+        return new($"map:{day}", "MapDemo", "Demo Map", level, character, at, at.AddSeconds(seconds), seconds, 1, 0, 0, Guid.Empty, "", false, 0, "", TimeStanding.Counts);
     }
 }
