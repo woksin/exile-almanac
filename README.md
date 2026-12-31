@@ -14,7 +14,7 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 | Session plan | Say how long you have and what you want to do, and see whether it fits, judged by your own earlier maps and levels. The log ticks off what it can prove. |
 | Characters, Campaign | Level against time played, act and area times split against your own earlier characters, and permanent rewards one got and another did not. |
 | Levelling guide | Your current character against one you played before, in the order that one went: when it got to each area, at what level, and what it took that this one has not. Notes you write on an area come back when any character enters it. |
-| Builds | Versions of a character's build from Path of Building codes: what changed in gems, items and passives, and how you played before and after. Download any version or the full history for the in-game Build Planner. |
+| Builds | Versions of a character's build from Path of Building codes: what changed in gems, items and passives, and how you played before and after. The passive tree is drawn too, and a slider over your versions shows it grow. Download any version or the full history for the in-game Build Planner. |
 | Maps | Every map from first portal to last, with your fastest, usual and latest time in each. Name a strategy and compare maps per hour, deaths and yield. |
 | Boss fights | Every try in a boss arena, with its length, deaths and how your latest tries compare with your first. Mark the wins yourself, since the log never says who won. |
 | Drops | Log what drops while you map, with its value that day and today. After 20 logged maps it says how often each thing drops, as a range, per strategy and area. |
@@ -93,4 +93,4 @@ Events are stored in [Chronicle](https://www.cratis.io) and everything on screen
 
 ## Credits
 
-The build code format and the names of its numbers follow [Path of Building](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) (MIT). Area, item and passive names come from [RePoE](https://github.com/repoe-fork) and belong to Grinding Gear Games.
+The build code format and the names of its numbers follow [Path of Building](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) (MIT). Area, item and passive names come from [RePoE](https://github.com/repoe-fork) and belong to Grinding Gear Games. The passive tree is drawn from Grinding Gear Games' own [passive tree export](https://github.com/grindinggear/poe2-skilltree-export), patch 1.0.1, without any of its art. [docs/passive-tree.md](docs/passive-tree.md) tells how to update it.

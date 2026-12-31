@@ -268,3 +268,35 @@ pre code { padding: 0; background: none; }
 .boss-mark.won .length { background: var(--brass); }
 .boss-mark .sign { flex: 0 0 1.2rem; line-height: 1.2rem; text-align: center; font-size: 0.9rem; color: var(--vermilion); }
 .boss-mark.won .sign { color: var(--brass); }
+/* The passive tree */
+.tree-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(12rem, 17rem); gap: 1rem 1.5rem; margin: 0.8rem 0; }
+.tree-view { position: relative; overflow: hidden; height: min(38rem, 70vh); border: 1px solid var(--rule-strong); }
+.tree-view canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+.tree-view canvas:active { cursor: grabbing; }
+.tree-view canvas:focus-visible { outline: 2px solid var(--verdigris); outline-offset: -2px; }
+.tree-tip { position: absolute; top: 0; left: 0; box-sizing: border-box; width: max-content; max-width: min(20rem, calc(100% - 12px)); display: grid; gap: 0.1rem; padding: 0.5rem 0.7rem; background: var(--ink-2); border: 1px solid var(--rule-strong); line-height: 1.35; pointer-events: none; }
+.tree-tip small { color: var(--chalk-2); }
+.tree-tools { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+.tree-slider { flex: 1 1 18rem; }
+.tree-slider input { width: 100%; min-height: 2.75rem; margin: 0; accent-color: var(--verdigris); }
+.tree-list { max-height: min(38rem, 70vh); overflow-y: auto; }
+.tree-list h3 { font-size: 1.15rem; margin: 0.7rem 0 0.2rem; }
+.tree-list h3:first-child { margin-top: 0; }
+.tree-pick { font: inherit; text-align: left; width: 100%; box-sizing: border-box; padding: 0.25rem 0.6rem; color: var(--chalk); background: none; border: 0; border-left: 3px solid var(--verdigris); cursor: pointer; }
+.tree-pick.added { border-left-color: var(--brass); }
+.tree-pick.removed { border-left: 3px dashed var(--vermilion); }
+.tree-pick:hover, .tree-pick[aria-pressed='true'] { background: var(--ink-2); }
+.tree-pick:focus-visible { outline: 2px solid var(--verdigris); outline-offset: -2px; }
+.tree-pick small { color: var(--chalk-2); }
+.tree-legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1.3rem; margin-top: 0.4rem; color: var(--chalk-2); }
+.tree-legend li { display: flex; align-items: center; gap: 0.6rem; }
+.tree-legend li::before { content: ''; box-sizing: border-box; width: 0.65rem; height: 0.65rem; border-radius: 50%; background: var(--verdigris); }
+.tree-legend .added::before { background: var(--brass); outline: 1.5px solid var(--brass); outline-offset: 2px; }
+.tree-legend .removed::before { content: '×'; display: grid; place-items: center; width: 0.95rem; height: 0.95rem; background: none; border: 1.5px solid var(--vermilion); color: var(--vermilion); line-height: 1; }
+.tree-legend .match::before { background: none; border: 2px solid var(--chalk); width: 0.95rem; height: 0.95rem; }
+@media (max-width: 860px) {
+    .tree-layout { grid-template-columns: minmax(0, 1fr); }
+    .tree-view { height: min(26rem, 60vh); }
+    .tree-list { max-height: none; }
+    .tree-pick { padding-block: 0.5rem; }
+}

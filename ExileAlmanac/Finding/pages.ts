@@ -16,7 +16,6 @@ const words: Record<string, string[]> = {
     '/drops': ['loot', 'drop rate', 'luck', 'rates'],
     '/maps': ['atlas', 'runs', 'strategies'],
     '/waystones': ['map', 'modifiers', 'rules', 'avoid', 'paste'],
-    '/maps': ['atlas', 'waystones', 'runs', 'strategies'],
     '/bosses': ['pinnacle', 'boss tries', 'attempts', 'first win', 'arena'],
     '/deaths': ['died', 'rip', 'killed'],
     '/prices': ['currency', 'market', 'value', 'divine', 'exalt', 'watches'],
