@@ -122,6 +122,7 @@ export const draw = (canvas: HTMLCanvasElement, scene: Scene, view: View, size: 
     const starts = new Path2D();
     const rings = new Path2D();
     const crosses = new Path2D();
+    const loose = new Path2D();
     const matches = new Path2D();
     for (const node of scene.nodes) {
         const { x, y } = screen(node);
@@ -130,6 +131,8 @@ export const draw = (canvas: HTMLCanvasElement, scene: Scene, view: View, size: 
         if (node.kind === Kind.start) addCircle(starts, x, y, radius);
         else addShape(dots[node.state], node, x, y, radius);
         if (node.state === 'added') addCircle(rings, x, y, radius * 1.3 + 2.5);
+        if (node.wanted) addCircle(rings, x, y, radius * 1.3 + 6.5);
+        if (node.loose) addCircle(loose, x, y, radius * 1.3 + 3);
         if (node.state === 'removed') {
             const arm = radius * 0.9 + 1;
             crosses.moveTo(x - arm, y - arm); crosses.lineTo(x + arm, y + arm);
@@ -149,6 +152,9 @@ export const draw = (canvas: HTMLCanvasElement, scene: Scene, view: View, size: 
     stroke(dots.removed, colour.removed, 1.5);
     stroke(crosses, colour.removed, 1.5);
     stroke(rings, colour.added, 1.5);
+    context.setLineDash([3, 3]);
+    stroke(loose, colour.removed, 2);
+    context.setLineDash([]);
     stroke(matches, colour.mark, 2);
     if (marks.selected) {
         const { x, y } = screen(marks.selected);

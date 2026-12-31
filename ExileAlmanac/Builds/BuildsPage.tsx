@@ -50,7 +50,7 @@ const History = ({ character }: { character: CharacterSummary }) => {
     return (
         <>
             <Section title='Save a version'><SaveForm character={character.id} /></Section>
-            <QueryView result={steps} empty={<div style={{ marginTop: '1.75rem' }}><Notice title={`No versions of ${character.id} yet`}>Paste a code above. Save a new one each time you change the build, and the almanac shows what differs and how you played on either side.</Notice></div>}>
+            <QueryView result={steps} empty={<div style={{ marginTop: '1.75rem' }}><Notice title={`No versions of ${character.id} yet`}>Paste a code above. Save a new one each time you change the build, and the almanac shows what differs and how you played on either side.</Notice><TreeSection character={character.id} /></div>}>
                 {all => (
                     <>
                         <Section title='Level and versions' note='Each numbered line is where a version began.'><VersionTimeline steps={all} curve={character.curve} until={character.lastSeenAt} /><PlayInGame character={character.id} /></Section>

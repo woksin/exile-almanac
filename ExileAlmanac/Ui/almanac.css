@@ -296,6 +296,9 @@ pre code { padding: 0; background: none; }
 .tree-legend li::before { content: ''; box-sizing: border-box; width: 0.65rem; height: 0.65rem; border-radius: 50%; background: var(--verdigris); }
 .tree-legend .added::before { background: var(--brass); outline: 1.5px solid var(--brass); outline-offset: 2px; }
 .tree-legend .removed::before { content: '×'; display: grid; place-items: center; width: 0.95rem; height: 0.95rem; background: none; border: 1.5px solid var(--vermilion); color: var(--vermilion); line-height: 1; }
+.tree-legend .loose::before { background: none; border: 2px dashed var(--vermilion); width: 0.95rem; height: 0.95rem; }
+.tree-pick > span { display: block; color: var(--chalk-2); overflow-wrap: anywhere; }
+.plan-found { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr)); gap: 0.3rem 1rem; align-items: start; margin-bottom: 0.6rem; }
 .tree-legend .match::before { background: none; border: 2px solid var(--chalk); width: 0.95rem; height: 0.95rem; }
 @media (max-width: 860px) {
     .tree-layout { grid-template-columns: minmax(0, 1fr); }

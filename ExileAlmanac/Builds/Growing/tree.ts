@@ -13,6 +13,8 @@ export interface TreeData {
     commit: string;
     classes: Record<string, { start: number; over: Replacements; ascendancies: Record<string, { id: string; over: Replacements } | undefined> } | undefined>;
     overrides: Record<string, Words | undefined>;
+    /** Passives that stay locked until others are allocated. */
+    needs: Record<string, number[] | undefined>;
     nodes: [number: number, x: number, y: number, kind: number, name: number, stats: number, ascendancy: string | 0, only: string | 0][];
     links: ([from: number, to: number] | [from: number, to: number, x: number, y: number])[];
     texts: string[];
@@ -43,6 +45,12 @@ export interface TreeNode {
     state: NodeState;
     /** The weapon set it counts for alone, or 0 for both. */
     weaponSet: number;
+    /** The number of the passive the class sees here, when that is another one, or 0. */
+    otherId: number;
+    /** In a plan: taken, but no longer joined to the rest. */
+    loose?: boolean;
+    /** In a plan: one the player is after. */
+    wanted?: boolean;
 }
 
 export interface TreeLink {
@@ -108,7 +116,7 @@ export const buildScene = (tree: TreeData, version: GrownTree, before?: GrownTre
         const weaponSet = (isTaken ? now : old).taken.get(id) ?? 0;
         if (state !== 'free' && kind !== Kind.start) scene.counts[state]++;
         if (isTaken && wasTaken && old.taken.get(id) !== weaponSet) scene.moved++;
-        const node: TreeNode = { id, x, y, kind, name: tree.texts[name], stats: tree.texts[stats].split('\n').filter(Boolean), ascendancy: !!ascendancy, state, weaponSet };
+        const node: TreeNode = { id, x, y, kind, name: tree.texts[name], stats: tree.texts[stats].split('\n').filter(Boolean), ascendancy: !!ascendancy, state, weaponSet, otherId: over[id] ?? 0 };
         scene.nodes.push(node);
         return node;
     });

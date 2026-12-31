@@ -25,6 +25,7 @@ Every event is something that happened, in the player's words. What a screen sho
 | Map run, drops | `RunDropsMissed`, `RunDropsCounted` | Drops screen |
 | Waystone rule | `WaystoneRuleAdded`, `WaystoneRuleRemoved` | Waystones screen |
 | Build version | `BuildSaved`, `BuildDiscarded` | Builds screen |
+| Tree plan | `TreePlanKept`, `TreePlanDropped` | Builds screen, with how much of the route a version saved later has taken |
 | Craft | `CraftPlanned`, `CraftPlanAbandoned`, `CraftStarted`, `CraftBaseChosen`, `CraftMaterialSpent`, `CraftFinished` | Crafts screen |
 | Notebook item | `ItemKept`, `ItemNoted`, `ItemOriginCorrected`, `KeptItemDiscarded`, `ItemPutOn`, `ItemTakenOff` | Notebook and Gear screens |
 | Resistances (character name) | `PanelResistancesNoted`, `ResistanceSourcesNoted` | Gear screen |
