@@ -22,7 +22,7 @@ public partial record WaystoneLine(string Text, string Pattern, double? Value)
     /// <summary>Writes a text with # for every number.</summary>
     /// <param name="text">The text.</param>
     /// <returns>The pattern, with single spaces.</returns>
-    public static string PatternOf(string text) => Number().Replace(Spaces().Replace(text.Trim(), " "), "#");
+    public static string PatternOf(string text) => NumberOrMark().Replace(Spaces().Replace(text.Trim(), " "), "#");
 
     // With advanced descriptions on, the game writes what could have been rolled after the number: 25(20-25)%.
     [GeneratedRegex(@"(?<=\d)\(-?\d+(?:[.,]\d+)?[-\u2013]-?\d+(?:[.,]\d+)?\)")]
@@ -33,6 +33,11 @@ public partial record WaystoneLine(string Text, string Pattern, double? Value)
     private static partial Regex Remark();
 
     // A sign belongs to the number, but not the dash of a range such as 5-10.
+    // A # the player typed for a number counts too, so +#% is the same as #%.
+    [GeneratedRegex(@"(?:(?<![\w)%])[-+])?(?:\d+(?:[.,]\d+)?|#)")]
+    private static partial Regex NumberOrMark();
+
+    // The same, for lines from the game.
     [GeneratedRegex(@"(?:(?<![\w)%])[-+])?\d+(?:[.,]\d+)?")]
     private static partial Regex Number();
 
