@@ -19,6 +19,16 @@ public record PlayDebrief(
 {
     /// <summary>Debriefs one session. The chosen league is used only for vault prices.</summary>
     public static ISubject<IEnumerable<PlayDebrief>> DebriefForSession(Guid sessionId, string league, IReadModels models) =>
+        DebriefFromHistory.ForSession(models, sessionId, league);
+
+    /// <summary>Debriefs one local Monday-to-Sunday week, using its Monday as the id.</summary>
+    public static ISubject<IEnumerable<PlayDebrief>> DebriefForWeek(string weekId, string league, IReadModels models, TimeProvider clock) =>
+        DebriefFromHistory.ForWeek(models, clock, weekId, league);
+}
+
+static class DebriefFromHistory
+{
+    internal static ISubject<IEnumerable<PlayDebrief>> ForSession(IReadModels models, Guid sessionId, string league) =>
         Observe(models, league, history =>
         {
             var sessions = history.Log.Visits.ToLookup(visit => visit.SessionId.Value);
@@ -32,8 +42,7 @@ public record PlayDebrief(
             return [Build(new(sessionId.ToString(), date, current, IsPartial: open.Contains(sessionId)), finished, history)];
         });
 
-    /// <summary>Debriefs one local Monday-to-Sunday week, using its Monday as the id.</summary>
-    public static ISubject<IEnumerable<PlayDebrief>> DebriefForWeek(string weekId, string league, IReadModels models, TimeProvider clock) =>
+    internal static ISubject<IEnumerable<PlayDebrief>> ForWeek(IReadModels models, TimeProvider clock, string weekId, string league) =>
         Observe(models, league, history =>
         {
             if (!DateOnly.TryParseExact(weekId, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date) || date.DayOfWeek != DayOfWeek.Monday)
@@ -67,14 +76,24 @@ public record PlayDebrief(
         DebriefEntry[] entries = period.IsWeek
             ? [.. current.GroupBy(visit => visit.SessionId.Value).Select(SessionEntry)]
             : [.. current.Select(VisitEntry)];
-        var finishedVisits = history.Log.Visits.Where(visit => !history.Log.OpenSessions.Contains(visit.SessionId.Value));
-        var runs = MapRun.Build([.. finishedVisits], [], []);
+        var runs = IdentifiedRuns(history.Log);
         return new(
             period.Id, period.Date, history.League, [.. current.Select(visit => visit.Character).Where(name => name.Length > 0).Distinct(StringComparer.Ordinal)],
             current.Any(visit => visit.CharacterAssumed || visit.Character.Length == 0), totals.Seconds, MapRun.Build(current, [], []).Count(), totals.Deaths,
             entries, PlayComparison.Find(totals, period.IsPartial ? [] : prior, runs, history.Log.Visits, window),
             prior.Length >= PlayComparison.MinimumSample, period.IsPartial, HeldPriceMove.During(current, history.Prices, history.Counts));
     }
+
+    static IEnumerable<MapRun> IdentifiedRuns(DebriefLog log)
+    {
+        // Exclude entire runs: dropping only incomplete or assumed visits would invent a faster time.
+        var uncertain = log.Visits.Where(visit => !UsesIdentifiedPlay(visit, log.OpenSessions)).ToArray();
+        var uncertainRuns = MapRun.Build(uncertain, [], []).Select(run => run.Id).ToHashSet(StringComparer.Ordinal);
+        return MapRun.Build(log.Visits, [], []).Where(run => !uncertainRuns.Contains(run.Id));
+    }
+
+    static bool UsesIdentifiedPlay(Visit visit, HashSet<Guid> openSessions) =>
+        !openSessions.Contains(visit.SessionId.Value) && !visit.CharacterAssumed && visit.Character.Length > 0;
 
     static DebriefEntry VisitEntry(Visit visit) => new(
         visit.SessionId.Value, visit.EnteredAt, visit.Area.Name, (int)visit.Duration.TotalSeconds,
