@@ -158,7 +158,7 @@ public record LeagueStory(
         if (league == Latest)
             league = LatestOf(ledgers, sales, crafts, prices);
 
-        MapRun[] runs = [.. MapRun.Build(visits, [], [])];
+        MapRun[] runs = [.. MapRun.Build(visits, [], [], [])];
         Visit[] outside = [.. visits.Where(visit => visit.Area.Kind is not (AreaKind.Town or AreaKind.Hideout))];
         var from = visits[0].EnteredAt;
         var days = DaysOf(visits, runs);

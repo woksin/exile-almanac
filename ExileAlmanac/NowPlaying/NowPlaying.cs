@@ -44,7 +44,7 @@ public record SecondScreen(
 
         var last = visits[^1];
         Visit[] session = [.. visits.Where(visit => visit.SessionId == last.SessionId)];
-        MapRun[] same = last.Area.Kind == AreaKind.Map ? [.. MapRun.Build(visits, [], []).Where(run => run.AreaCode == last.Area.Code)] : [];
+        MapRun[] same = last.Area.Kind == AreaKind.Map ? [.. MapRun.Build(visits, [], [], []).Where(run => run.AreaCode == last.Area.Code)] : [];
         var current = same.FirstOrDefault(run => run.EndedAt == last.LeftAt);
         int[] earlier = [.. same.Where(run => run != current && run.Seconds >= ShortestRun).Select(run => run.Seconds).Order()];
         return
@@ -52,7 +52,7 @@ public record SecondScreen(
             new(
                 last.SessionId, all.First(candidate => candidate.Id == last.SessionId).EndedAt is null, session[0].EnteredAt, last.LeftAt,
                 last.Area.Name, last.Area.Kind, last.AreaLevel, last.EnteredAt, current is null ? 0 : Math.Max(0, current.Seconds - (int)last.Duration.TotalSeconds),
-                MapRun.Build(session, [], []).Count(), session.Sum(visit => visit.Deaths.Length),
+                MapRun.Build(session, [], [], []).Count(), session.Sum(visit => visit.Deaths.Length),
                 earlier.FirstOrDefault(), earlier.Length == 0 ? 0 : earlier[earlier.Length / 2], earlier.Length)
         ];
     }

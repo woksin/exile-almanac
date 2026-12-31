@@ -55,7 +55,7 @@ public record DayBack(DaysAgo Id, DateTimeOffset Day, int Seconds, int Maps, int
         Visit[] played = [.. visits.Where(visit => visit.EnteredAt.ToLocalTime().Date == day)];
         var top = played.SelectMany(visit => visit.Levels.Select(level => (level.Level, visit.Character))).OrderByDescending(level => level.Level).FirstOrDefault();
         return new(
-            ago, new(day), (int)played.Sum(visit => visit.Duration.TotalSeconds), MapRun.Build(played, [], []).Count(), played.Sum(visit => visit.Deaths.Length),
+            ago, new(day), (int)played.Sum(visit => visit.Duration.TotalSeconds), MapRun.Build(played, [], [], []).Count(), played.Sum(visit => visit.Deaths.Length),
             top.Level, top.Character ?? string.Empty,
             [.. visits.Where(visit => visit.Area.Kind is not (AreaKind.Hideout or AreaKind.Unknown)).DistinctBy(visit => visit.Area.Code)
                 .Where(visit => visit.EnteredAt.ToLocalTime().Date == day).Select(visit => visit.Area.Name)],

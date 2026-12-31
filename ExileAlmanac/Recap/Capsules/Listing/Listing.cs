@@ -60,7 +60,7 @@ public record Moment(DateTimeOffset At, string Character, int Level, int PlayedS
         return new(
             at, character, LevelOf(before, character, at),
             (int)before.Sum(visit => ((visit.LeftAt < at ? visit.LeftAt : at) - visit.EnteredAt).TotalSeconds),
-            MapRun.Build(before, [], []).Count(), before.Sum(visit => visit.Deaths.Count(death => death <= at)),
+            MapRun.Build(before, [], [], []).Count(), before.Sum(visit => visit.Deaths.Count(death => death <= at)),
             Quotes.At(Quotes.History(lists, about.League, Goods.Divine), at),
             about.ItemId.Length > 0 ? Quotes.At(Quotes.History(lists, about.League, about.ItemId), at) : 0,
             counted?.Items.Sum(item => item.Count * item.DivineEach) ?? 0);

@@ -66,27 +66,24 @@ export const drawLengths = (values: number[], tone: Tone): Picture => {
     return { shapes: [{ d: lengths[0], tone }, { d: lengths.slice(1).join(''), tone: muted }] };
 };
 
-const mostTallies = 60;
-
 /** Scratches on a wall, crossed out in fives. */
 export const drawTally = (count: number, tone: Tone): Picture => {
-    const shown = Math.min(count, mostTallies);
-    const groups = Math.ceil(shown / 5);
-    const columns = groups <= 3 ? groups : groups <= 8 ? 4 : 5;
+    const groups = Math.ceil(count / 5);
+    const columns = groups <= 3 ? groups : Math.max(4, Math.ceil(Math.sqrt(groups * 1.4)));
     const rows = Math.ceil(groups / columns);
     const [width, height] = [pictureWidth / columns, Math.min(pictureHeight / rows, 230)];
     const top = (pictureHeight - height * rows) / 2;
-    const marks = Array.from({ length: shown }, (_, index) => {
+    const marks = Array.from({ length: count }, (_, index) => {
         const group = Math.floor(index / 5);
         const left = (group % columns) * width + width * 0.08;
         const upper = top + Math.floor(group / columns) * height + height * 0.12;
-        const lean = ((index * 7) % 5 - 2) * 1.8;
+        const lean = ((index * 7) % 5 - 2) * width * 0.012;
         const place = index % 5;
         return place === 4
             ? `M${at(left - width * 0.02)} ${at(upper + height * 0.58 + lean)}L${at(left + width * 0.76)} ${at(upper + height * 0.14 - lean)}`
             : `M${at(left + width * (0.08 + place * 0.18) + lean)} ${at(upper)}L${at(left + width * (0.08 + place * 0.18) - lean)} ${at(upper + height * 0.74)}`;
     });
-    return { shapes: [{ d: marks.join(''), tone, stroke: 8 }] };
+    return { shapes: [{ d: marks.join(''), tone, stroke: Math.min(8, Math.max(1, width * 0.06)) }] };
 };
 
 /** A line over time, scaled to its own range, with its highest or last point marked. */
