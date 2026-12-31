@@ -190,6 +190,17 @@ ul.offers, ul.plain-list { list-style: none; margin: 0; padding: 0; }
 .facts li { padding: 0.25rem 0; }
 .share-bar { display: flex; height: 0.7rem; margin: 0.6rem 0 0.4rem; }
 code { font-size: 0.92em; background: var(--ink-2); padding: 0.1em 0.35em; border-radius: 2px; }
+pre { margin: 0; padding: 0.8rem 1rem; overflow-x: auto; background: var(--ink-2); border-left: 3px solid var(--rule-strong); line-height: 1.45; }
+pre code { padding: 0; background: none; }
+
+/* Running text: room between paragraphs, more before a new heading */
+.prose, .ask .section { display: grid; gap: 0.75rem; justify-items: start; }
+.prose > *, .ask .section > * { max-width: 100%; box-sizing: border-box; }
+.prose > :is(p, ul, ol), .ask .section > :is(p, ul) { max-width: 72ch; }
+.prose h3 { font-size: 1.25rem; margin-top: 0.75rem; }
+.prose summary { cursor: pointer; color: var(--verdigris); }
+.ask .section > header { margin-bottom: 0; width: 100%; }
+.ask .section > pre { width: 100%; }
 
 .pivot-viewer .pv-viewport { background: var(--ink-0, transparent); }
 .pivot-viewer, .pivot-viewer button, .pivot-viewer select { font-family: inherit; }

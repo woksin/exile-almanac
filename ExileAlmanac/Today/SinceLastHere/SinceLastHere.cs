@@ -64,6 +64,7 @@ public static class Briefing
     const double SmallestChange = 0.1;
     const int ShortestPlay = 60;
     const int SalesForAUsualTime = 3;
+    const int ShortestWait = 60;
 
     /// <summary>Writes the briefing.</summary>
     /// <param name="records">What is recorded.</param>
@@ -162,7 +163,11 @@ public static class Briefing
         if (took.Length < SalesForAUsualTime)
             return [];
 
+        // Sales written down after the fact take no time, and say nothing about how long selling takes.
         var usual = took[took.Length / 2];
+        if (usual < TimeSpan.FromSeconds(ShortestWait))
+            return [];
+
         Sale[] waiting = [.. sales.Where(sale => sale.State == SaleState.Offered && now - sale.Asked[0].At > usual).OrderBy(sale => sale.Asked[0].At)];
         return waiting.Length == 0
             ? []

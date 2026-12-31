@@ -33,7 +33,7 @@ const DebriefNote = ({ note, week }: { note: PlayDebrief; week: boolean }) => {
     };
 
     return (
-        <>
+        <div className='prose'>
             <p>{totals(note)} {characters(note)}</p>
             <div className='page-actions'>
                 <Button label='Copy as Markdown' onClick={() => void copy()} />
@@ -58,7 +58,7 @@ const DebriefNote = ({ note, week }: { note: PlayDebrief; week: boolean }) => {
                 : <p>{noPriceMoves} See <Link to='/worth'>Worth</Link> to count your vault.</p>}
             <h3>Questions to think about</h3>
             <ul className='facts'>{questions(note).map(question => <li key={question}>{question}</li>)}</ul>
-        </>
+        </div>
     );
 };
 
