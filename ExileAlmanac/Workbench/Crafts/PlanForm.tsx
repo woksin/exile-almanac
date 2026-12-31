@@ -5,7 +5,7 @@ import type { PriceLine } from '../../Market/Prices/Listing/Listing';
 import type { Money } from '../../Market/units';
 import { failure } from '../../Ui/failure';
 import { PriceInput, type RealUnit } from '../../Ui/PriceInput';
-import { PlanCosts } from './PlanCosts';
+import { PlanCosts, useBuyingPrice } from './PlanCosts';
 import { PlanCraft, type StepIdea } from './Planning/Planning';
 import type { CraftPlan } from './Plans/Plans';
 
@@ -63,6 +63,7 @@ export const PlanForm = ({ id, league, prices, money, plan, onSaved }: PlanFormP
         ? plan.steps.map((step, key) => ({ key, name: step.name, perTry: String(step.perTry), fixed: step.percent <= 0, percent: textOf(step.percent), tries: textOf(step.tries) }))
         : [emptyStep(0)]);
     const [message, setMessage] = useState('');
+    const buying = useBuyingPrice(plan?.buyDivine);
     const [command] = PlanCraft.use();
     const read = steps.map(step => readStep(step, prices));
     const ready = read.filter(step => step !== undefined);
@@ -73,7 +74,7 @@ export const PlanForm = ({ id, league, prices, money, plan, onSaved }: PlanFormP
         event.preventDefault();
         if (!complete) { setMessage('One of the steps has no price or is not filled in. Choose each material from the list.'); return; }
         const ideas = ready.map(({ itemId, perTry, percent, tries }) => ({ itemId, perTry, percent, tries }));
-        const result = await Object.assign(command, { craftId: plan?.id ?? Guid.create(), league, goal, baseDivine: shape.baseDivine, stopDivine: shape.stopDivine, steps: ideas }).execute();
+        const result = await Object.assign(command, { craftId: plan?.id ?? Guid.create(), league, goal, baseDivine: shape.baseDivine, stopDivine: shape.stopDivine, steps: ideas, buyDivine: Math.max(0, money.toDivine(Number(buying.amount || 0), buying.unit)) }).execute();
         setMessage(failure(result));
         if (result.isSuccess) onSaved();
     };
@@ -95,7 +96,7 @@ export const PlanForm = ({ id, league, prices, money, plan, onSaved }: PlanFormP
                 </div>
                 {message && <p role='alert' className='bad'>{message}</p>}
             </form>
-            <PlanCosts id={id} plan={complete ? shape : undefined} money={money} />
+            <PlanCosts id={id} plan={complete ? shape : undefined} money={money} buying={buying} />
         </>
     );
 };

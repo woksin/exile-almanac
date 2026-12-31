@@ -11,8 +11,9 @@ namespace ExileAlmanac.Workbench.Crafts.Plans;
 /// <param name="StopDivine">Where the player means to stop, base included; 0 for no limit.</param>
 /// <param name="Steps">The steps, in order.</param>
 /// <param name="PlannedAt">When the plan was made.</param>
+/// <param name="BuyDivine">What the finished item costs to buy, if the player said.</param>
 [ReadModel]
-public record CraftPlan(CraftId Id, string League, string Goal, double BaseDivine, double StopDivine, PlannedStep[] Steps, DateTimeOffset PlannedAt)
+public record CraftPlan(CraftId Id, string League, string Goal, double BaseDivine, double StopDivine, PlannedStep[] Steps, DateTimeOffset PlannedAt, double? BuyDivine = null)
 {
     /// <summary>The plans in a league, the latest first.</summary>
     /// <param name="league">The league.</param>
@@ -22,7 +23,7 @@ public record CraftPlan(CraftId Id, string League, string Goal, double BaseDivin
         models.Observe<CraftPlan>().Select(plans => (IEnumerable<CraftPlan>)[.. plans.Where(plan => plan.League == league).OrderByDescending(plan => plan.PlannedAt)]).AsLiveQuery();
 
     public static CraftPlan Reduce(CraftPlanned planned, CraftPlan? current, EventContext context) =>
-        new(Guid.Parse(context.EventSourceId.Value), planned.League, planned.Goal, planned.BaseDivine, planned.StopDivine, planned.Steps, planned.PlannedAt);
+        new(Guid.Parse(context.EventSourceId.Value), planned.League, planned.Goal, planned.BaseDivine, planned.StopDivine, planned.Steps, planned.PlannedAt, planned.BuyDivine);
 
     public static CraftPlan? Reduce(CraftPlanAbandoned abandoned, CraftPlan? current) => null;
 }
