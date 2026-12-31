@@ -30,6 +30,7 @@ const words: Record<string, string[]> = {
     '/hindsight': ['regret', 'what if', 'sold too early'],
     '/explorer': ['events', 'data', 'pivot', 'charts'],
     '/log': ['client.txt', 'import', 'log file', 'settings'],
+    '/ask': ['ai', 'mcp', 'claude', 'chatgpt', 'assistant'],
     '/now': ['obs', 'overlay', 'stream', 'tablet', 'phone'],
     '/keeping': ['backup', 'export', 'delete', 'privacy']
 };
