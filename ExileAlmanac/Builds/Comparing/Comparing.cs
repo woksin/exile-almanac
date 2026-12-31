@@ -59,7 +59,7 @@ public record BuildStep(
     {
         BuildVersion[] own = [.. versions.Where(version => version.Character == character).OrderBy(version => version.UsedFrom).ThenBy(version => version.SavedAt)];
         Visit[] played = [.. visits.Where(visit => visit.Character == character)];
-        MapRun[] runs = [.. MapRun.Build(played, [], [])];
+        MapRun[] runs = [.. MapRun.Build(played, [], [], [])];
         PlayPeriod[] periods = [.. Enumerable.Range(0, own.Length + 1).Select(index => PlayPeriod.Between(
             played, runs, index == 0 ? DateTimeOffset.MinValue : own[index - 1].UsedFrom, index == own.Length ? DateTimeOffset.MaxValue : own[index].UsedFrom))];
         return [.. own.Select((version, index) => new BuildStep(

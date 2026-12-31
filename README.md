@@ -21,6 +21,10 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 | Crafts, Searches, Loot filter | The real cost of each craft, search texts tested on real items, and filter rules that follow prices. |
 | Hindsight | What you sold, kept and used in crafts, at later prices. |
 | Weeks, Explorer | Each week summed up, and every area you entered as a card to group and filter. |
+| Your league | The story so far, one idea to a card. Any card can be saved as a picture, with character names left out unless you ask for them. |
+| Time capsules | A note or prediction that stays sealed until a date, a level or a price, and then shows how things were beside how they are. |
+| Second screen | `/now` in large type for a tablet or second monitor on this machine. Add `?transparent=1` for a browser source in OBS. |
+| Keeping | Where your history lives, and everything recorded as one file. |
 
 | | |
 | --- | --- |
