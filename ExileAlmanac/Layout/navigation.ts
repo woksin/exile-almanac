@@ -32,7 +32,8 @@ export const navigation: NavigationGroup[] = [
         { path: '/capsules', label: 'Time capsules' },
         { path: '/weeks', label: 'Weeks' },
         { path: '/hindsight', label: 'Hindsight' },
-        { path: '/explorer', label: 'Explorer' }
+        { path: '/explorer', label: 'Explorer' },
+        { path: '/ask', label: 'Ask your almanac' }
     ] },
     { title: 'Setup', items: [
         { path: '/log', label: 'Game log' },

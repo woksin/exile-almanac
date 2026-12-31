@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { NothingRecorded } from '../Journal/LogFile/NothingRecorded';
+import { WeekDebrief } from '../Journal/Sessions/Debrief/DebriefPanel';
 import { useMarket } from '../Market/useMarket';
 import type { Money } from '../Market/units';
 import { areaKinds } from '../Ui/areaKinds';
@@ -41,7 +42,7 @@ const facts = (week: PlayedWeek, money: Money) => [
 
 export const RecapPage = () => {
     const [weeks] = AllWeeks.use();
-    const { money } = useMarket();
+    const { league, money } = useMarket();
     return (
         <Page title='Weeks' lead='Each week of play, told back to you.'>
             <QueryView result={weeks} empty={<NothingRecorded />}>
@@ -64,6 +65,7 @@ export const RecapPage = () => {
                                         <div className='legend'>{week.shares.filter(share => share.seconds > 0).map(share => <KindLabel key={share.kind} kind={share.kind}>{`${areaKinds[share.kind].label} ${Math.round(100 * share.seconds / Math.max(total, 1))}%`}</KindLabel>)}</div>
                                     </div>
                                 </div>
+                                <WeekDebrief id={week.id} league={league} />
                             </Section>
                         );
                     });

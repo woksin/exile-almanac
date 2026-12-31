@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router-dom';
 import { DialogComponents } from '@cratis/arc.react/dialogs';
 import { BusyIndicatorDialog, ConfirmationDialog } from '@cratis/components/Dialogs';
+import { AskPage } from './Ask/AskPage';
 import { AtlasPage } from './Atlas/AtlasPage';
 import { BuildsPage } from './Builds/BuildsPage';
 import { CampaignPage } from './Campaign/CampaignPage';
@@ -67,6 +68,7 @@ const App = () => (
                     <Route path='/filter' element={<FilterPage />} />
                     <Route path='/weeks' element={<RecapPage />} />
                     <Route path='/hindsight' element={<HindsightPage />} />
+                    <Route path='/ask' element={<AskPage />} />
                     <Route path='/explorer' element={<Suspense fallback={<main className='page'><p className='quiet' role='status'>Loading…</p></main>}><ExplorerPage /></Suspense>} />
                     <Route path='/league' element={<StoryPage />} />
                     <Route path='/capsules' element={<CapsulesPage />} />

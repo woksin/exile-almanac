@@ -20,5 +20,6 @@
     </ItemGroup>
     <ItemGroup>
         <ProjectReference Include="../ExileAlmanac/ExileAlmanac.csproj" />
+        <ProjectReference Include="../ExileAlmanac.Mcp/ExileAlmanac.Mcp.csproj" />
     </ItemGroup>
 </Project>
