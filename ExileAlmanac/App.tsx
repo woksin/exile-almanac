@@ -4,6 +4,7 @@ import { DialogComponents } from '@cratis/arc.react/dialogs';
 import { BusyIndicatorDialog, ConfirmationDialog } from '@cratis/components/Dialogs';
 import { AskPage } from './Ask/AskPage';
 import { AtlasPage } from './Atlas/AtlasPage';
+import { BossesPage } from './Atlas/Bosses/BossesPage';
 import { DropsPage } from './Atlas/Drops/DropsPage';
 import { WaystonesPage } from './Atlas/Waystones/WaystonesPage';
 import { BuildsPage } from './Builds/BuildsPage';
@@ -64,6 +65,7 @@ const App = () => (
                     <Route path='/worth' element={<WorthPage />} />
                     <Route path='/sales' element={<SalesPage />} />
                     <Route path='/maps' element={<AtlasPage />} />
+                    <Route path='/bosses' element={<BossesPage />} />
                     <Route path='/drops' element={<DropsPage />} />
                     <Route path='/waystones' element={<WaystonesPage />} />
                     <Route path='/campaign' element={<CampaignPage />} />

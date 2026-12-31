@@ -16,6 +16,7 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 | Levelling guide | Your current character against one you played before, in the order that one went: when it got to each area, at what level, and what it took that this one has not. Notes you write on an area come back when any character enters it. |
 | Builds | Versions of a character's build from Path of Building codes: what changed in gems, items and passives, and how you played before and after. Download any version or the full history for the in-game Build Planner. |
 | Maps | Every map from first portal to last, with your fastest, usual and latest time in each. Name a strategy and compare maps per hour, deaths and yield. |
+| Boss fights | Every try in a boss arena, with its length, deaths and how your latest tries compare with your first. Mark the wins yourself, since the log never says who won. |
 | Drops | Log what drops while you map, with its value that day and today. After 20 logged maps it says how often each thing drops, as a range, per strategy and area. |
 | Waystones | Paste copied waystones and see what your own rules say: what to avoid, what to look for and why. Compare several, and look up your earlier runs of the map. |
 | Deaths | What led up to each death and what the level cost, patterns measured against time played, and the causes and lessons you write down. |

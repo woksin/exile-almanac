@@ -17,6 +17,7 @@ Every event is something that happened, in the player's words. What a screen sho
 | Timed run (a map run, or a character and a campaign area) | `RunTimeCounted`, `RunTimeLeftOut` | Maps and Campaign screens |
 | Area (its code) | `AreaNoted`, `AreaNoteRemoved` | Levelling guide |
 | Death (character and time) | `DeathExplained` | Deaths screen |
+| Boss try (arena and seed) | `BossDefeated`, `BossDefeatRecordedByMistake` | Boss fights screen |
 | Strategy | `StrategyStarted`, `StrategyEnded` | Maps screen |
 | Drop log | `DropLoggingStarted`, `DropLoggingStopped` | Drops screen |
 | Drop | `DropFound`, `DropMoved`, `DropLoggedByMistake` | Drops screen |
@@ -39,6 +40,7 @@ Every event is something that happened, in the player's words. What a screen sho
 - **A map run is not an event.** The same area with the same seed is the same map, so portals are joined when reading. Only what the player adds, the yield and a note, is recorded.
 - **A plan's ticks are worked out from the log.** `PlanStepTicked` is only the player's own word; maps, levels and areas after the plan was made are read from `Timeline`. A plan covers play until it is closed, another is made, or 12 hours pass. Whether it fits is judged by play before it, so the answer does not change afterwards.
 - **`BuildSaved` holds both the meaning and the code.** What changed between versions is worked out when reading, never recorded. The code is kept so it can go back into Path of Building, and its numbers are Path of Building's own. The in-game Build Planner download is also worked out when reading. It joins the saved versions with the log's levels, and reads gem IDs from the original code for versions saved without them.
+- **Boss tries are read from the log, wins are not.** The log names the arena and the deaths but never who won, so `BossDefeated` is only the player's word. `BossArenas` lists the arenas: those the game's area data (RePoE export) tags `pinnacle_boss`, and side areas whose code names a boss. Citadels are maps and stay on the Maps screen.
 - **A strategy ends when it is stopped or when another starts.** Maps count towards the one that was running when they were opened.
 - **A kept item is stored as it was copied.** Lines and totals are read from the text each time, so a better reader also improves old items.
 - **Being replaced is not an event.** `Wardrobe` works it out from the next item put on in the same slot. The gear history joins this with `Timeline` for levels and deaths.

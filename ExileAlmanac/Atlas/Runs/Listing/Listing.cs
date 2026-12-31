@@ -67,5 +67,5 @@ public record MapRun(
     }
 
     // Without a seed the log cannot tell a new instance from a return, so count every stay as its own run.
-    static string Identify(Visit visit) => string.Create(CultureInfo.InvariantCulture, $"{visit.Area.Code}:{(visit.Instance != 0 ? visit.Instance : visit.EnteredAt.ToUnixTimeSeconds())}");
+    internal static string Identify(Visit visit) => string.Create(CultureInfo.InvariantCulture, $"{visit.Area.Code}:{(visit.Instance != 0 ? visit.Instance : visit.EnteredAt.ToUnixTimeSeconds())}");
 }

@@ -261,3 +261,10 @@ pre code { padding: 0; background: none; }
 .craft-spent { position: absolute; inset-block: 0; left: 0; background: var(--verdigris-deep); }
 .craft-mark { position: absolute; inset-block: -0.2rem; width: 3px; margin-left: -1px; background: var(--chalk); }
 .craft-mark.limit { background: var(--brass); }
+.boss-tries { margin: 1.2rem 0; }
+.boss-marks { display: flex; flex-wrap: wrap; gap: 0.5rem 3px; margin-bottom: 0.4rem; }
+.boss-mark { display: flex; flex-direction: column; justify-content: end; width: 0.9rem; height: 5.5rem; }
+.boss-mark .length { flex: none; background: var(--verdigris); }
+.boss-mark.won .length { background: var(--brass); }
+.boss-mark .sign { flex: 0 0 1.2rem; line-height: 1.2rem; text-align: center; font-size: 0.9rem; color: var(--vermilion); }
+.boss-mark.won .sign { color: var(--brass); }
