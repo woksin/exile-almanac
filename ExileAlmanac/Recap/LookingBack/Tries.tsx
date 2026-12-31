@@ -4,9 +4,7 @@ import { failure } from '../../Ui/failure';
 import { formatDate, plural } from '../../Ui/format';
 import { Section } from '../../Ui/Page';
 import { EndTrying } from './Ending/Ending';
-import { AllTries } from './Listing/AllTries';
-import type { TryProgress } from './Listing/TryProgress';
-import type { TrySide } from './Listing/TrySide';
+import { AllTries, type TryProgress, type TrySide } from './Listing/Listing';
 import { amount, formatMeasure } from './measureText';
 
 const Side = ({ label, side, tried }: { label: string; side: TrySide; tried: TryProgress }) => (

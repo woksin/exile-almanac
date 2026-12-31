@@ -6,8 +6,7 @@ import { formatDate } from '../../Ui/format';
 import { Section } from '../../Ui/Page';
 import { ChooseSomethingToTry } from './Choosing/Choosing';
 import type { MeasuredPlay } from './Comparing/Comparing';
-import { AllThoughts } from './Listing/AllThoughts';
-import type { Thought } from './Listing/Thought';
+import { AllThoughts, type Thought } from './Listing/Listing';
 
 const longestTry = 300;
 
