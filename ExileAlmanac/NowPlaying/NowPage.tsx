@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
+import { NoteHere } from '../Campaign/Levelling/NoteHere';
 import { AreaKind } from '../Journal/Areas/AreaKind';
 import { useMarket } from '../Market/useMarket';
 import { PriceWatches } from '../Market/Watches/Listing/Listing';
@@ -84,6 +85,7 @@ export const NowPage = () => {
             {result.hasExceptions && !transparent && <p role='alert'>This could not be loaded. Check that the almanac and Chronicle are both running, then reload the page.</p>}
             {!play && !result.hasExceptions && !result.isPerforming && !transparent && <div><h1>Nothing recorded yet</h1><p className='now-time'>Point the almanac at your game log first. Then this page follows you by itself.</p></div>}
             {play && <Playing play={play} now={now} />}
+            {play?.ongoing && !transparent && <NoteHere />}
             <Watches />
             {!transparent && <p className='now-back'><Link to='/'>Back to the almanac</Link></p>}
         </main>
