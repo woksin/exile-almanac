@@ -17,7 +17,8 @@ public class when_naming_enum_values
         { typeof(global::ExileAlmanac.Gear.Reading.GearStat), Words.GearStat },
         { typeof(global::ExileAlmanac.Journal.Plans.Foreseeing.PlanFit), Words.PlanFit },
         { typeof(global::ExileAlmanac.Journal.Plans.Planning.PlanStepKind), Words.PlanStepKind },
-        { typeof(global::ExileAlmanac.Vault.Sales.Listing.SaleState), Words.SaleState }
+        { typeof(global::ExileAlmanac.Vault.Sales.Listing.SaleState), Words.SaleState },
+        { typeof(global::ExileAlmanac.Vault.Savings.Listing.SavingState), Words.SavingState }
     };
 
     // The names are matched to the values by position, so a new or reordered value must be noticed.

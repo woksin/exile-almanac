@@ -23,6 +23,7 @@ const words: Record<string, string[]> = {
     '/worth': ['net worth', 'stash', 'wealth', 'count'],
     '/sales': ['sold', 'selling', 'listings', 'offers'],
     '/guess': ['game', 'quiz', 'learn prices', 'worth more', 'practice'],
+    '/goals': ['goal', 'savings', 'save for', 'target', 'afford', 'pace'],
     '/items': ['notebook', 'saved items', 'compare'],
     '/gear': ['equipment', 'resistances', 'worn', 'slots'],
     '/crafts': ['crafting', 'projects', 'craft planner', 'craft cost'],
