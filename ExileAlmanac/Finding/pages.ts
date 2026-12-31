@@ -28,6 +28,7 @@ const words: Record<string, string[]> = {
     '/chances': ['odds', 'probability', 'luck', 'how many tries', 'calculator'],
     '/searches': ['trade search', 'regex', 'stash search'],
     '/filter': ['loot filter', 'drops'],
+    '/look-back': ['compare', 'usual', 'reflect', 'something to try', 'thoughts'],
     '/league': ['season', 'recap', 'summary'],
     '/capsules': ['snapshot', 'memories'],
     '/weeks': ['weekly', 'recap'],

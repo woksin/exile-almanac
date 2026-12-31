@@ -58,9 +58,20 @@ public record DeathPattern(string Id, string Title, int Deaths, bool EnoughData,
 
     internal static IEnumerable<DeathPattern> Build(Visit[] visits)
     {
-        Moment[] moments = [.. visits.GroupBy(visit => visit.SessionId.Value).SelectMany(session => Split([.. session]))];
+        var moments = Moments(visits);
         return [.. _questions.Select(question => Answer(question, moments)), Answer(ByArea(moments), moments, FewestInOneArea)];
     }
+
+    /// <summary>Counts the deaths and the time in danger, by the same rules as the patterns.</summary>
+    /// <param name="visits">The visits.</param>
+    /// <returns>Deaths, and hours outside towns and hideouts.</returns>
+    internal static (int Deaths, double Hours) InDanger(IEnumerable<Visit> visits)
+    {
+        var moments = Moments(visits);
+        return (moments.Count(moment => moment.Died), moments.Sum(moment => moment.Length.TotalHours));
+    }
+
+    static Moment[] Moments(IEnumerable<Visit> visits) => [.. visits.GroupBy(visit => visit.SessionId.Value).SelectMany(session => Split([.. session]))];
 
     static Question ByArea(Moment[] moments)
     {

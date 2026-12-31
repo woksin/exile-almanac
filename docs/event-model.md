@@ -29,6 +29,8 @@ Every event is something that happened, in the player's words. What a screen sho
 | Resistances (character name) | `PanelResistancesNoted`, `ResistanceSourcesNoted` | Gear screen |
 | Search | `SearchSaved`, `SearchDiscarded` | Searches screen |
 | Time capsule | `CapsuleSealed`, `CapsuleOpened` | Time capsules screen |
+| Thought | `ThoughtWrittenDown` | Look back screen |
+| Something to try | `SomethingToTryChosen`, `TryingEnded` | Look back screen |
 
 ## Decisions worth knowing
 
@@ -59,3 +61,4 @@ Every event is something that happened, in the player's words. What a screen sho
 - **The export is the event log itself**, one event per line in the order recorded, between a header with the format's version and a footer with the count. Raise the version when an older reader would misread a line.
 - **A visit to the almanac is not an event.** The browser remembers when it last showed the almanac. The "Since you were last here" briefing is a query from that moment, shown after a pause of four hours or more.
 - **A pasted waystone is not recorded, only the player's rules are.** The verdict is what those rules say, each weighing the same, never a claim about the game. A rule keeps # for each number, so it holds whatever was rolled. The copied text does not name the map, so the player picks it.
+- **Looking back records only the player's words.** What stands out is worked out again each time from `Timeline`, map runs and the death patterns, so it is not an event. One rule serves every number: outside the middle 80 percent of earlier stretches of three days with play. A try keeps its start and its number's name, never a result, because later play and corrections change both sides.

@@ -29,6 +29,7 @@ import { PricesPage } from './Market/PricesPage';
 import { NowPage } from './NowPlaying/NowPage';
 import { CapsulesPage } from './Recap/Capsules/CapsulesPage';
 import { RecapPage } from './Recap/RecapPage';
+import { LookBackPage } from './Recap/LookingBack/LookBackPage';
 import { StoryPage } from './Recap/Story/StoryPage';
 import { TodayPage } from './Today/TodayPage';
 import { HindsightPage } from './Vault/Hindsight/HindsightPage';
@@ -81,6 +82,7 @@ const App = () => (
                     <Route path='/hindsight' element={<HindsightPage />} />
                     <Route path='/ask' element={<AskPage />} />
                     <Route path='/explorer' element={<Suspense fallback={<main className='page'><p className='quiet' role='status'>Loading…</p></main>}><ExplorerPage /></Suspense>} />
+                    <Route path='/look-back' element={<LookBackPage />} />
                     <Route path='/league' element={<StoryPage />} />
                     <Route path='/capsules' element={<CapsulesPage />} />
                     <Route path='/keeping' element={<KeepingPage />} />

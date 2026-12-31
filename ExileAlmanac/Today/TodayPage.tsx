@@ -5,6 +5,7 @@ import { CurrentPlanSection } from '../Journal/Plans/CurrentPlanSection';
 import { AllSessions } from '../Journal/Sessions/Listing/Listing';
 import { DayChart } from '../Journal/Sessions/Ribbons/DayChart';
 import { RecentRibbons } from '../Journal/Sessions/Ribbons/Ribbons';
+import { LookBackLine } from '../Recap/LookingBack/LookBackLine';
 import { OnThisDaySection } from '../Recap/Story/OnThisDay/OnThisDaySection';
 import { formatDuration, formatWhole } from '../Ui/format';
 import { Figure, Figures, Page, Section } from '../Ui/Page';
@@ -43,6 +44,7 @@ export const TodayPage = () => {
                             <Section title='When you played' note={<Link to='/sessions'>All sessions</Link>}>
                                 <QueryView result={ribbons} empty={null}>{data => <DayChart ribbons={data} days={14} />}</QueryView>
                             </Section>
+                            <LookBackLine />
                             <OnThisDaySection />
                             {deadly.data?.length > 0 && (
                                 <Section title='Watch out for' note={<Link to='/deaths'>All deaths</Link>}>
