@@ -229,3 +229,10 @@ code { font-size: 0.92em; background: var(--ink-2); padding: 0.1em 0.35em; borde
 .rate-range { position: absolute; inset-block: 0; min-width: 3px; background: var(--verdigris-deep); border-inline: 2px solid var(--verdigris); box-sizing: border-box; }
 .rate-seen { position: absolute; inset-block: -0.2rem; width: 3px; margin-left: -1px; background: var(--chalk); }
 @media (max-width: 600px) { .rate { grid-template-columns: minmax(0, 1fr); } }
+.boss-tries { margin: 1.2rem 0; }
+.boss-marks { display: flex; flex-wrap: wrap; gap: 0.5rem 3px; margin-bottom: 0.4rem; }
+.boss-mark { display: flex; flex-direction: column; justify-content: end; width: 0.9rem; height: 5.5rem; }
+.boss-mark .length { flex: 0 1 auto; background: var(--verdigris); }
+.boss-mark.won .length { background: var(--brass); }
+.boss-mark .sign { flex: 0 0 1.2rem; line-height: 1.2rem; text-align: center; font-size: 0.9rem; color: var(--vermilion); }
+.boss-mark.won .sign { color: var(--brass); }

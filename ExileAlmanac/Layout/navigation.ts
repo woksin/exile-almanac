@@ -10,6 +10,7 @@ export const navigation: NavigationGroup[] = [
         { path: '/levelling', label: 'Levelling guide' },
         { path: '/builds', label: 'Builds' },
         { path: '/maps', label: 'Maps' },
+        { path: '/bosses', label: 'Boss fights' },
         { path: '/drops', label: 'Drops' },
         { path: '/deaths', label: 'Deaths' }
     ] },

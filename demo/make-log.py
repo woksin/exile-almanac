@@ -137,5 +137,37 @@ isolde.play_campaign(clock, now - dt.timedelta(minutes=6))
 if isolde.step >= len(campaign):
     isolde.play_maps(clock, now - dt.timedelta(minutes=6))
 
+# Invented tries at two bosses, in short morning sittings. They use their own dice, so the play above stays as it was.
+boss_rng = random.Random(7)
+
+
+def boss_try(clock, code, level, stays):
+    """One arena. Each stay is its length in seconds and whether it ended in a death."""
+    seed = boss_rng.randint(10**6, 4 * 10**9)
+    for length, died in stays:
+        enter(clock, HIDEOUT, 65)
+        clock.at += dt.timedelta(seconds=boss_rng.randint(40, 150))
+        enter(clock, code, level, seed)
+        clock.at += dt.timedelta(seconds=length)
+        if died:
+            write(clock, f": {isolde.name} has been slain.")
+            clock.at += dt.timedelta(seconds=6)
+
+
+MONOLITH, FALLEN_STAR = "MapUberBoss_Monolith", "MapUberBoss_FallenStar"
+for days_ago, tries in {
+        6: [(MONOLITH, [(48, True)]), (MONOLITH, [(95, True), (71, True)])],
+        5: [(MONOLITH, [(130, True)]), (MONOLITH, [(156, True), (88, True)])],
+        3: [(MONOLITH, [(204, True)]), (FALLEN_STAR, [(64, True)]), (MONOLITH, [(388, False)])],
+        2: [(MONOLITH, [(241, True)]), (FALLEN_STAR, [(112, True), (90, True)])],
+        1: [(MONOLITH, [(327, False)])]}.items():
+    clock = Clock((now - dt.timedelta(days=days_ago)).replace(hour=8, minute=10, second=0))
+    lines.append(f"{clock.at:%Y/%m/%d %H:%M:%S} ***** LOG FILE OPENING *****")
+    clock.at += dt.timedelta(seconds=60)
+    for code, stays in tries:
+        boss_try(clock, code, 80, stays)
+    enter(clock, HIDEOUT, 65)
+lines.sort(key=lambda line: line[:19])
+
 limit = f"{now:%Y/%m/%d %H:%M:%S}"
 print("\n".join(line for line in lines if line[:19] <= limit))
