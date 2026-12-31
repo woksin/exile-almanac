@@ -16,7 +16,7 @@ The last two are the patch and the commit it comes from. The screen shows the pa
 
 - The character's own ascendancy lies in the middle, scaled to fit. The others are left out, and passives taken there are counted and said.
 - Some classes see another passive in the same spot. The export lists those pairs, and the tree shows the one the class of the build sees. A code may use either number.
-- Masteries are left out: they are pictures without stats. So are passives of ascendancies the export has no name for. Passives that only one ascendancy can see are shown for that one only.
+- Masteries are left out: they are pictures without stats. So are passives of ascendancies the export has no name for. Passives that only one ascendancy can see are shown for that one only, and those joined to nothing only when a build has them.
 - Numbers the tree does not have are counted and said, never dropped in silence.
 
 ## What is a guess

@@ -38,11 +38,11 @@ export const TreeCanvas = ({ scene, label, matches, selected, onSelect, ref }: T
     const current = (node: TreeNode | undefined) => node && scene.nodes.find(candidate => candidate.id === node.id);
     const chosen = current(selected);
     const told = current(hovered) ?? chosen;
-    const paint = useRef(() => {});
+    const paint = useRef<(() => void) | undefined>(undefined);
 
     const redraw = useCallback(() => {
         cancelAnimationFrame(frame.current);
-        frame.current = requestAnimationFrame(() => paint.current());
+        frame.current = requestAnimationFrame(() => paint.current?.());
     }, []);
 
     useLayoutEffect(() => {
@@ -76,7 +76,7 @@ export const TreeCanvas = ({ scene, label, matches, selected, onSelect, ref }: T
             const part = Math.min(1, Math.max(0, now - began) / 260);
             const eased = 1 - (1 - part) ** 3;
             view.current = { x: from.x + (target.x - from.x) * eased, y: from.y + (target.y - from.y) * eased, scale: from.scale * (target.scale / from.scale) ** eased };
-            paint.current();
+            paint.current?.();
             if (part < 1) glide.current = requestAnimationFrame(step);
         };
         glide.current = requestAnimationFrame(step);

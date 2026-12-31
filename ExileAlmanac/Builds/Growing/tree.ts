@@ -119,11 +119,12 @@ export const buildScene = (tree: TreeData, version: GrownTree, before?: GrownTre
     return scene;
 };
 
-/** The passives whose name or stats hold every word, those taken first. */
+/** The passives whose name, or one of whose stats, holds every word, those taken first. */
 export const search = (nodes: TreeNode[], text: string) => {
     const words = text.toLowerCase().split(/\s+/).filter(Boolean);
     if (words.join('').length < 2) return [];
+    const holds = (line: string) => words.every(word => line.toLowerCase().includes(word));
     return nodes
-        .filter(node => node.kind !== Kind.start && words.every(word => node.name.toLowerCase().includes(word) || node.stats.some(stat => stat.toLowerCase().includes(word))))
+        .filter(node => node.kind !== Kind.start && (holds(node.name) || node.stats.some(holds)))
         .sort((a, b) => Number(a.state === 'free') - Number(b.state === 'free') || b.kind - a.kind || a.name.localeCompare(b.name));
 };

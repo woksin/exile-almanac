@@ -83,8 +83,9 @@ def main(source: Path, patch: str, commit: str) -> None:
         return [kind(node), texts.add(name), texts.add('\n'.join(node.get('stats', [])))]
 
     def limited(node: dict) -> str | int:
-        # Some passives only an ascendancy can see, and some only come from an anointment and lie outside the web.
-        return node.get('unlockConstraint', {}).get('ascendancy') or ('*' if node.get('isBlighted') else 0)
+        # Some passives only an ascendancy can see. Others hang loose, joined to nothing, so a walk through the tree never reaches them.
+        loose = not node.get('ascendancyId') and not node['in'] and not node['out']
+        return node.get('unlockConstraint', {}).get('ascendancy') or ('*' if node.get('isBlighted') or loose else 0)
 
     rows = {number: index for index, number in enumerate(kept)}
     nodes = [[int(number), *place(node, node['x'], node['y']), *words(node), node.get('ascendancyId') or 0, limited(node)] for number, node in kept.items()]
