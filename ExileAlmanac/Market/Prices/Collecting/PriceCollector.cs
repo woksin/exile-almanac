@@ -45,7 +45,7 @@ public sealed class PriceBoard : IDisposable
 public sealed class PriceCollector(
     IServiceScopeFactory scopes, PriceBoard board, TimeProvider clock, IConfiguration configuration, IHostApplicationLifetime lifetime, ILogger<PriceCollector> logger) : BackgroundService
 {
-    const int DaysBack = 30;
+    internal const int DaysBack = 30;
     const int HoursBack = 24;
     static readonly TimeSpan _politePause = TimeSpan.FromSeconds(1);
     static readonly TimeSpan _idlePause = TimeSpan.FromSeconds(20);

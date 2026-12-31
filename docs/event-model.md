@@ -33,6 +33,7 @@ Every event is something that happened, in the player's words. What a screen sho
 | Time capsule | `CapsuleSealed`, `CapsuleOpened` | Time capsules screen |
 | Thought | `ThoughtWrittenDown` | Look back screen |
 | Something to try | `SomethingToTryChosen`, `TryingEnded` | Look back screen |
+| Mark on a day | `DayMarked`, `DayMarkWithdrawn` | Charts over time, Today, Look back |
 
 ## Decisions worth knowing
 
@@ -67,3 +68,4 @@ Every event is something that happened, in the player's words. What a screen sho
 - **A pasted waystone is not recorded, only the player's rules are.** The verdict is what those rules say, each weighing the same, never a claim about the game. A rule keeps # for each number, so it holds whatever was rolled. The copied text does not name the map, so the player picks it.
 - **Looking back records only the player's words.** What stands out is worked out again each time from `Timeline`, map runs and the death patterns, so it is not an event. One rule serves every number: outside the middle 80 percent of earlier stretches of three days with play. A try keeps its start and its number's name, never a result, because later play and corrections change both sides.
 - **A goal keeps only what the player decided.** `SavingStarted` holds the price and the counted worth of that moment, so later changes can be split into items earned, the target's price and the prices of what is held. Having enough is worked out, not recorded: a price move can undo it. A different target is a new goal, which keeps the split honest. The pace is a range over stretches between counts with at least an hour of play, the middle half of the latest ten, and needs three. The log never names a league, so all play counts.
+- **A league start is not an event.** `LeagueStarts` reads it from the prices: a league that had no trade for the first three days or more of the month the almanac looked back over, and has later, started in between. An older league gets no start. The game log lines the almanac reads carry no version, so a game update is not marked on its own.

@@ -7,10 +7,18 @@ import { Notice } from '../../Ui/QueryView';
 import { useSettled } from '../../Ui/useSettled';
 import { usePlanCost, type PlanShape } from './usePlanCost';
 
+/** The buying price as typed; until something is typed, the one saved with the plan. */
+export const useBuyingPrice = (saved?: number) => {
+    const [typed, setTyped] = useState<{ amount?: string; unit?: RealUnit }>({});
+    const amount = typed.amount ?? (saved ? String(saved) : '');
+    const unit: RealUnit = typed.unit ?? 'divine';
+    // Both are kept once either is touched, so a saved price arriving late cannot change what the unit means.
+    return { amount, unit, setAmount: (next: string) => setTyped({ amount: next, unit }), setUnit: (next: RealUnit) => setTyped({ amount, unit: next }) };
+};
+
 /** What a plan may cost before it starts, beside what the finished item costs to buy. Without a plan it says what is missing. */
-export const PlanCosts = ({ id, plan, money }: { id: string; plan?: PlanShape; money: Money }) => {
-    const [amount, setAmount] = useState('');
-    const [unit, setUnit] = useState<RealUnit>('divine');
+export const PlanCosts = ({ id, plan, money, buying }: { id: string; plan?: PlanShape; money: Money; buying: ReturnType<typeof useBuyingPrice> }) => {
+    const { amount, unit, setAmount, setUnit } = buying;
     const settled = JSON.parse(useSettled(JSON.stringify({ plan, buy: Math.max(0, money.toDivine(Number(amount || 0), unit)) }))) as { plan?: PlanShape; buy: number };
     // The answer holds two shares: done within the limit, and done for an amount spent. Before the start that amount is the buying price.
     const { cost, failed } = usePlanCost(settled.plan, settled.buy);

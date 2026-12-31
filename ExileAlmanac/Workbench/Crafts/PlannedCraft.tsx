@@ -7,7 +7,7 @@ import { failure } from '../../Ui/failure';
 import { formatAmount, formatDateTime, formatWhole, plural } from '../../Ui/format';
 import { Section } from '../../Ui/Page';
 import { AbandonPlan } from './Abandoning/Abandoning';
-import { PlanCosts } from './PlanCosts';
+import { useBuyingPrice, PlanCosts } from './PlanCosts';
 import { PlanForm } from './PlanForm';
 import type { CraftPlan } from './Plans/Plans';
 import { StartCraft } from './Starting/Starting';
@@ -17,6 +17,7 @@ export const PlannedCraft = ({ plan, prices, money }: { plan: CraftPlan; prices:
     const [changing, setChanging] = useState(false);
     const [text, setText] = useState('');
     const [message, setMessage] = useState('');
+    const buying = useBuyingPrice(plan.buyDivine);
     const [start] = StartCraft.use();
     const [abandon] = AbandonPlan.use();
     const [confirm] = useConfirmationDialog('Give up this plan?', `The plan for ${plan.goal} is taken off this page. Nothing was spent on it here.`, DialogButtons.YesNo);
@@ -37,7 +38,7 @@ export const PlannedCraft = ({ plan, prices, money }: { plan: CraftPlan; prices:
                     <tr key={index}><td>{index + 1}. {step.perTry > 1 && `${formatWhole(step.perTry)} × `}{step.name}</td><td>{step.percent > 0 ? `until it works, ${formatAmount(step.percent)}% a try` : plural(step.tries, 'try', 'tries')}</td><td className='r'>{money.format(step.perTry * step.divineEach)}</td></tr>
                 ))}</tbody>
             </table></div>
-            <div className='craft-costs'><PlanCosts id={id} plan={plan} money={money} /></div>
+            <div className='craft-costs'><PlanCosts id={id} plan={plan} money={money} buying={buying} /></div>
             <div className='field' style={{ marginBottom: '0.9rem' }}><label htmlFor={`${id}-text`}>The base item, copied with Ctrl+C (optional)</label><textarea id={`${id}-text`} className='plain' rows={2} value={text} onChange={event => setText(event.target.value)} /></div>
             <div className='bar'>
                 <Button label='Start this craft' onClick={() => void begin()} />

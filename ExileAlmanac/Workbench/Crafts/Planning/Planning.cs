@@ -19,8 +19,9 @@ public record StepIdea(string ItemId, int PerTry, double Percent, int Tries);
 /// <param name="BaseDivine">What the base item costs, in Divine Orbs.</param>
 /// <param name="StopDivine">Where the player means to stop, base included, in Divine Orbs; 0 for no limit.</param>
 /// <param name="Steps">The steps, in order.</param>
+/// <param name="BuyDivine">What the finished item costs to buy, in Divine Orbs, if the player said.</param>
 [Command]
-public record PlanCraft(CraftId CraftId, string League, string Goal, double BaseDivine, double StopDivine, StepIdea[] Steps)
+public record PlanCraft(CraftId CraftId, string League, string Goal, double BaseDivine, double StopDivine, StepIdea[] Steps, double? BuyDivine = null)
 {
     /// <summary>The most steps a plan can have.</summary>
     public const int MostSteps = 12;
@@ -39,7 +40,7 @@ public record PlanCraft(CraftId CraftId, string League, string Goal, double Base
             ? ValidationResult.Error("There is no price for one of these items in this league.", [nameof(Steps)])
             : new CraftPlanned(
                 league, craft?.Goal ?? Goal.Trim(), craft?.BaseDivine ?? BaseDivine, StopDivine,
-                [.. Steps.Select(step => new PlannedStep(step.ItemId, prices[step.ItemId].Name, step.PerTry, step.Percent, step.Tries, prices[step.ItemId].Divine))], clock.GetUtcNow());
+                [.. Steps.Select(step => new PlannedStep(step.ItemId, prices[step.ItemId].Name, step.PerTry, step.Percent, step.Tries, prices[step.ItemId].Divine))], clock.GetUtcNow(), BuyDivine > 0 ? BuyDivine : null);
     }
 }
 
@@ -52,6 +53,7 @@ public class PlanCraftValidator : CommandValidator<PlanCraft>
         RuleFor(command => command.Goal).NotEmpty().WithMessage("Say what you want to make.").MaximumLength(120).WithMessage("Use at most 120 characters.");
         RuleFor(command => command.BaseDivine).GreaterThanOrEqualTo(0).WithMessage("A cost cannot be below zero.");
         RuleFor(command => command.StopDivine).GreaterThanOrEqualTo(0).WithMessage("A limit cannot be below zero.");
+        RuleFor(command => command.BuyDivine).GreaterThanOrEqualTo(0).WithMessage("A cost cannot be below zero.");
         RuleFor(command => command.Steps).NotEmpty().WithMessage("Add at least one step.")
             .Must(steps => steps is null || steps.Length <= PlanCraft.MostSteps).WithMessage($"Use at most {PlanCraft.MostSteps} steps.");
         RuleForEach(command => command.Steps).ChildRules(step =>
@@ -75,4 +77,4 @@ public class PlanCraftValidator : CommandValidator<PlanCraft>
 public record PlannedStep(string ItemId, string Name, int PerTry, double Percent, int Tries, double DivineEach);
 
 [EventType("craft-planned")]
-public record CraftPlanned(string League, string Goal, double BaseDivine, double StopDivine, PlannedStep[] Steps, DateTimeOffset PlannedAt);
+public record CraftPlanned(string League, string Goal, double BaseDivine, double StopDivine, PlannedStep[] Steps, DateTimeOffset PlannedAt, double? BuyDivine = null);
