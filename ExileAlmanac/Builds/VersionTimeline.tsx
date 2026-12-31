@@ -19,7 +19,8 @@ export const VersionTimeline = ({ steps, curve, until }: { steps: BuildStep[]; c
     const high = Math.max(...levels);
     const x = (time: number) => left + ((time - from) / span) * (width - left - 16);
     const y = (level: number) => base - ((level - low) / Math.max(1, high - low)) * (base - 34);
-    const line = curve.map((point, index) => index === 0 ? `M${x(at(point.at)).toFixed(1)} ${y(point.level).toFixed(1)}` : `H${x(at(point.at)).toFixed(1)}V${y(point.level).toFixed(1)}`).join('');
+    const line = curve.map((point, index) => index === 0 ? `M${x(at(point.at)).toFixed(1)} ${y(point.level).toFixed(1)}` : `H${x(at(point.at)).toFixed(1)}V${y(point.level).toFixed(1)}`).join('')
+        + (until && curve.length > 0 ? `H${x(at(until)).toFixed(1)}` : '');
     return (
         <svg className='chart' viewBox={`0 0 ${width} ${height}`} role='img' aria-label={`${plural(steps.length, 'version')} between ${formatDate(oldest[0].usedFrom)} and ${formatDate(oldest[oldest.length - 1].usedFrom)}${curve.length > 0 ? `, with the level going from ${low} to ${high}` : ''}`}>
             <line x1={left} x2={width} y1={base} y2={base} stroke='var(--rule-strong)' />
