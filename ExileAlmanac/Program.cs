@@ -1,5 +1,6 @@
 using Cratis.Arc;
 using Cratis.Chronicle;
+using ExileAlmanac.Ask.Answering;
 using ExileAlmanac.Demo;
 using ExileAlmanac.Demo.Filling;
 using ExileAlmanac.Demo.Showing;
@@ -61,6 +62,7 @@ app.UseWebSockets();
 app.MapLogImport();
 app.MapExport();
 app.MapRestore();
+app.MapAsk();
 app.UseCratis();
 
 if (app.Environment.IsDevelopment())

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@cratis/components/Common';
 import { Page, Section } from '../Ui/Page';
+import { Asking } from './Answering/Asking';
 import { FindAssistantBridge } from './Connecting/Connecting';
 
 const build = 'dotnet build ExileAlmanac.Mcp/ExileAlmanac.Mcp.csproj';
@@ -31,8 +32,9 @@ export const AskPage = () => {
     const vsCode = JSON.stringify({ servers: { 'exile-almanac': { type: 'stdio', ...server } } }, null, 2);
     return (
         <Page title='Ask your almanac' lead='Ask about your own play and check the answer against your records.'>
+            <Asking />
             <div className='ask'>
-                <Section title='Get ready to connect'>
+                <Section title='Connect an outside assistant'>
                     {bridge.data && !bridge.data.built && <>
                         <p>A small program connects your assistant to the almanac. It is not built yet. Run this in the project folder, then open this page again:</p>
                         <pre><code>{build}</code></pre>

@@ -4,9 +4,11 @@ FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:11.0-resolute AS pub
 WORKDIR /src
 COPY ExileAlmanac/ExileAlmanac.csproj ExileAlmanac/
 COPY ExileAlmanac.Infrastructure/ExileAlmanac.Infrastructure.csproj ExileAlmanac.Infrastructure/
+COPY ExileAlmanac.Mcp/ExileAlmanac.Mcp.csproj ExileAlmanac.Mcp/
 RUN dotnet restore ExileAlmanac/ExileAlmanac.csproj
 COPY ExileAlmanac/ ExileAlmanac/
 COPY ExileAlmanac.Infrastructure/ ExileAlmanac.Infrastructure/
+COPY ExileAlmanac.Mcp/ ExileAlmanac.Mcp/
 RUN dotnet publish ExileAlmanac/ExileAlmanac.csproj --no-restore -c Release -o /app/publish
 
 FROM --platform=$BUILDPLATFORM node:24-bookworm-slim AS frontend

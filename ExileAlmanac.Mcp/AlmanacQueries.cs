@@ -7,9 +7,9 @@ using ModelContextProtocol;
 namespace ExileAlmanac.Mcp;
 
 /// <summary>Performs only the query routes the tools name, using Arc's JSON GET contract.</summary>
-sealed class AlmanacQueries(LoopbackAddress address) : IDisposable
+sealed class AlmanacQueries(LoopbackAddress address, HttpMessageHandler? handler = null) : IDisposable
 {
-    readonly HttpClient _http = new(address.CreateHandler())
+    readonly HttpClient _http = new(handler ?? address.CreateHandler())
     {
         BaseAddress = address.Origin,
         Timeout = TimeSpan.FromSeconds(10),

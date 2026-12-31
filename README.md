@@ -40,6 +40,7 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 | Time capsules | A note or prediction that stays sealed until a date, a level or a price, and then shows how things were beside how they are. |
 | Second screen | `/now` in large type for a tablet or second monitor on this machine. Add `?transparent=1` for a browser source in OBS. |
 | Find | Ctrl+K (Cmd+K), `/` or the Find button: go to a page, a character, a map, a priced good, a notebook item or a session by its date. |
+| Ask your almanac | Ask on the page with a model you run or choose, off until you set one up. Under each answer are the queries it used, with links to the same figures. Or connect an outside assistant. See [Asking on the page](ExileAlmanac/Ask/asking.md). |
 | Keeping | Export everything, restore player history into a new almanac, or see how to start over. |
 
 - **Marked days.** Mark a patch, a new controller or a holiday, and see it on the charts over time. Look back says when one lies inside the play it compares.
@@ -64,7 +65,7 @@ The characters in the pictures are invented. The prices are real, and the build 
 - **Codes you paste** from Path of Building for Path of Exile 2. The almanac reads the code itself and never visits a build site.
 - **Grinding Gear Games' public currency exchange history** (`web.poecdn.com`) for prices, one file per finished hour. No sign-in, nothing about you is sent. Set `Market:Collect` to `false` to turn that off.
 
-It does not log in to the game or your account, draw over the game, press keys, or read the game's memory. Everything is stored on this machine, and the web server only listens on this machine.
+It does not log in to the game or your account, draw over the game, press keys, or read the game's memory. Everything is stored on this machine, and the web server only listens on this machine. If you set up a model to [ask on the page](ExileAlmanac/Ask/asking.md), your questions and the figures it looks up go to the address you gave, and nowhere else.
 
 ## Run it
 

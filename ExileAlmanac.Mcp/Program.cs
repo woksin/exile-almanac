@@ -13,11 +13,8 @@ if (args.Length > 1 || !LoopbackAddress.TryParse(address, out var origin))
 
 using var almanac = new AlmanacQueries(origin);
 var tools = new McpServerPrimitiveCollection<McpServerTool>();
-foreach (var group in new object[] { new PlayTools(almanac), new DebriefTools(almanac), new MarketTools(almanac), new HistoryTools(almanac), new FarmTools(almanac) })
-{
-    foreach (var method in group.GetType().GetMethods().Where(method => method.IsDefined(typeof(McpServerToolAttribute))))
-        tools.Add(McpServerTool.Create(method, group));
-}
+foreach (var (group, method, _) in AlmanacTools.In(AlmanacTools.Groups(almanac)))
+    tools.Add(McpServerTool.Create(method, group));
 var prompts = new McpServerPrimitiveCollection<McpServerPrompt>();
 foreach (var method in typeof(Prompts).GetMethods().Where(method => method.IsDefined(typeof(McpServerPromptAttribute))))
     prompts.Add(McpServerPrompt.Create(method));
