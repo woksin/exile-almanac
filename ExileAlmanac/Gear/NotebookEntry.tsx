@@ -90,10 +90,12 @@ export const NotebookEntry = ({ league, item, money, characters, picked, onPick 
                 <div>
                     <p>{placeLabels[item.place]}. {cameFrom(item, money)}, {formatDateTime(item.keptAt)}.</p>
                     {item.note && <p className='quiet'>{item.note}</p>}
+                    {item.matchesWishes?.map(wish => <p className='quiet' key={String(wish.id)}>Meets <Link to={`/wanted?wish=${String(wish.id)}`}>{wish.name}</Link>.</p>)}
                 </div>
                 <div className='page-actions'>
                     <label><input type='checkbox' checked={picked} onChange={onPick} aria-label={`Compare ${item.item.name}`} /> Compare</label>
                     {item.slots.length > 0 && <Button outlined size='small' label='Wear' aria-expanded={open === 'wear'} onClick={() => toggle('wear')} />}
+                    <Link to={`/wanted?from=${id}`}>Wish from this item</Link>
                     <Button outlined size='small' label='Note' aria-expanded={open === 'note'} onClick={() => toggle('note')} />
                     <Button outlined size='small' label='Origin' aria-expanded={open === 'origin'} onClick={() => toggle('origin')} />
                     {!worn && <Button outlined size='small' label='Remove' onClick={() => void remove()} />}

@@ -12,6 +12,7 @@ import { CampaignPage } from './Campaign/CampaignPage';
 import { LevellingPage } from './Campaign/Levelling/LevellingPage';
 import { GearPage } from './Gear/GearPage';
 import { NotebookPage } from './Gear/NotebookPage';
+import { WantedPage } from './Gear/Wanted/WantedPage';
 import { CharacterPage } from './Journal/Characters/CharacterPage';
 import { CharactersPage } from './Journal/Characters/CharactersPage';
 import { DeathsPage } from './Journal/Deaths/DeathsPage';
@@ -78,6 +79,7 @@ const App = () => (
                     <Route path='/levelling' element={<LevellingPage />} />
                     <Route path='/items' element={<NotebookPage />} />
                     <Route path='/gear' element={<GearPage />} />
+                    <Route path='/wanted' element={<WantedPage />} />
                     <Route path='/builds' element={<BuildsPage />} />
                     <Route path='/crafts' element={<CraftsPage />} />
                     <Route path='/chances' element={<ChancesPage />} />

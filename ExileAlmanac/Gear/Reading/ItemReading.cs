@@ -115,7 +115,7 @@ public static partial class ItemReading
             string.Join(", ", marks.Where(mark => mark is not ("implicit" or "enchant" or "rune")).Distinct()));
     }
 
-    static bool IsUnidentified(string line) => line.StartsWith("Unidentified", StringComparison.Ordinal);
+    internal static bool IsUnidentified(string line) => line.StartsWith("Unidentified", StringComparison.Ordinal);
 
     static ItemLineKind KindOf(string line, Match header, List<string> marks) =>
         marks.Contains("rune") ? ItemLineKind.Rune :

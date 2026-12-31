@@ -94,6 +94,7 @@ sealed record Query
     internal static readonly Query SavingsClosed = new("vault/savings/listing/closed-in-league");
     internal static readonly Query BuildSteps = new("builds/comparing/steps-of-character");
     internal static readonly Query Gear = new("gear/worn/gear-of-my-characters");
+    internal static readonly Query Wishes = new("gear/wanted/listing/wishes");
     internal static readonly Query DropRates = new("atlas/drops/rates/rates-per-map");
     internal static readonly Query ModifierTolls = new("atlas/waystones/toll/toll-of-modifiers");
     internal static readonly Query Plans = new("journal/plans/listing/all-plans");
