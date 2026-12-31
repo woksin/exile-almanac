@@ -36,10 +36,14 @@
 
     <ItemGroup>
         <PackageReference Include="Cratis" Version="25.95.2" />
+        <PackageReference Include="Microsoft.Extensions.AI" Version="11.1.0" />
+        <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="11.1.0" />
     </ItemGroup>
 
 
     <ItemGroup>
         <ProjectReference Include="..\ExileAlmanac.Infrastructure\ExileAlmanac.Infrastructure.csproj" />
+        <!-- The page asks through the same read-only queries as an outside assistant. -->
+        <ProjectReference Include="..\ExileAlmanac.Mcp\ExileAlmanac.Mcp.csproj" />
     </ItemGroup>
 </Project>

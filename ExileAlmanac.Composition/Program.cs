@@ -18,7 +18,7 @@ chronicle.WithVolume(VolumeNameGenerator.Generate(chronicle, "data"), "/data");
 var chronicleGrpc = chronicle.GetEndpoint("grpc");
 
 // A fixed address, so it can be bookmarked and the frontend development server knows where to find it.
-builder.AddDotnetProject("backend", "../ExileAlmanac/ExileAlmanac.csproj")
+var almanac = builder.AddDotnetProject("backend", "../ExileAlmanac/ExileAlmanac.csproj")
     .WithHttpEndpoint(port: 5210)
     .WithReference(chronicle)
     .WithEnvironment(
@@ -26,6 +26,12 @@ builder.AddDotnetProject("backend", "../ExileAlmanac/ExileAlmanac.csproj")
         ReferenceExpression.Create($"chronicle://chronicle-dev-client:chronicle-dev-secret@{chronicleGrpc.Property(EndpointProperty.Host)}:{chronicleGrpc.Property(EndpointProperty.Port)}"))
     .WithEnvironment("ASPNETCORE_ENVIRONMENT", "Development")
     .WithEnvironment("Almanac__Demo", builder.Configuration["Almanac:Demo"] ?? "false")
+    .WithEnvironment("Ask__Endpoint", builder.Configuration["Ask:Endpoint"] ?? string.Empty)
+    .WithEnvironment("Ask__Model", builder.Configuration["Ask:Model"] ?? string.Empty)
     .WaitFor(chronicle);
+
+// A secret parameter, so that Aspire's dashboard masks it.
+if (builder.Configuration["Ask:Key"] is { Length: > 0 } askKey)
+    almanac.WithEnvironment("Ask__Key", builder.AddParameter("ask-key", askKey, secret: true));
 
 builder.Build().Run();

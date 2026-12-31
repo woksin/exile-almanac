@@ -10,11 +10,18 @@ services:
       TZ: "${TZ:-Etc/UTC}"
       # ALMANAC_DEMO=true shows invented play, kept apart from yours.
       Almanac__Demo: "${ALMANAC_DEMO:-false}"
+      # Off until an address and a model are set. A model on this machine is at
+      # http://host.docker.internal:11434/v1 (Ollama) or :1234/v1 (LM Studio).
+      Ask__Endpoint: "${ASK_ENDPOINT:-}"
+      Ask__Model: "${ASK_MODEL:-}"
+      Ask__Key: "${ASK_KEY:-}"
       # The development image, its default client credentials and its self-signed
       # certificate are for this private network. Only the almanac can reach it.
       Cratis__Chronicle__ConnectionString: "chronicle://chronicle-dev-client:chronicle-dev-secret@chronicle:35000?skipTlsValidation=true"
     volumes:
       - "${POE2_LOGS:-./logs}:/game:ro"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       chronicle:
         condition: service_healthy

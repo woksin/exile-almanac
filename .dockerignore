@@ -3,6 +3,8 @@
 !ExileAlmanac/**
 !ExileAlmanac.Infrastructure/
 !ExileAlmanac.Infrastructure/**
+!ExileAlmanac.Mcp/
+!ExileAlmanac.Mcp/**
 **/bin
 **/obj
 **/node_modules

@@ -1,5 +1,7 @@
 # Ask your almanac over stdio
 
+To ask on the almanac's own page with a model you run or choose, see [asking.md](asking.md).
+
 Start the almanac as usual. From the repository root, build the bridge with `dotnet build ExileAlmanac.Mcp/ExileAlmanac.Mcp.csproj`. Find the full path to `ExileAlmanac.Mcp/bin/Debug/net11.0/ExileAlmanac.Mcp.dll`. The **Ask your almanac** page at `/ask` can fill and copy the configs below. Use the built DLL so any compiler or restore output cannot mix with MCP messages on stdout.
 
 ## Claude Desktop, Claude Code and pi
