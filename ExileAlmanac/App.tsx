@@ -10,11 +10,15 @@ import { DeathsPage } from './Journal/Deaths/DeathsPage';
 import { LogPage } from './Journal/LogFile/LogPage';
 import { SessionPage } from './Journal/Sessions/SessionPage';
 import { SessionsPage } from './Journal/Sessions/SessionsPage';
+import { KeepingPage } from './Keeping/KeepingPage';
 import { AppShell } from './Layout/AppShell';
 import { NotFoundPage } from './Layout/NotFoundPage';
 import { PricePage } from './Market/PricePage';
 import { PricesPage } from './Market/PricesPage';
+import { NowPage } from './NowPlaying/NowPage';
+import { CapsulesPage } from './Recap/Capsules/CapsulesPage';
 import { RecapPage } from './Recap/RecapPage';
+import { StoryPage } from './Recap/Story/StoryPage';
 import { TodayPage } from './Today/TodayPage';
 import { SalesPage } from './Vault/Sales/SalesPage';
 import { WorthPage } from './Vault/Worth/WorthPage';
@@ -29,6 +33,7 @@ const App = () => (
     <DialogComponents confirmation={ConfirmationDialog} busyIndicator={BusyIndicatorDialog}>
         <BrowserRouter>
             <Routes>
+                <Route path='/now' element={<NowPage />} />
                 <Route element={<AppShell />}>
                     <Route path='/' element={<TodayPage />} />
                     <Route path='/sessions' element={<SessionsPage />} />
@@ -47,6 +52,9 @@ const App = () => (
                     <Route path='/filter' element={<FilterPage />} />
                     <Route path='/weeks' element={<RecapPage />} />
                     <Route path='/explorer' element={<Suspense fallback={<main className='page'><p className='quiet' role='status'>Loading…</p></main>}><ExplorerPage /></Suspense>} />
+                    <Route path='/league' element={<StoryPage />} />
+                    <Route path='/capsules' element={<CapsulesPage />} />
+                    <Route path='/keeping' element={<KeepingPage />} />
                     <Route path='/log' element={<LogPage />} />
                     <Route path='*' element={<NotFoundPage />} />
                 </Route>

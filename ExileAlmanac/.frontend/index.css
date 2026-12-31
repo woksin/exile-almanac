@@ -9,3 +9,5 @@
 @import '@fontsource/alegreya-sans/700.css';
 @source '../';
 @import '../Ui/almanac.css';
+@import '../Recap/Story/story.css';
+@import '../NowPlaying/now.css';
