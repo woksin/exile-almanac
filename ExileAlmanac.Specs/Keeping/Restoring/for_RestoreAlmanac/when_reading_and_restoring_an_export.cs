@@ -4,6 +4,7 @@ using Cratis.Chronicle.Events;
 using Cratis.Chronicle.EventSequences;
 using Cratis.Chronicle.Testing;
 using Cratis.Chronicle.Testing.EventSequences;
+using Cratis.Monads;
 using ExileAlmanac.Journal.LogFile.Choosing;
 using ExileAlmanac.Keeping.Exporting;
 using ExileAlmanac.Keeping.Restoring;
@@ -13,6 +14,7 @@ using ExileAlmanac.Market.Watches;
 using ExileAlmanac.Market.Watches.Listing;
 using ExileAlmanac.Market.Watches.Reaching;
 using ExileAlmanac.Market.Watches.Setting;
+using ExileAlmanac.Recap.Capsules.Sealing;
 
 namespace ExileAlmanac.Specs.Keeping.Restoring.for_RestoreAlmanac;
 
@@ -80,6 +82,28 @@ public class when_reading_and_restoring_an_export : Specification
         // Try the atomic write as if this player event had arrived after the last precheck.
         (await restore.AppendPlayerHistory(file, CancellationToken.None)).GetError().Kind.ShouldEqual(RestoreRefusal.NotNew);
         (await target.EventLog.GetLatest(10)).Events.Single().Context.EventSourceId.Value.ShouldEqual("other-league-choice");
+    }
+
+    [Fact]
+    async Task should_read_an_event_whose_empty_value_was_left_out()
+    {
+        var types = Defaults.Instance.EventTypes;
+        var type = types.GetEventTypeFor(typeof(CapsuleSealed));
+        using var target = new EventScenario();
+        var restore = new RestoreAlmanac(target.EventLog, types, TimeProvider.System);
+        async Task<Result<CheckedExport, RestoreError>> Read(object content)
+        {
+            var lines = string.Join('\n',
+                JsonSerializer.Serialize(new ExportHeader(AlmanacExport.Format, AlmanacExport.Version, _last), _json),
+                JsonSerializer.Serialize(new { sequence = 0, source = "capsule", type = type.Id.Value, generation = type.Generation.Value, recordedAt = _first, content }, _json),
+                JsonSerializer.Serialize(new ExportFooter(1), _json));
+            using var input = new MemoryStream(Encoding.UTF8.GetBytes(lines));
+            return await ReadingExport.Read(input, restore.KnownTypes, _json);
+        }
+
+        var withoutDate = new { key = 2, character = "Isolde", level = 95, league = "Standard", itemId = "", itemName = "", direction = 0, price = 0 };
+        (await Read(new { note = "By 95", @lock = withoutDate, sealedAt = _first })).GetResult().Preview.ToRestore.ShouldEqual(1);
+        (await Read(new { @lock = withoutDate, sealedAt = _first })).GetError().Kind.ShouldEqual(RestoreRefusal.Malformed);
     }
 
     [Fact]

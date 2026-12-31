@@ -2,6 +2,7 @@ using System.Buffers;
 using System.IO.Pipelines;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using Cratis.Chronicle.Events;
 using Cratis.Chronicle.EventSequences;
 using ExileAlmanac.Keeping.Exporting;
@@ -59,7 +60,8 @@ internal static class ReadingExport
             RespectNullableAnnotations = true,
             UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
             NumberHandling = JsonNumberHandling.Strict,
-            AllowDuplicateProperties = false
+            AllowDuplicateProperties = false,
+            TypeInfoResolver = (options.TypeInfoResolver ?? new DefaultJsonTypeInfoResolver()).WithAddedModifier(AllowWhatWasEmpty)
         };
         var reader = PipeReader.Create(stream, new StreamPipeReaderOptions(leaveOpen: true));
         var export = new ExportInProgress(types, json);
@@ -102,6 +104,15 @@ internal static class ReadingExport
 
     static Result<CheckedExport, RestoreError> Finish(ExportInProgress export, ReadOnlySequence<byte> remaining) =>
         !remaining.IsEmpty && export.ReadLine(remaining) is { } error ? error : export.Finish();
+
+    // The export leaves out what was empty, so only a value that can never be empty has to be there.
+    static void AllowWhatWasEmpty(JsonTypeInfo type)
+    {
+        if (type.Kind != JsonTypeInfoKind.Object)
+            return;
+        foreach (var property in type.Properties.Where(property => property.IsRequired && property.IsSetNullable))
+            property.IsRequired = false;
+    }
 
     static RestoreError? CheckSize(long bytes, long lineBytes) => bytes > MaximumUploadBytes ? UploadLimit
         : lineBytes > MaximumLineBytes ? new(RestoreRefusal.TooLarge, "A line in the export is over 2 MiB.") : null;
