@@ -16,6 +16,7 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 | Deaths | Which areas kill you, at what level, and how long after you entered. |
 | Prices | What people really paid on the currency exchange, with history, and a watch that tells you when an item reaches your price. |
 | Worth, Sales | Count what you own and see whether it grew from items or from prices. Follow what you sell and how long it takes. |
+| Notebook, Gear | Keep items you copied, find them by modifier, and compare two. See what worn gear adds up to, how far each resistance is from its maximum, and what you wore when you died. |
 | Crafts, Searches, Loot filter | The real cost of each craft, search texts tested on real items, and filter rules that follow prices. |
 | Weeks, Explorer | Each week summed up, and every area you entered as a card to group and filter. |
 

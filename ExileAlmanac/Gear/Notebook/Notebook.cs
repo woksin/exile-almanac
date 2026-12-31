@@ -58,12 +58,12 @@ public record KeptItem(
     ItemPlace Place, GearSlot[] Slots, ItemMoment[] Life)
 {
     /// <summary>The items that match, the latest kept first.</summary>
+    /// <param name="models">The read models.</param>
     /// <param name="search">Words that all have to be somewhere in the item or its note, or empty.</param>
     /// <param name="mod">Part of a modifier, or empty.</param>
     /// <param name="atLeast">The least the modifier has to give; 0 for any.</param>
-    /// <param name="models">The read models.</param>
     /// <returns>The items, again after every change.</returns>
-    public static ISubject<IEnumerable<KeptItem>> ItemsInNotebook(string search, string mod, double atLeast, IReadModels models) =>
+    public static ISubject<IEnumerable<KeptItem>> ItemsInNotebook(IReadModels models, string search = "", string mod = "", double atLeast = 0) =>
         models.Observe<NotebookItem>().CombineLatest(models.Observe<Sale>(), models.Observe<Craft>(), Build)
             .Select(items => (IEnumerable<KeptItem>)[.. items.Where(item => item.Matches(search, mod, atLeast))]).AsLiveQuery();
 

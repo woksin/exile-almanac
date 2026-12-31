@@ -15,6 +15,8 @@ Every event is something that happened, in the player's words. What a screen sho
 | Map run (area and seed) | `RunNoted` | Maps screen |
 | Strategy | `StrategyStarted`, `StrategyEnded` | Maps screen |
 | Craft | `CraftStarted`, `CraftBaseChosen`, `CraftMaterialSpent`, `CraftFinished` | Crafts screen |
+| Notebook item | `ItemKept`, `ItemNoted`, `KeptItemDiscarded`, `ItemPutOn`, `ItemTakenOff` | Notebook and Gear screens |
+| Resistances (character name) | `PanelResistancesNoted`, `ResistanceSourcesNoted` | Gear screen |
 | Search | `SearchSaved`, `SearchDiscarded` | Searches screen |
 
 ## Decisions worth knowing
@@ -26,3 +28,7 @@ Every event is something that happened, in the player's words. What a screen sho
 - **What was paid is part of the event.** `VaultCounted` and `CraftMaterialSpent` hold the unit price at that moment, so later prices never change what a craft cost.
 - **A map run is not an event.** The same area with the same seed is the same map, so portals are joined when reading. Only what the player adds, the yield and a note, is recorded.
 - **A strategy ends when it is stopped or when another starts.** Maps count towards the one that was running when they were opened.
+- **A kept item is stored as it was copied.** Lines and totals are read from the text each time, so a better reader also improves old items.
+- **Being replaced is not an event.** `Wardrobe` works it out from the next item put on in the same slot. The gear history joins this with `Timeline` for levels and deaths.
+- **Sales and craft bases are linked by text.** The game gives a copied item no identity, so an identical copy counts as the same item.
+- **Resistances need a number from the player.** Sources disagree on the campaign penalty, so it is typed, or worked out from the character panel. The 75% maximum, the 90% limit and that the penalty leaves chaos alone come from the [wiki](https://www.poe2wiki.net/wiki/Resistance).

@@ -180,3 +180,6 @@ code { font-size: 0.92em; background: var(--ink-2); padding: 0.1em 0.35em; borde
 .bar > .field > :is(input, select).plain { min-height: 2.75rem; }
 .notice + .figures, form + .figures { margin-top: 1.75rem; }
 .section + .figures { margin-top: 1rem; }
+.ledger tr.differs td { background: var(--ink-2); }
+.ledger tr.differs td:first-child { box-shadow: inset 3px 0 var(--brass); padding-left: 0.6rem; }
+.item-line small { color: var(--chalk-3); }
