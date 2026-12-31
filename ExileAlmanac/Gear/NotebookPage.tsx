@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import type { Guid } from '@cratis/fundamentals';
 import { MyCharacters } from '../Journal/Characters/Listing/Listing';
 import { UnitPicker } from '../Market/UnitPicker';
@@ -25,7 +26,10 @@ const Comparison = ({ first, second }: { first: Guid; second: Guid }) => {
 
 export const NotebookPage = () => {
     const { league, money } = useMarket();
-    const [search, setSearch] = useState('');
+    // In the address, so a search can be linked to.
+    const [query, setQuery] = useSearchParams();
+    const search = query.get('search') ?? '';
+    const setSearch = (value: string) => setQuery(value ? { search: value } : {}, { replace: true });
     const [mod, setMod] = useState('');
     const [atLeast, setAtLeast] = useState('');
     const [picked, setPicked] = useState<Guid[]>([]);
