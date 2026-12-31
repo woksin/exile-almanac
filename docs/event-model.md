@@ -27,6 +27,7 @@ Every event is something that happened, in the player's words. What a screen sho
 | Craft | `CraftPlanned`, `CraftPlanAbandoned`, `CraftStarted`, `CraftBaseChosen`, `CraftMaterialSpent`, `CraftFinished` | Crafts screen |
 | Notebook item | `ItemKept`, `ItemNoted`, `ItemOriginCorrected`, `KeptItemDiscarded`, `ItemPutOn`, `ItemTakenOff` | Notebook and Gear screens |
 | Resistances (character name) | `PanelResistancesNoted`, `ResistanceSourcesNoted` | Gear screen |
+| Price round | `PriceRoundFinished` | Guess the price screen |
 | Search | `SearchSaved`, `SearchDiscarded` | Searches screen |
 | Time capsule | `CapsuleSealed`, `CapsuleOpened` | Time capsules screen |
 | Thought | `ThoughtWrittenDown` | Look back screen |
@@ -39,6 +40,7 @@ Every event is something that happened, in the player's words. What a screen sho
 - **The log never says who is being played.** `Timeline` works it out from the names around each area and marks a guess as assumed. Sessions, maps, campaign, deaths, weeks and the explorer all build on `Timeline`, so they agree.
 - **Prices are recorded when they move**, by 2% or more, not every hour. They are stored in Divine Orbs and converted when shown.
 - **What was paid is part of the event.** `VaultCounted` and `CraftMaterialSpent` hold the unit price at that moment, so later prices never change what a craft cost.
+- **A price round is one event, once it is finished.** `PriceRoundFinished` holds each question with the prices it was asked at and the choice. Whether a choice was right, and by how much it was off, is worked out when reading. A round that is stopped leaves nothing.
 - **A map run is not an event.** The same area with the same seed is the same map, so portals are joined when reading. Only what the player adds, the yield and a note, is recorded.
 - **A plan's ticks are worked out from the log.** `PlanStepTicked` is only the player's own word; maps, levels and areas after the plan was made are read from `Timeline`. A plan covers play until it is closed, another is made, or 12 hours pass. Whether it fits is judged by play before it, so the answer does not change afterwards.
 - **`BuildSaved` holds both the meaning and the code.** What changed between versions is worked out when reading, never recorded. The code is kept so it can go back into Path of Building, and its numbers are Path of Building's own. The in-game Build Planner download is also worked out when reading. It joins the saved versions with the log's levels, and reads gem IDs from the original code for versions saved without them.

@@ -23,6 +23,7 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 | Prices | What people really paid on the currency exchange, with history, and a watch that tells you when an item reaches your price. |
 | Exchange | How the last day on the currency exchange went for an item: which payment got sellers the most, how much is on offer against how much trades, and at what time of day. |
 | Worth, Sales | Count what you own and see whether it grew from items or from prices. Follow what you sell and how long it takes. |
+| Guess the price | Ten questions on what goods are worth, drawn from the real prices. It shows which categories you misjudge, and whether that changed once there are enough answers. |
 | Notebook, Gear | Keep items you copied, find them by modifier, and compare two. See what worn gear adds up to, how far each resistance is from its maximum, and what you wore when you died. |
 | Crafts | Plan a craft with your own chances and a limit, see what it may cost and how that compares with buying, then follow what it really cost. |
 | Chances | How likely something is over a number of tries, how many tries it takes, and how lucky a result was. You give the chance. |

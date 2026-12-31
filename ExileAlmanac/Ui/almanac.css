@@ -300,3 +300,25 @@ pre code { padding: 0; background: none; }
     .tree-list { max-height: none; }
     .tree-pick { padding-block: 0.5rem; }
 }
+
+/* Guess the price */
+.guess { max-width: 44rem; }
+.guess h3 { font-size: 1.2rem; margin: 1rem 0 0.3rem; }
+.guess-good { font-size: 1.3rem; margin-top: 0.35rem; }
+.guess-good small, .guess-choices small { color: var(--chalk-2); font-size: 0.95rem; }
+.guess-choices, .guess-prices, .guess-misses { list-style: none; margin: 0.9rem 0; padding: 0; display: grid; gap: 0.5rem; }
+.guess-choices button { font: inherit; font-size: 1.1rem; text-align: left; width: 100%; min-height: 3rem; box-sizing: border-box; display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.8rem; padding: 0.5rem 0.8rem; color: var(--chalk); background: var(--ink-1); border: 1px solid #6b8193; border-radius: 3px; cursor: pointer; }
+.guess-choices button > span { flex: 1 1 10rem; min-width: 0; overflow-wrap: anywhere; }
+.guess-choices small { display: block; }
+.guess-choices kbd { color: var(--chalk-2); font: inherit; }
+.guess-choices button:hover:enabled { background: var(--ink-2); }
+.guess-choices button:focus-visible { outline: 2px solid var(--verdigris); outline-offset: 2px; }
+.guess-choices button:disabled { cursor: default; }
+.guess-choices button.right { border: 2px solid var(--verdigris); }
+.guess-choices button.wrong { border: 2px dashed var(--vermilion); }
+.guess-choices em { font-style: normal; }
+.guess-result:not(:empty) { font-size: 1.1rem; }
+.guess-prices li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.15rem 1rem; border-top: 1px solid var(--rule); padding-top: 0.5rem; }
+.guess-week { display: inline-flex; align-items: center; gap: 0.5rem; }
+.guess-misses li { border-top: 1px solid var(--rule); padding-top: 0.5rem; }
+.guess-source { display: flex; flex-wrap: wrap; align-items: center; gap: 0.25rem 0.75rem; margin-top: 1.5rem; }
