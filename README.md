@@ -85,4 +85,4 @@ Events are stored in [Chronicle](https://www.cratis.io) and everything on screen
 
 ## Credits
 
-The build code format and the names of its numbers follow [Path of Building](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) (MIT). Area and item names come from [RePoE](https://github.com/repoe-fork) and belong to Grinding Gear Games.
+The build code format and the names of its numbers follow [Path of Building](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) (MIT). Area, item and passive names come from [RePoE](https://github.com/repoe-fork) and belong to Grinding Gear Games.
