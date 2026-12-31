@@ -102,11 +102,17 @@ public record DeathPattern(string Id, string Title, int Deaths, bool EnoughData,
         if (condition.Hours < LeastHours || hours - condition.Hours < LeastHours)
             return RateDifference.Unknown;
 
-        // With no difference, each death falls under the condition as often as the player does.
-        var share = condition.Hours / hours;
-        return Chance(condition.Deaths, deaths, deaths, share) < ByChance ? RateDifference.MoreOften
-            : Chance(0, condition.Deaths, deaths, share) < ByChance ? RateDifference.LessOften : RateDifference.NotClear;
+        return Compare(condition.Deaths, deaths, condition.Hours / hours);
     }
+
+    /// <summary>Compares a count with what chance would give. With no difference, each death falls under the condition as often as the player does.</summary>
+    /// <param name="under">Deaths under the condition.</param>
+    /// <param name="deaths">All deaths.</param>
+    /// <param name="share">The share of play under the condition, between 0 and 1.</param>
+    /// <returns>The difference.</returns>
+    internal static RateDifference Compare(int under, int deaths, double share) =>
+        Chance(under, deaths, deaths, share) < ByChance ? RateDifference.MoreOften
+        : Chance(0, under, deaths, share) < ByChance ? RateDifference.LessOften : RateDifference.NotClear;
 
     // The binomial chance of between `from` and `to` deaths out of `total`, in logarithms so that many deaths do not underflow.
     static double Chance(int from, int to, int total, double share)

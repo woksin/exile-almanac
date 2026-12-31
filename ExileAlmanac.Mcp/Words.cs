@@ -20,6 +20,7 @@ static class Words
         "Strength", "Dexterity", "Intelligence", "Movement speed"];
     internal static readonly string[] PlanFit = ["Unknown", "Fits", "Tight", "Too much"];
     internal static readonly string[] PlanStepKind = ["Unknown", "Run maps", "Reach a level", "Enter an area", "Something else"];
+    internal static readonly string[] RateDifference = ["Too few maps to compare", "Not clear, chance alone could explain it", "More often", "Less often"];
     internal static readonly string[] SaleState = ["Unknown", "Offered", "Sold", "Withdrawn"];
     internal static readonly string[] SavingState = ["Unknown", "Underway", "Finished", "Given up"];
 

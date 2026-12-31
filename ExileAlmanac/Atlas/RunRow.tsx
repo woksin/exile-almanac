@@ -2,14 +2,15 @@ import { useState } from 'react';
 import { Button } from '@cratis/components/Common';
 import type { Money } from '../Market/units';
 import { failure } from '../Ui/failure';
-import { formatDateTime, formatDuration } from '../Ui/format';
+import { formatDateTime, formatDuration, plural } from '../Ui/format';
 import { PriceInput, type RealUnit } from '../Ui/PriceInput';
 import { standingNote } from './Bests/times';
 import { TimeToggle } from './Bests/TimeToggle';
 import type { MapRun } from './Runs/Listing/Listing';
 import { NoteRun } from './Runs/Noting/Noting';
+import type { WaystoneUse } from './Waystones';
 
-export const RunRow = ({ run, money }: { run: MapRun; money: Money }) => {
+export const RunRow = ({ run, money, waystone }: { run: MapRun; money: Money; waystone?: WaystoneUse }) => {
     const [editing, setEditing] = useState(false);
     const [amount, setAmount] = useState('');
     const [unit, setUnit] = useState<RealUnit>('exalted');
@@ -33,7 +34,7 @@ export const RunRow = ({ run, money }: { run: MapRun; money: Money }) => {
     return (
         <>
             <tr>
-                <td><strong>{run.areaName}</strong>{run.note && <p className='quiet'>{run.note}</p>}</td>
+                <td><strong>{run.areaName}</strong>{run.note && <p className='quiet'>{run.note}</p>}{waystone && waystone.modifiers.length > 0 && <details className='run-waystone'><summary>Waystone, {plural(waystone.modifiers.length, 'modifier')}</summary><ul>{waystone.modifiers.map((line, index) => <li key={index}>{line}</li>)}</ul></details>}</td>
                 <td className='r'>{run.areaLevel}</td>
                 <td>{formatDateTime(run.startedAt)}</td>
                 <td className='r'>{formatDuration(run.seconds)}{standingNote[run.standing] && <p className='quiet'>{standingNote[run.standing]}</p>}</td>

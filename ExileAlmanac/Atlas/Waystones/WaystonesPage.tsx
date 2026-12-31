@@ -5,14 +5,25 @@ import { failure } from '../../Ui/failure';
 import { plural } from '../../Ui/format';
 import { Page, Section } from '../../Ui/Page';
 import { Notice } from '../../Ui/QueryView';
-import { CheckWaystones, type WaystoneCheck } from './Checking/Checking';
+import { CheckWaystones, type CheckedWaystone, type WaystoneCheck } from './Checking/Checking';
 import { EarlierRuns } from './EarlierRuns';
 import { AllWaystoneRules } from './Listing/Listing';
+import { OpenedSection } from './OpenedSection';
 import { RuleSection, type RuleDraft } from './RuleSection';
 import { StoneCard } from './StoneCard';
+import { TollOfModifiers } from './Toll/Toll';
+import { TollSection } from './TollSection';
 import { WaystoneWish } from './WaystoneWish';
 
 const typingPause = 200;
+
+const contentOf = (stone: CheckedWaystone) => JSON.stringify([stone.name, stone.tier, stone.modifiers.map(line => line.text), stone.properties.map(line => line.text)]);
+
+// By content and not by place, so a card keeps saying it was opened when the order changes.
+const keyOf = (stones: CheckedWaystone[], index: number) => {
+    const content = contentOf(stones[index]);
+    return `${content}:${stones.slice(0, index).filter(stone => contentOf(stone) === content).length}`;
+};
 
 export const WaystonesPage = () => {
     const [search] = useSearchParams();
@@ -22,6 +33,7 @@ export const WaystonesPage = () => {
     const [map, setMap] = useState(search.get('map') ?? '');
     const [draft, setDraft] = useState<RuleDraft>({ wish: WaystoneWish.avoid, text: '', min: '', max: '', reason: search.get('reason') ?? '' });
     const [rules] = AllWaystoneRules.use();
+    const [tolls] = TollOfModifiers.use();
     const textField = useRef<HTMLInputElement>(null);
     const fromDeath = search.has('reason');
 
@@ -67,10 +79,12 @@ export const WaystonesPage = () => {
             </div>
             {stones.length > 0 && (
                 <Section title={ownRules.length === 0 ? 'What they say' : stones.length > 1 ? 'In the order of your rules' : 'What your rules say'} note={ownRules.length === 0 ? 'Make a rule from a modifier you know, and the almanac holds every waystone against it.' : stones.length > 1 ? 'Fewest rules to avoid first, then most to look for. Those not identified come last.' : undefined}>
-                    <ol className='stones'>{stones.map((stone, index) => <StoneCard key={index} stone={stone} of={stones.length} hasRules={ownRules.length > 0} onRule={makeRule} />)}</ol>
+                    <ol className='stones'>{stones.map((stone, index) => <StoneCard key={keyOf(stones, index)} stone={stone} tolls={tolls.data ?? []} of={stones.length} hasRules={ownRules.length > 0} onRule={makeRule} />)}</ol>
                     {!!check?.otherItems && <p className='quiet'>{plural(check.otherItems, 'other item')} in the text left out.</p>}
                 </Section>
             )}
+            <OpenedSection />
+            <TollSection tolls={tolls} onRule={makeRule} />
             <RuleSection rules={rules} draft={draft} onDraft={setDraft} textField={textField} />
             <EarlierRuns map={map} onMap={setMap} />
         </Page>

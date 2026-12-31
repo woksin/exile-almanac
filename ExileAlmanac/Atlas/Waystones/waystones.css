@@ -33,3 +33,12 @@
 .earlier-runs { margin: 1rem 0 0.6rem; }
 .earlier-runs li { display: flex; flex-wrap: wrap; gap: 0.1rem 1.2rem; padding: 0.45rem 0; border-bottom: 1px solid var(--rule); }
 .earlier-runs q { flex-basis: 100%; color: var(--chalk-2); }
+
+.opened-stones { margin-bottom: 0.8rem; }
+.opened-stones > li { padding: 0.6rem 0; border-bottom: 1px solid var(--rule); }
+.opened-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.3rem 1rem; }
+.opened-stones summary, .few-tolls summary, .run-waystone summary { cursor: pointer; width: fit-content; color: var(--chalk-2); }
+.opened-stones select { max-width: 100%; }
+.few-tolls { margin-top: 1rem; }
+.tolls td { min-width: 9rem; }
+.run-waystone { font-size: 0.95rem; }
