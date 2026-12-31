@@ -16,11 +16,18 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 | Builds | Versions of a character's build from Path of Building codes: what changed in gems, items and passives, and how you played before and after. |
 | Deaths | Which areas kill you, at what level, and how long after you entered. |
 | Prices | What people really paid on the currency exchange, with history, and a watch that tells you when an item reaches your price. |
+| Exchange | How the last day on the currency exchange went for an item: which payment got sellers the most, how much is on offer against how much trades, and at what time of day. |
 | Worth, Sales | Count what you own and see whether it grew from items or from prices. Follow what you sell and how long it takes. |
 | Crafts, Searches, Loot filter | The real cost of each craft, search texts tested on real items, and filter rules that follow prices. |
+| Hindsight | What you sold, kept and used in crafts, at later prices. |
 | Weeks, Explorer | Each week summed up, and every area you entered as a card to group and filter. |
 
-![Weeks: each week summed up](docs/screenshots/weeks.png)
+| | |
+| --- | --- |
+| ![Prices: what rose and fell since yesterday, and the price board](docs/screenshots/prices.png) | ![Maps: how long each map took, and where you died](docs/screenshots/maps.png) |
+| ![One item: its price day by day since the league started](docs/screenshots/price.png) | ![Weeks: each week summed up](docs/screenshots/weeks.png) |
+
+The characters in the pictures are invented. The prices are real.
 
 ## Where the information comes from
 
