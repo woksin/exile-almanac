@@ -5,6 +5,7 @@ import { Notice, QueryView } from '../Ui/QueryView';
 import type { BuildSheet } from './BuildSheet';
 import { describeGem } from './Changes';
 import { WholeVersion } from './Listing/Listing';
+import { PassiveNames } from './PassiveNames';
 import { mainStatsFirst, statLabel } from './pobStats';
 
 const CopyCode = ({ code }: { code: string }) => {
@@ -35,6 +36,7 @@ const Sheet = ({ build }: { build: BuildSheet }) => (
         </div>
         <h4>Passives</h4>
         <p>{formatWhole(build.passives.length)} in the code. Path of Building counts where the class and ascendancy start among them.</p>
+        {build.passives.length > 0 && <p style={{ overflowWrap: 'anywhere' }}><PassiveNames ids={build.passives.map(passive => passive.id)} /></p>}
         {build.notes && <><h4>Notes in Path of Building</h4><p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere', maxWidth: '75ch' }}>{build.notes}</p></>}
         {build.stats.length > 0 && (
             <details><summary>Path of Building’s numbers</summary>

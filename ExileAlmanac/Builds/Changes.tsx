@@ -4,6 +4,7 @@ import type { BuildChanges, ItemChange, LineChange, SkillChange, StatChange } fr
 import { ChangeKind } from './Comparing/ChangeKind';
 import type { BuildStep } from './Comparing/Comparing';
 import { formatSigned, isMainStat, mainStatsFirst, statLabel } from './pobStats';
+import { PassiveNames } from './PassiveNames';
 
 export const describeGem = (gem: LinkedGem) =>
     [gem.name, gem.level > 0 && `level ${gem.level}`, gem.quality > 0 && `${gem.quality}% quality`, !gem.enabled && 'switched off'].filter(Boolean).join(', ');
@@ -79,9 +80,7 @@ const Passives = ({ changes }: { changes: BuildChanges }) => {
             <h4>Passives</h4>
             <p>{moves.map(move => `${formatWhole(move.ids.length)} ${move.text}`).join(', ')}.</p>
             {changes.otherTree && <p className='quiet'>The two versions use different versions of the passive tree, so some of this may be the game’s change and not yours.</p>}
-            <details><summary>Their numbers in the tree</summary>
-                {moves.map(move => <p key={move.text} style={{ overflowWrap: 'anywhere' }}>{move.text}: {move.ids.join(', ')}</p>)}
-            </details>
+            {moves.map(move => <p key={move.text}><strong>{move.text[0].toUpperCase() + move.text.slice(1)}:</strong> <PassiveNames ids={move.ids} added={move.text === 'added'} /></p>)}
         </>
     );
 };
