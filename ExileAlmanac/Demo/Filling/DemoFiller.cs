@@ -45,6 +45,7 @@ public sealed class DemoFiller(
     internal static readonly Guid Plan = Id("plan");
     internal static readonly Guid LastSale = Id($"sale {InventedItems.Sales.Length - 1}");
     static readonly TimeSpan _lookAgain = TimeSpan.FromSeconds(1);
+    static readonly TimeSpan _tryAgain = TimeSpan.FromSeconds(10);
 
     internal async Task Fill(CancellationToken cancellationToken)
     {
@@ -78,14 +79,26 @@ public sealed class DemoFiller(
         try
         {
             await started.Task.WaitAsync(stoppingToken);
-            await Fill(stoppingToken);
+            while (!await TryFill(stoppingToken))
+                await Task.Delay(_tryAgain, clock, stoppingToken);
         }
         catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
         {
         }
-        catch (Exception error)
+    }
+
+    /// <summary>Chronicle often starts later than the almanac, so what fails is tried again from where it stopped.</summary>
+    async Task<bool> TryFill(CancellationToken cancellationToken)
+    {
+        try
+        {
+            await Fill(cancellationToken);
+            return true;
+        }
+        catch (Exception error) when (!cancellationToken.IsCancellationRequested)
         {
             DemoFillerMessages.Stopped(logger, error);
+            return false;
         }
     }
 
@@ -221,6 +234,6 @@ internal static partial class DemoFillerMessages
     [LoggerMessage(LogLevel.Warning, "The demo could not do {Command}: {Reason}")]
     internal static partial void Refused(ILogger logger, string command, string reason);
 
-    [LoggerMessage(LogLevel.Warning, "The invented play could not be finished; start the almanac again to go on")]
+    [LoggerMessage(LogLevel.Warning, "The invented play is not finished yet; trying again in a moment")]
     internal static partial void Stopped(ILogger logger, Exception exception);
 }

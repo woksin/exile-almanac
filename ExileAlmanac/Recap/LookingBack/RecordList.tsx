@@ -50,7 +50,7 @@ export const RecordList = ({ measure, records }: { measure: PlayMeasure; records
                 ))}</tbody>
             </table></div>
             <div className='bar' style={{ marginTop: '0.6rem', alignItems: 'center' }}>
-                {records.length > shownAtFirst && <Button label={all ? 'Show fewer' : `Show all ${plural(records.length, 'row')}`} aria-expanded={all} onClick={() => setAll(!all)} />}
+                {records.length > shownAtFirst && <Button text label={all ? 'Show fewer' : `Show all ${plural(records.length, 'row')}`} aria-expanded={all} onClick={() => setAll(!all)} />}
                 {page && <Link to={page.path}>{page.label}</Link>}
             </div>
         </>
