@@ -10,7 +10,7 @@ export const TryMarks = ({ name, tries }: { name: string; tries: BossTry[] }) =>
             <div className='boss-marks' role='img' aria-label={`${tries.length} tries in ${name} in time order. The table below lists them.`}>
                 {tries.map((attempt, index) => (
                     <span key={attempt.id} className={attempt.won ? 'boss-mark won' : 'boss-mark'} title={`Try ${index + 1}, ${formatDate(attempt.startedAt)}: ${formatClock(attempt.seconds)}`}>
-                        <span className='length' style={{ height: `${Math.max(4, 100 * attempt.seconds / longest)}%` }} />
+                        <span className='length' style={{ height: `calc(${Math.max(0.04, attempt.seconds / longest).toFixed(3)} * (100% - 1.2rem))` }} />
                         <span className='sign'>{attempt.won ? '✓' : attempt.deaths > 0 ? '×' : ''}</span>
                     </span>
                 ))}
