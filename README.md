@@ -31,8 +31,11 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 | --- | --- |
 | ![Prices: what rose and fell since yesterday, and the price board](docs/screenshots/prices.png) | ![Maps: how long each map took, and where you died](docs/screenshots/maps.png) |
 | ![One item: its price day by day since the league started](docs/screenshots/price.png) | ![Weeks: each week summed up](docs/screenshots/weeks.png) |
+| ![Deaths: what led up to each one and what it cost](docs/screenshots/deaths.png) | ![Gear: a copied ring measured against the one that is worn](docs/screenshots/gear.png) |
+| ![Your league: the story so far, a card at a time](docs/screenshots/league.png) | ![Builds: level over time with a line where each version began](docs/screenshots/builds.png) |
+| ![Second screen: where you are, in large type](docs/screenshots/now.png) | |
 
-The characters in the pictures are invented. The prices are real.
+The characters in the pictures are invented. The prices are real, and the build is read from a public Path of Building code.
 
 ## Where the information comes from
 
@@ -70,7 +73,7 @@ No game log at hand? This writes three weeks of invented play, which you can upl
 python3 demo/make-log.py > Client.txt
 ```
 
-When the prices are in, `python3 demo/add-trade.py` adds an invented vault count, sales and a craft.
+When the prices are in, `python3 demo/add-trade.py` adds an invented vault count, sales and a craft, and `python3 demo/add-gear.py` adds items and worn gear.
 
 For frontend work, run `corepack yarn dev` in `ExileAlmanac/` beside the app.
 
