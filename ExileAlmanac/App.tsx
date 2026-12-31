@@ -26,6 +26,7 @@ import { RecapPage } from './Recap/RecapPage';
 import { StoryPage } from './Recap/Story/StoryPage';
 import { TodayPage } from './Today/TodayPage';
 import { HindsightPage } from './Vault/Hindsight/HindsightPage';
+import { rememberVisits } from './Today/SinceLastHere/lastHere';
 import { SalesPage } from './Vault/Sales/SalesPage';
 import { WorthPage } from './Vault/Worth/WorthPage';
 import { CraftsPage } from './Workbench/Crafts/CraftsPage';
@@ -34,6 +35,8 @@ import { SearchesPage } from './Workbench/Searches/SearchesPage';
 
 // The explorer brings its own drawing engine, so it loads only when it is opened.
 const ExplorerPage = lazy(async () => ({ default: (await import('./Explorer/ExplorerPage')).ExplorerPage }));
+
+rememberVisits();
 
 const App = () => (
     <DialogComponents confirmation={ConfirmationDialog} busyIndicator={BusyIndicatorDialog}>

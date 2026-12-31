@@ -10,7 +10,7 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 
 | Screen | What you get |
 | --- | --- |
-| Today, Sessions | Each day drawn as a line from midnight to midnight, coloured by where you were. Open a session to see every area. |
+| Today, Sessions | Each day drawn as a line from midnight to midnight, coloured by where you were. Open a session to see every area. After some hours away, Today starts with what happened since you were last here. |
 | Characters, Campaign | Level against time played, act and area times split against your own earlier characters, and permanent rewards one got and another did not. |
 | Builds | Versions of a character's build from Path of Building codes: what changed in gems, items and passives, and how you played before and after. |
 | Maps | Every map from first portal to last, with your fastest, usual and latest time in each. Name a strategy and compare maps per hour, deaths and yield. |

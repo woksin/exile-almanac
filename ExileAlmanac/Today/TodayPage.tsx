@@ -8,6 +8,7 @@ import { OnThisDaySection } from '../Recap/Story/OnThisDay/OnThisDaySection';
 import { formatDuration, formatWhole } from '../Ui/format';
 import { Figure, Figures, Page, Section } from '../Ui/Page';
 import { QueryView } from '../Ui/QueryView';
+import { SinceLastHereSection } from './SinceLastHere/SinceLastHereSection';
 
 const week = 7 * 86400000;
 
@@ -17,6 +18,7 @@ export const TodayPage = () => {
     const [deadly] = DeadlyAreas.use();
     return (
         <Page title='Today'>
+            <SinceLastHereSection />
             <QueryView result={sessions} empty={<NothingRecorded />}>
                 {rows => {
                     // Measured from the last day played, so coming back after a break still shows something useful.
