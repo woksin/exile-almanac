@@ -1,6 +1,11 @@
 .item-content { display: grid; align-content: start; gap: 0.9rem; }
 .item-content > .section { margin: 0; min-width: 0; }
 .item-content textarea { width: 100%; }
+.item-dialog .cratis-dialog__title:focus { outline: none !important; box-shadow: none !important; }
+.item-content > .section:first-child { border-top: 0; padding-top: 0; }
+.slot-trial { margin-top: 0.7rem; }
+.slot-trial > h3 { margin-top: 0.6rem; }
+.slot-trial .changes { display: flex; flex-wrap: wrap; gap: 0 0.9rem; margin: 0.1rem 0 0 1.1rem; }
 .item-actions { display: grid; gap: 0.6rem; }
 
 @media (max-width: 480px) {

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Section } from '../../Ui/Page';
 import { certainTier, useModifierAnswer } from '../../Workbench/Modifiers';
 import { OpenSlots } from '../../Workbench/Modifiers/ModifiersPage';
-import { slotLabels } from '../gearLabels';
+import { formatChange, slotLabels, statLabels } from '../gearLabels';
 import type { GearSlot } from '../GearSlot';
 import { TrialOutcome } from '../TrySection';
 import { TryItem } from '../Trying/Trying';
@@ -32,8 +32,12 @@ export const CopiedTrial = ({ text, slot, character }: { text: string; slot: Gea
     const [result] = TryItem.use({ text, slot, character });
     const trial = result.data?.stats ? result.data : undefined;
     return (
-        <details>
-            <summary>{slotLabels[slot]}{trial?.replaces && `: ${trial.replaces}`}</summary>
+        <details className='slot-trial'>
+            <summary>{slotLabels[slot]}: {trial?.replaces || (trial ? 'nothing noted' : '…')}
+                {trial && !trial.problem && <small className='changes'>{trial.stats.length === 0 ? <span>None of the totals change</span> : trial.stats.map(change => (
+                    <span key={change.stat} className={change.after > change.before ? 'good' : 'bad'}>{statLabels[change.stat]} {formatChange(change.stat, change.after - change.before)}</span>
+                ))}</small>}
+            </summary>
             {!result.isAuthorized || result.hasExceptions || result.isReady && !result.isSuccess ? <p role='alert' className='bad'>Could not compare this slot.</p> :
                 !trial ? <p role='status' className='quiet'>Comparing…</p> : trial.problem ? <p className='bad'>{trial.problem}</p> : <TrialOutcome trial={trial} />}
         </details>

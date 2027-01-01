@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Dialog, DialogInitialFocus } from '@cratis/components/Dialogs';
 import { looksLikeCopy, maximumCopyLength } from '../../Finding/ItemPaste/itemPaste';
 import { MyCharacters } from '../../Journal/Characters/Listing/Listing';
@@ -43,7 +43,7 @@ const Details = ({ answer, text, onClose }: { answer: CopiedItemAnswer; text: st
             </Section>}
             <CopiedItemActions text={text} existing={answer.kept} market={market} character={character} slots={answer.slots} />
             {gear && <>
-                <CopiedModifiers text={text} onClose={onClose} />
+                <CopiedWishes text={text} market={market} />
                 {character && <Section title='Compared with what is worn'>
                     <div className='field'><label htmlFor='item-character'>Character</label>
                         <select id='item-character' className='plain' value={character} onChange={event => choose(event.target.value)}>
@@ -52,7 +52,7 @@ const Details = ({ answer, text, onClose }: { answer: CopiedItemAnswer; text: st
                     </div>
                     {answer.slots.map(slot => <CopiedTrial key={`${character}:${slot}`} slot={slot} text={text} character={character} />)}
                 </Section>}
-                <CopiedWishes text={text} market={market} />
+                <CopiedModifiers text={text} onClose={onClose} />
             </>}
             {waystone && <CopiedWaystone text={text} />}
             {price && <CopiedPrice key={price.id} line={price} count={item.stack} market={market} onClose={onClose} />}
@@ -66,21 +66,31 @@ const CopyResult = ({ text, onClose }: { text: string; onClose: () => void }) =>
         <Details answer={result.answer} text={text} onClose={onClose} /> : <p role='alert' className='bad'>{result.message}</p>;
 };
 
+/** The raw text is only worth room when the player has to put it in, or when it could not be read. */
 const CopyPaste = ({ copy, onClose }: { copy: string; onClose: () => void }) => {
     const [text, setText] = useState(copy);
+    const [entering, setEntering] = useState(() => !looksLikeCopy(copy));
+    const field = useRef<HTMLDivElement>(null);
     const settled = useSettled(text);
+    const take = (next: string) => {
+        // The field that has the focus goes away, so the dialog's title takes it.
+        field.current?.closest('[role="dialog"]')?.querySelector<HTMLElement>('[slot="title"]')?.focus();
+        setText(next);
+        setEntering(false);
+    };
     return (
         <>
-            <div className='field'>
+            {entering && <div className='field' ref={field}>
                 <label htmlFor='look-at-copy'>Copied item</label>
-                <textarea id='look-at-copy' className='plain' rows={text ? 3 : 5} spellCheck={false} maxLength={maximumCopyLength}
+                <textarea id='look-at-copy' className='plain' rows={5} spellCheck={false} maxLength={maximumCopyLength}
                     value={text} onChange={event => setText(event.target.value)} placeholder={copyHint}
                     onPaste={event => {
                         const next = event.clipboardData.getData('text');
-                        if (looksLikeCopy(next)) { event.preventDefault(); setText(next); }
+                        if (looksLikeCopy(next)) { event.preventDefault(); take(next); }
                     }} />
-            </div>
+            </div>}
             {text.trim() && text === settled && <CopyResult key={text} text={text} onClose={onClose} />}
+            {!entering && <p className='quiet'>Copied another one? Paste it here too.</p>}
         </>
     );
 };
