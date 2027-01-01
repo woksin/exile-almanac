@@ -24,8 +24,7 @@ public record PatchResults(PassiveChange[] Changes)
 {
     /// <summary>Finds changed passives in one export by their old or new name, stat or number.</summary>
     public static ISubject<IEnumerable<PatchResults>> ChangesInPatch(string commit, string? search = null) =>
-        Observable.Return((IEnumerable<PatchResults>)[new PatchResults(PatchCatalog.Search(commit, search ?? string.Empty))])
-            .Concat(Observable.Never<IEnumerable<PatchResults>>()).AsLiveQuery();
+        LiveQueries.Always((IEnumerable<PatchResults>)[new PatchResults(PatchCatalog.Search(commit, search ?? string.Empty))]).AsLiveQuery();
 }
 
 /// <summary>Which patches came after a snapshot, and what they changed on that tree.</summary>

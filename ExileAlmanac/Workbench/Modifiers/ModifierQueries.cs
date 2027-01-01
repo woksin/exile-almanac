@@ -32,5 +32,5 @@ public record NotebookModifiers(ModifierAnswer? Item)
 public record ModifierChoices(string DataDate, ModifierBase[] Bases)
 {
     /// <summary>The catalog is fixed until the next data update.</summary>
-    public static ISubject<ModifierChoices> Equipment() => Observable.Return(new ModifierChoices(ModifierCatalog.Current.Date, ModifierCatalog.Current.Choices)).AsLiveQuery();
+    public static ISubject<ModifierChoices> Equipment() => LiveQueries.Always(new ModifierChoices(ModifierCatalog.Current.Date, ModifierCatalog.Current.Choices)).AsLiveQuery();
 }

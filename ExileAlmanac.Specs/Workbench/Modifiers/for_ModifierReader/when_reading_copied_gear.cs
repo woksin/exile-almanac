@@ -78,6 +78,14 @@ public class when_reading_copied_gear : Specification
         answer.Lines.Length.ShouldEqual(1);
     }
 
+    [Fact]
+    void should_explain_the_other_lines_when_one_is_outside_the_catalog()
+    {
+        var answer = ModifierReader.Read(Copy("+10 to Strength\n+63 to Imaginary Luck"));
+        (answer.Status, answer.Common.Single().Name).ShouldEqual(("outside", "of the Wrestler"));
+        answer.Slots.ShouldEqual(new ModifierSlots(2, 3, 1, 2, string.Empty));
+    }
+
     [Theory]
     [InlineData("Jewels", "Ruby")]
     [InlineData("Waystones", "Waystone (Tier 10)")]

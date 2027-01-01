@@ -15,4 +15,13 @@ public static class LiveQueries
     /// <returns>A subject that ignores writes and forwards the source.</returns>
     public static ISubject<T> AsLiveQuery<T>(this IObservable<T> source) =>
         System.Reactive.Subjects.Subject.Create<T>(Observer.Create<T>(_ => { }), source);
+
+    /// <summary>
+    /// An answer that stays the same while the almanac runs. It never completes, because a query that completes while its
+    /// answer is being sent resets the stream every other query shares (Cratis/Arc#4443).
+    /// </summary>
+    /// <typeparam name="T">Type of the answer.</typeparam>
+    /// <param name="answer">The answer.</param>
+    /// <returns>An observable with that one value.</returns>
+    public static IObservable<T> Always<T>(T answer) => Observable.Return(answer).Concat(Observable.Never<T>());
 }

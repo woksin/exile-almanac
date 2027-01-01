@@ -127,10 +127,17 @@ public static class ModifierReader
 
     static ModifierAnswer Inferred(ModifierAnswer answer, Tier[] tiers, Copied[] lines, int slots, string locked, out int work)
     {
-        var result = new AffixSearch(lines, slots).Find(tiers.Where(tier => answer.ItemLevel <= 0 || tier.Entry.Level <= answer.ItemLevel));
+        Tier[] reachable = [.. tiers.Where(tier => answer.ItemLevel <= 0 || tier.Entry.Level <= answer.ItemLevel)];
+        var result = new AffixSearch(lines, slots).Find(reachable);
         work = result.Work;
+        var odd = 0;
         if (result.Answers.Length == 0)
-            return answer with { Status = result.Limited ? "searchLimit" : "unexplained" };
+        {
+            if (result.Limited || WithoutOddLines(reachable, lines, slots) is not { } rest)
+                return answer with { Status = result.Limited ? "searchLimit" : "unexplained" };
+            odd = lines.Length - rest.Lines.Length;
+            (lines, result) = rest;
+        }
 
         var all = result.Answers.Select(explanation => explanation.Select(placed => placed.Id).ToHashSet()).ToArray();
         var shared = all[0].Where(id => all.All(set => set.Contains(id))).ToHashSet();
@@ -149,14 +156,44 @@ public static class ModifierReader
         }
         return answer with
         {
-            Status = options.Length > 1 ? "ambiguous" : answer.ItemLevel > 0 ? "inferred" : "noItemLevel",
+            Status = odd > 0 ? "outside" : options.Length > 1 ? "ambiguous" : answer.ItemLevel > 0 ? "inferred" : "noItemLevel",
             Common = common,
             Alternatives = options.Length > 1 ? [.. options.Select(option => new AffixExplanation(option))] : [],
             PrefixGroupsToExclude = Exclude("prefix"),
             SuffixGroupsToExclude = Exclude("suffix"),
             PossibleGroups = [.. groups.SelectMany(set => set).Distinct()],
-            Slots = Open(slots, locked, result.Answers.Select(explanation => explanation.Select(placed => placed.Tier.Entry.Side)))
+            Slots = Open(slots, locked, result.Answers.Select(explanation => explanation.Select(placed => placed.Tier.Entry.Side)), odd)
         };
+    }
+
+    // A special modifier, such as a desecrated one, is not in the ordinary pool and would hide the tiers of every other line.
+    // Leave out one line, or else two, but only when a single choice of lines makes the rest fit.
+    static (Copied[] Lines, AffixSearch.Result Result)? WithoutOddLines(Tier[] tiers, Copied[] lines, int slots)
+    {
+        const int MostLines = 8;
+        if (lines.Length > MostLines)
+            return null;
+        var single = Enumerable.Range(0, lines.Length).Select(one => new[] { one });
+        var pairs = single.SelectMany(one => Enumerable.Range(one[0] + 1, lines.Length - one[0] - 1).Select(two => new[] { one[0], two }));
+        foreach (var choices in new[] { single, pairs })
+        {
+            var fits = new List<(Copied[] Lines, AffixSearch.Result Result)>();
+            foreach (var odd in choices.Where(choice => choice.Length < lines.Length))
+            {
+                Copied[] rest = [.. lines.Where((_, index) => !odd.Contains(index))];
+                var result = new AffixSearch(rest, slots).Find(tiers);
+                if (result.Limited)
+                    return null;
+
+                // The line left out is a modifier too, so it needs a slot.
+                var answers = result.Answers.Where(explanation => explanation.Length < slots * 2).ToArray();
+                if (answers.Length > 0)
+                    fits.Add((rest, result with { Answers = answers }));
+            }
+            if (fits.Count > 0)
+                return fits.Count == 1 ? fits[0] : null;
+        }
+        return null;
     }
 
     static ItemAffix Describe(Tier[] tiers, Tier tier, int[] at, Copied[] lines, int level, int copiedTier, Func<int, bool> separate)
@@ -194,12 +231,12 @@ public static class ModifierReader
             new(partial ? 0 : Math.Max(0, prefixes), Math.Max(0, prefixes), partial ? 0 : Math.Max(0, suffixes), Math.Max(0, suffixes), string.Empty);
     }
 
-    static ModifierSlots Open(int slots, string locked, IEnumerable<IEnumerable<string>> explanations)
+    static ModifierSlots Open(int slots, string locked, IEnumerable<IEnumerable<string>> explanations, int odd)
     {
         var room = explanations.Select(explanation => (Prefixes: slots - explanation.Count(side => side == "prefix"),
             Suffixes: slots - explanation.Count(side => side == "suffix"))).ToArray();
         return locked.Length > 0 ? new(0, 0, 0, 0, locked) :
-            new(room.Min(one => one.Prefixes), room.Max(one => one.Prefixes), room.Min(one => one.Suffixes), room.Max(one => one.Suffixes), string.Empty);
+            new(Math.Max(0, room.Min(one => one.Prefixes) - odd), room.Max(one => one.Prefixes), Math.Max(0, room.Min(one => one.Suffixes) - odd), room.Max(one => one.Suffixes), string.Empty);
     }
 
     internal static RollableModifier[] Families(Tier[] tiers, int level, ModifierSlots slots, string[] blockedPrefixes, string[] blockedSuffixes, string[] possible)

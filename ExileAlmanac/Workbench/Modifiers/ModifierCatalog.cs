@@ -69,7 +69,7 @@ internal sealed partial class ModifierCatalog
     static Entry ReadEntry(JsonElement row)
     {
         var groups = Strings(row[1]);
-        var text = row[3].GetString()!;
+        var text = DisplayRange().Replace(row[3].GetString()!, LowestFirst); // A reduction is written as (60-56)% in the data.
         var low = ItemReading.ReadSection(DisplayRange().Replace(text, "$1").Split('\n')).ToArray();
         var high = ItemReading.ReadSection(DisplayRange().Replace(text, "$2").Split('\n')).ToArray();
         var words = string.Join('\n', low.Select(line => line.Stat));
@@ -78,6 +78,10 @@ internal sealed partial class ModifierCatalog
                 [.. a.Numbers.Zip(b.Numbers, (x, y) => new Interval(Math.Min(x, y), Math.Max(x, y)))]))],
             [.. row[6].EnumerateArray().Select(weight => (weight[0].GetString()!, weight[1].GetInt32() > 0))]);
     }
+
+    static string LowestFirst(Match range) =>
+        double.Parse(range.Groups[1].Value, CultureInfo.InvariantCulture) <= double.Parse(range.Groups[2].Value, CultureInfo.InvariantCulture)
+            ? range.Value : $"({range.Groups[2].Value}-{range.Groups[1].Value})";
 
     static string[] Strings(JsonElement array) => [.. array.EnumerateArray().Select(element => element.GetString()!)];
 

@@ -16,7 +16,7 @@ public record RollableModifier(string Id, string Side, string Words, int Tier, i
             blocked, blocked,
             (possible ?? string.Empty).Split('|', StringSplitOptions.RemoveEmptyEntries)) : [];
         var words = (search ?? string.Empty).Split(' ', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
-        return Observable.Return<IEnumerable<RollableModifier>>(rows.Where(row => words.All(word => row.Words.Contains(word, StringComparison.OrdinalIgnoreCase))))
+        return LiveQueries.Always(rows.Where(row => words.All(word => row.Words.Contains(word, StringComparison.OrdinalIgnoreCase))))
             .ApplyQueryContext(queries.Current);
     }
 }

@@ -16,6 +16,7 @@ const guidance: Record<string, string> = {
     unidentified: 'Identify the item in the game, then copy it again.',
     unknownBase: 'This base could not be matched to the equipment catalog. Any tiers shown came from the copy.',
     unexplained: 'The catalog cannot explain all these lines together. Copy with Ctrl+Alt+C to see which lines belong together.',
+    outside: 'Part of this copy does not fit the ordinary roll pool, as with a desecrated modifier. The rest is explained without it. Ctrl+Alt+C shows the game’s own tiers.',
     partial: 'Some copied modifiers are not in the ordinary roll pool. The game’s copied tiers take precedence.',
     searchLimit: 'There were too many possibilities to check. Copy with Ctrl+Alt+C to see the game’s tiers.',
     inferred: 'This is the only explanation found in the ordinary roll pool. Ctrl+Alt+C shows the game’s own tiers.',
@@ -26,26 +27,37 @@ const guidance: Record<string, string> = {
 const room = (least: number, most: number, side: string) => most === 0 ? `No room for another ${side}.` :
     `Room for ${least === most ? most : `${least} to ${most}`} more ${side}${most === 1 ? '' : 'es'}.`;
 
-const OpenSlots = ({ slots }: { slots: ModifierSlots }) => slots.lockedBy ? <p>No room to add modifiers because this item is {slots.lockedBy}.</p> : (
-    <p>{room(slots.leastPrefixes, slots.mostPrefixes, 'prefix')} {room(slots.leastSuffixes, slots.mostSuffixes, 'suffix')}</p>
+type Side = 'prefix' | 'suffix';
+
+const sides: { side: Side; title: string }[] = [{ side: 'prefix', title: 'Prefixes' }, { side: 'suffix', title: 'Suffixes' }];
+
+const roomOn = (slots: ModifierSlots, side: Side) => side === 'prefix' ?
+    room(slots.leastPrefixes, slots.mostPrefixes, side) : room(slots.leastSuffixes, slots.mostSuffixes, side);
+
+const Affix = ({ affix, answer }: { affix: ItemAffix; answer: ModifierAnswer }) => (
+    <li className='offer affix'>
+        {affix.lines.map(line => {
+            const copied = answer.lines.find(value => value.index === line.index);
+            const label = tierLabel(affix, line.index);
+            return <div key={line.index}>
+                <p>{copied?.text}{copied?.marks && ` (${copied.marks})`}</p>
+                {label && <small className='quiet'>{label}</small>}
+                {line.rolls.filter(roll => roll.range).map((roll, position) => roll.value == null ?
+                    <small className='quiet' key={position}> · Separate roll not shown</small> : roll.percent != null &&
+                    <div className='roll' key={position} role='img' aria-label={`${roll.percent}% through the range`}><span style={{ width: `${roll.percent}%` }} /></div>)}
+            </div>;
+        })}
+        <small className='quiet'>{[affix.name, affix.tier > affix.bestTier && affix.bestTier > 0 && `tier ${affix.bestTier} is possible at this item level`].filter(Boolean).join(' · ')}</small>
+    </li>
 );
 
-const Affixes = ({ affixes, answer }: { affixes: ItemAffix[]; answer: ModifierAnswer }) => affixes.length === 0 ? <p className='quiet'>No other modifier.</p> : (
-    <div className='offers'>{affixes.map((affix, index) => (
-        <div className='offer' key={index}>
-            <h4>{affix.name || (affix.side === 'prefix' ? 'Prefix' : 'Suffix')}</h4>
-            <p className='quiet'>{affix.side === 'prefix' ? 'Prefix' : 'Suffix'}{affix.bestTier > 0 && ` · Best here: tier ${affix.bestTier}`}</p>
-            {affix.lines.map(line => {
-                const label = tierLabel(affix, line.index);
-                const copied = answer.lines.find(value => value.index === line.index);
-                const rolls = line.rolls.filter(roll => roll.range);
-                return <p key={line.index}>{copied?.text}{copied?.marks && ` (${copied.marks})`}
-                    {label && <small className='quiet'> · {label}</small>}
-                    {rolls.map((roll, position) => <small className='quiet' key={position}>
-                        {roll.value == null ? ' · Separate roll not shown' : roll.percent != null ? ` · ${roll.percent}% through the range` : ''}
-                    </small>)}
-                </p>;
-            })}
+/** Prefixes beside suffixes, because that is how a player counts what is left. */
+const Affixes = ({ affixes, answer, slots }: { affixes: ItemAffix[]; answer: ModifierAnswer; slots?: ModifierSlots }) => (
+    <div className='affix-columns'>{sides.filter(({ side }) => slots || affixes.some(affix => affix.side === side)).map(({ side, title }) => (
+        <div key={side}>
+            <h3>{title}</h3>
+            {slots && !slots.lockedBy && <p className='quiet'>{roomOn(slots, side)}</p>}
+            <ul className='plain-list'>{affixes.filter(affix => affix.side === side).map((affix, index) => <Affix key={index} affix={affix} answer={answer} />)}</ul>
         </div>
     ))}</div>
 );
@@ -57,21 +69,22 @@ const ItemResult = ({ answer }: { answer: ModifierAnswer }) => {
             <Section title={answer.name || 'Copied item'}>
                 {answer.base && <p className='quiet'>{answer.base.name}{answer.itemLevel > 0 && `, item level ${answer.itemLevel}`}</p>}
                 {guidance[answer.status] && <p className='quiet'>{guidance[answer.status]}</p>}
-                {answer.common.length > 0 && <Affixes affixes={answer.common} answer={answer} />}
+                {answer.slots?.lockedBy && <p>No room to add modifiers because this item is {answer.slots.lockedBy}.</p>}
+                {(answer.common.length > 0 || answer.slots) && <Affixes affixes={answer.common} answer={answer} slots={answer.slots} />}
                 {answer.alternatives.map((option, index) => (
                     <details key={index} open={index < 2}>
                         <summary>{index === 0 ? 'Either' : 'Or'}: {option.affixes.map(affix => affix.name).join(', ') || 'no other modifier'}</summary>
-                        <Affixes affixes={option.affixes} answer={answer} />
+                        {option.affixes.length > 0 && <Affixes affixes={option.affixes} answer={answer} />}
                     </details>
                 ))}
                 {answer.lines.filter(line => !written.has(line.index)).map(line => <p key={line.index}>
                     {line.text}{line.marks && ` (${line.marks})`}
                     {answer.status === 'unexplained' && <small className='quiet'> · No single modifier explains this line.</small>}
+                    {answer.status === 'outside' && <small className='quiet'> · Not in the ordinary roll pool.</small>}
                 </p>)}
-                {answer.slots && <OpenSlots slots={answer.slots} />}
             </Section>
             {answer.base && answer.itemLevel > 0 && answer.slots && <>
-                {['searchLimit', 'partial', 'unexplained'].includes(answer.status) && !answer.slots.lockedBy && <p className='quiet'>Some groups are not known. The pool may include modifiers already on the item.</p>}
+                {['searchLimit', 'partial', 'unexplained', 'outside'].includes(answer.status) && !answer.slots.lockedBy && <p className='quiet'>Some groups are not known. The pool may include modifiers already on the item.</p>}
                 {answer.status === 'ambiguous' && <p className='quiet'>The pool includes families that could fit at least one explanation.</p>}
                 <ModifierPoolView baseId={answer.base.id} itemLevel={answer.itemLevel} blockedPrefixes={answer.prefixGroupsToExclude}
                     blockedSuffixes={answer.suffixGroupsToExclude} possible={answer.possibleGroups}
@@ -119,7 +132,7 @@ export const ModifiersPage = () => {
     const from = params.get('from') ?? '';
     const state = location.state as { text?: unknown } | null;
     const [text, setText] = useState(typeof state?.text === 'string' ? state.text : '');
-    const [browsing, setBrowsing] = useState(!from && !text);
+    const [browsing, setBrowsing] = useState(false);
     const result = useModifierAnswer(browsing ? '' : text);
     return (
         <Page title='Modifiers' lead='See the tiers on copied gear, the room left, and what its base can still roll.'>

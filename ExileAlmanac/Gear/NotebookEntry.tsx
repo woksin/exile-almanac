@@ -105,7 +105,6 @@ export const NotebookEntry = ({ league, item, money, characters, picked, onPick 
                     <label><input type='checkbox' checked={picked} onChange={onPick} aria-label={`Compare ${item.item.name}`} /> Compare</label>
                     {item.slots.length > 0 && <Button outlined size='small' label='Wear' aria-expanded={open === 'wear'} onClick={() => toggle('wear')} />}
                     <Link to={`/wanted?from=${id}`}>Wish from this item</Link>
-                    <Link to={`/modifiers?from=${id}`}>Tiers and open slots</Link>
                     <Button outlined size='small' label='Note' aria-expanded={open === 'note'} onClick={() => toggle('note')} />
                     <Button outlined size='small' label='Origin' aria-expanded={open === 'origin'} onClick={() => toggle('origin')} />
                     {!worn && <Button outlined size='small' label='Remove' onClick={() => void remove()} />}
@@ -131,7 +130,10 @@ export const NotebookEntry = ({ league, item, money, characters, picked, onPick 
             <details onToggle={event => setReading(event.currentTarget.open)}>
                 <summary>Everything on it, and what happened to it</summary>
                 <div className='columns'>
-                    {reading ? <ReadNotebookLines itemId={id} lines={item.lines} /> : <ItemLineList lines={item.lines} />}
+                    <div>
+                        {reading ? <ReadNotebookLines itemId={id} lines={item.lines} /> : <ItemLineList lines={item.lines} />}
+                        <Link to={`/modifiers?from=${id}`}>Tiers and open slots</Link>
+                    </div>
                     <ul className='facts'>{item.life.map((moment, index) => <li key={index}>{formatDateTime(moment.at)}: {describe(moment, item, money)}</li>)}</ul>
                 </div>
             </details>

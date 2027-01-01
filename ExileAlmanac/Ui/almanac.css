@@ -372,3 +372,10 @@ ul.ask-examples { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.
 .patch-columns del { color: var(--vermilion); }
 .patch-columns ins { color: var(--verdigris); }
 .tree-legend .patch-change::before { background: none; border: 2px dashed var(--brass); border-radius: 0; }
+
+/* Modifiers: prefixes beside suffixes, and how far into its tier a roll is. */
+.affix-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 1rem 2.5rem; margin: 0.8rem 0; }
+.affix { display: grid; gap: 0.3rem; }
+.affix p { margin: 0; }
+.roll { height: 4px; max-width: 16rem; margin: 0.35rem 0 0.15rem; background: var(--rule); }
+.roll span { display: block; height: 100%; min-width: 2px; background: var(--chalk-2); }
