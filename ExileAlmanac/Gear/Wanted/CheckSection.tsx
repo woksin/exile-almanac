@@ -20,7 +20,7 @@ const Results = ({ check }: { check: WantedItemCheck }) => (
             <li key={String(match.id)} className='offer'>
                 <a href={`#wish-${String(match.id)}`}>{match.name}</a>{match.character && ` for ${match.character}`}: {match.meets ? 'Meets this wish' : !match.rightClass ? `Different item class (wanted ${match.itemClass})` : match.unidentified ? 'Not identified' : 'Does not meet this wish'}.
                 {match.modifiers.length > 0 && <ul>{match.modifiers.map((line, index) => (
-                    <li key={index}>{line.modifier.required ? 'Must have' : 'Nice to have'}: {line.modifier.words}{line.modifier.minimum != null && `, at least ${formatAmount(line.modifier.minimum)}`}.
+                    <li key={index}>{line.modifier.required ? 'Must have' : 'Nice to have'}: {line.modifier.words.replace(/^to /, '')}{line.modifier.minimum != null && `, at least ${formatAmount(line.modifier.minimum)}`}.
                         {' '}{!line.line ? 'Missing' : line.shortBy != null && line.shortBy > 0 ? `${line.line} (short by ${formatAmount(line.shortBy)})` : line.modifier.minimum != null && line.value == null ? `${line.line} (no number to check)` : line.line}</li>
                 ))}</ul>}
             </li>

@@ -17,7 +17,7 @@ export const RewardComparison = () => {
                             <td>Act {row.act}, {row.areaName}</td>
                             {lists.map(list => {
                                 const checked = list.rows[index];
-                                return <td key={list.id}>{checked.guessed ? 'Taken (guess)' : checked.state === RewardState.taken ? 'Taken' : checked.state === RewardState.visited ? 'You were there' : ''}</td>;
+                                return <td key={list.id} className={checked.state === RewardState.visited ? 'missing' : 'quiet'}>{checked.guessed ? 'Taken (guess)' : checked.state === RewardState.taken ? 'Taken' : checked.state === RewardState.visited ? 'You were there' : ''}</td>;
                             })}
                         </tr>
                     ))}</tbody>

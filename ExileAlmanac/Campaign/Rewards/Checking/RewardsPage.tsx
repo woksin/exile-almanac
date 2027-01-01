@@ -34,9 +34,9 @@ const Checklist = ({ list }: { list: RewardChecklist }) => {
     const acts = [...new Set(list.rows.map(row => row.act))];
     return (
         <>
-            <Section title='Reward totals' note='Taken includes ticks and log matches. Open totals do not include bonuses you still have to choose.'>
+            <Section title='Reward totals' note='From your ticks and the log. Bonuses you still have to choose are not in the totals.'>
                 <Figures>{list.totals.filter(total => total.taken || total.open).map(total => (
-                    <Figure key={`${total.name}-${total.unit}`} label={total.name} value={`${total.taken}${total.unit}`} unit={`of ${total.taken + total.open}${total.unit} · ${total.open}${total.unit} open`} />
+                    <Figure key={`${total.name}-${total.unit}`} label={total.name} value={`${total.taken}${total.unit}`} unit={`of ${total.taken + total.open}${total.unit}`} />
                 ))}</Figures>
                 {list.openChoices > 0 && <p className='quiet'>{plural(list.openChoices, 'choice reward')} open.</p>}
             </Section>

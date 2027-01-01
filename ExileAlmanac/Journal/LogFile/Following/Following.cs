@@ -144,6 +144,7 @@ public class ClaimedCharacterReactor(LogLibrary library) : IReactor
 public record LogFollowing(LogState State, string Path, DateTimeOffset? ReadAt, MentionedName[] Names)
 {
     const string MountedLog = "/game/Client.txt";
+    static readonly string _timeZone = MachineTimeZone.Name();
 
     /// <summary>Gets the check for the file being followed.</summary>
     public LogCheck? FollowedCheck { get; init; }
@@ -156,7 +157,7 @@ public record LogFollowing(LogState State, string Path, DateTimeOffset? ReadAt, 
     public DeathLineCandidate[] DeathCandidates { get; init; } = [];
 
     /// <summary>Gets the local time zone used to read the log's timestamps.</summary>
-    public string TimeZone => TimeZoneInfo.Local.Id;
+    public string TimeZone => _timeZone;
 
     /// <summary>Gets whether the almanac is running in a container.</summary>
     public bool RunsInContainer => string.Equals(Environment.GetEnvironmentVariable("DOTNET_RUNNING_IN_CONTAINER"), "true", StringComparison.OrdinalIgnoreCase);

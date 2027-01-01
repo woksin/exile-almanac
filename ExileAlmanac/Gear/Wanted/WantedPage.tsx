@@ -57,9 +57,9 @@ const WishRow = ({ wish, paste, money, canConvert, onEdit }: WishMoney & { wish:
         <li className='offer' id={`wish-${String(wish.id)}`}>
             <h3>{details.name}</h3>
             <p className='quiet'>{details.itemClass}{details.character && ` for ${details.character}`}. {details.reason}</p>
-            {details.modifiers.length > 0 && <ul>{details.modifiers.map((line, index) => <li key={index}>{line.required ? 'Must have' : 'Nice to have'}: {line.words}{line.minimum != null && `, at least ${formatAmount(line.minimum)}`}.</li>)}</ul>}
-            <p>{details.budgetDivine == null ? 'No maximum price set' : `Wanted to pay at most ${money.format(details.budgetDivine)}`}
-                {wish.closedAt != null && (wish.paidDivine == null ? ' · No price recorded' : ` · Paid ${money.format(wish.paidDivine)}`)}</p>
+            {details.modifiers.length > 0 && <ul>{details.modifiers.map((line, index) => <li key={index}>{line.required ? 'Must have' : 'Nice to have'}: {line.words.replace(/^to /, '')}{line.minimum != null && `, at least ${formatAmount(line.minimum)}`}.</li>)}</ul>}
+            <p>{details.budgetDivine == null ? 'No maximum price set' : `${wish.isOpen ? 'Pay' : 'Wanted to pay'} at most ${money.format(details.budgetDivine)}`}
+                {wish.closedAt != null && (wish.paidDivine == null ? ' · No price recorded' : wish.paidDivine === 0 ? ' · Paid nothing' : ` · Paid ${money.format(wish.paidDivine)}`)}</p>
             {!wish.isOpen ? <p>{wish.foundItem ? `Found ${wish.foundItem}` : 'No longer wanted'} · {wish.daysSearched === 0 ? 'Less than a day' : plural(wish.daysSearched, 'day')} looking</p> : (
                 <div className='page-actions'><Button outlined size='small' label='Edit' onClick={onEdit} /><Button outlined size='small' label='Found it' aria-expanded={finding} onClick={() => setFinding(!finding)} /><Button text size='small' label='No longer wanted' onClick={() => void close()} /></div>
             )}

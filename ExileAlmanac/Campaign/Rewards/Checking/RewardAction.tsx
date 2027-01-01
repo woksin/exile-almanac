@@ -30,13 +30,12 @@ export const RewardAction = ({ character, row }: { character: string; row: Rewar
     const label = row.ticked ? 'Undo tick' : row.guessed ? 'Confirm' : 'Tick';
     return (
         <form onSubmit={event => void save(event)}>
-            {choosing && <div className='field'>
-                <label htmlFor={`choice-${row.id}`}>Choose for {row.how}</label>
-                <select id={`choice-${row.id}`} className='plain' value={choice} required onChange={event => setChoice(event.target.value)}>
+            {choosing && (
+                <select aria-label={`Choose for ${row.how}`} className='plain' value={choice} required onChange={event => setChoice(event.target.value)}>
                     <option value=''>Choose one</option>
                     {row.choices.map(option => <option key={option}>{option}</option>)}
                 </select>
-            </div>}
+            )}
             <Button type='submit' size='small' variant='outline' label={label} aria-label={`${label}: ${row.how}`} disabled={pending} />
             {message && <p role='alert' className='bad'>{message}</p>}
         </form>

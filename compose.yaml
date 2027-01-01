@@ -30,7 +30,7 @@ services:
       - chronicle-internal
 
   chronicle:
-    image: cratis/chronicle:19.286.0-development-slim
+    image: cratis/chronicle:19.286.1-development-slim
     environment:
       Cratis__Chronicle__Storage__Type: Sqlite
       Cratis__Chronicle__Storage__ConnectionDetails: Data Source=/data/chronicle.db
