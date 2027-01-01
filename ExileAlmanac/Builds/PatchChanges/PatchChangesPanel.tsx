@@ -17,6 +17,19 @@ const stats = (lines: string[], other: string[], before: boolean) => {
     });
 };
 
+/** Only its connections changed, so its text is shown once. */
+const sameText = (change: PassiveChange) => !change.isNew && !change.isGone && change.nameBefore === change.nameAfter
+    && change.kindBefore === change.kindAfter && [...change.statsBefore].sort().join('\n') === [...change.statsAfter].sort().join('\n');
+
+const Side = ({ title, name, kind, lines }: { title: string; name: string; kind: string; lines: ReactNode[] }) => (
+    <div>
+        {title && <strong>{title}</strong>}
+        {name && <div>{name}</div>}
+        {kind && <div>{kind}</div>}
+        {lines.length > 0 ? <ul className='plain-list'>{lines}</ul> : <p className='quiet'>No stats listed.</p>}
+    </div>
+);
+
 const Change = ({ change }: { change: PassiveChange }) => {
     const name = change.nameAfter || change.nameBefore;
     return (
@@ -25,19 +38,15 @@ const Change = ({ change }: { change: PassiveChange }) => {
             {change.isGone && <p><strong>Gone from the tree.</strong></p>}
             {change.isNew && <p><strong>New to the tree.</strong></p>}
             {change.connectionsRemoved.length > 0 && <p><strong>Lost {plural(change.connectionsRemoved.length, 'connection')}:</strong> {change.connectionsRemoved.map(link => `${link.name} (#${link.number})`).join(', ')}.</p>}
-            {change.connectionsAdded.length > 0 && <p>New {plural(change.connectionsAdded.length, 'connection')}: {change.connectionsAdded.map(link => `${link.name} (#${link.number})`).join(', ')}.</p>}
-            <div className='patch-columns'>
-                <div><strong>Before</strong>
-                    {change.nameBefore && change.nameBefore !== name && <div>{change.nameBefore}</div>}
-                    {change.kindBefore !== change.kindAfter && change.kindBefore && <div>{change.kindBefore}</div>}
-                    {change.statsBefore.length > 0 ? <ul className='plain-list'>{stats(change.statsBefore, change.statsAfter, true)}</ul> : <p className='quiet'>{change.isNew ? 'Not in this tree.' : 'No stats listed.'}</p>}
-                </div>
-                <div><strong>After</strong>
-                    {change.nameBefore && change.nameAfter && change.nameBefore !== change.nameAfter && <div>{change.nameAfter}</div>}
-                    {change.kindBefore !== change.kindAfter && change.kindAfter && <div>{change.kindAfter}</div>}
-                    {change.statsAfter.length > 0 ? <ul className='plain-list'>{stats(change.statsAfter, change.statsBefore, false)}</ul> : <p className='quiet'>{change.isGone ? 'Not in this tree.' : 'No stats listed.'}</p>}
-                </div>
-            </div>
+            {change.connectionsAdded.length > 0 && <p>{plural(change.connectionsAdded.length, 'new connection')}: {change.connectionsAdded.map(link => `${link.name} (#${link.number})`).join(', ')}.</p>}
+            {sameText(change)
+                ? <ul className='plain-list quiet'>{change.statsAfter.map((line, index) => <li key={index}>{line}</li>)}</ul>
+                : <div className='patch-columns'>
+                    {!change.isNew && <Side title='Before' name={change.nameBefore !== change.nameAfter && !change.isGone ? change.nameBefore : ''} kind={change.kindBefore !== change.kindAfter && !change.isGone ? change.kindBefore : ''}
+                        lines={change.isGone ? change.statsBefore.map((line, index) => <li key={index}>{line}</li>) : stats(change.statsBefore, change.statsAfter, true)} />}
+                    {!change.isGone && <Side title={change.isNew ? '' : 'After'} name={change.nameBefore !== change.nameAfter && !change.isNew ? change.nameAfter : ''} kind={change.kindBefore !== change.kindAfter && !change.isNew ? change.kindAfter : ''}
+                        lines={change.isNew ? change.statsAfter.map((line, index) => <li key={index}>{line}</li>) : stats(change.statsAfter, change.statsBefore, false)} />}
+                </div>}
         </article>
     );
 };
