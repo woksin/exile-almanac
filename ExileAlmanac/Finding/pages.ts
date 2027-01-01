@@ -44,7 +44,8 @@ const words: Record<string, string[]> = {
     '/log': ['client.txt', 'import', 'log file', 'settings'],
     '/ask': ['ai', 'mcp', 'claude', 'chatgpt', 'assistant'],
     '/now': ['obs', 'overlay', 'stream', 'tablet', 'phone'],
-    '/keeping': ['backup', 'export', 'delete', 'privacy']
+    '/keeping': ['backup', 'export', 'delete', 'privacy'],
+    '/pages': ['menu', 'hide', 'pin', 'overview', 'site map', 'help']
 };
 
 // The same rule as Ranking.cs: starts with, then a word starts with, then contains.

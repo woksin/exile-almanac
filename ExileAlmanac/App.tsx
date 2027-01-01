@@ -23,6 +23,7 @@ import { PlanPage } from './Journal/Plans/PlanPage';
 import { SessionPage } from './Journal/Sessions/SessionPage';
 import { SessionsPage } from './Journal/Sessions/SessionsPage';
 import { KeepingPage } from './Keeping/KeepingPage';
+import { AllPagesPage } from './Layout/AllPagesPage';
 import { AppShell } from './Layout/AppShell';
 import { NotFoundPage } from './Layout/NotFoundPage';
 import { ExchangeItemPage } from './Market/Exchange/ExchangeItemPage';
@@ -102,6 +103,7 @@ const App = () => (
                         <Route path='/then-and-now' element={<ThenAndNowPage />} />
                         <Route path='/capsules' element={<CapsulesPage />} />
                         <Route path='/keeping' element={<KeepingPage />} />
+                        <Route path='/pages' element={<AllPagesPage />} />
                         <Route path='/log' element={<LogPage />} />
                         <Route path='*' element={<NotFoundPage />} />
                     </Route>

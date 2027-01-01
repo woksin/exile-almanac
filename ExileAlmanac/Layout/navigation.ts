@@ -50,6 +50,7 @@ export const navigation: NavigationGroup[] = [
     { title: 'Setup', items: [
         { path: '/log', label: 'Game log' },
         { path: '/now', label: 'Second screen' },
-        { path: '/keeping', label: 'Keeping' }
+        { path: '/keeping', label: 'Keeping' },
+        { path: '/pages', label: 'All pages' }
     ] }
 ];

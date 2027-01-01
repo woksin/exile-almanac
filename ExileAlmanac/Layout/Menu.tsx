@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { findShortcut } from '../Finding/useFind';
-import { navigation } from './navigation';
+import { arrange, useMenuChoice } from './menuChoice';
 
 /**
  * The main menu. On a wide screen it is a column beside the page; on a narrow one a bar with Find and a button
@@ -12,6 +12,7 @@ export const Menu = ({ notice, onFind }: { notice: string; onFind: () => void })
     const toggle = useRef<HTMLButtonElement>(null);
     const panel = useRef<HTMLDivElement>(null);
     const { key } = useLocation();
+    const { places } = useMenuChoice();
     const [openedAt, setOpenedAt] = useState(key);
 
     // Any navigation closes it, also one that did not start in the menu.
@@ -37,7 +38,7 @@ export const Menu = ({ notice, onFind }: { notice: string; onFind: () => void })
                 <button ref={toggle} type='button' className='rail-button rail-toggle' aria-expanded={open} aria-controls='rail-menu' onClick={() => setOpen(!open)}>Menu</button>
             </div>
             <div ref={panel} id='rail-menu' className={open ? 'rail-menu open' : 'rail-menu'}>
-                {navigation.map(group => (
+                {arrange(places).map(group => (
                     <section key={group.title} aria-label={group.title}>
                         <h2>{group.title}</h2>
                         {group.items.map(item => (
