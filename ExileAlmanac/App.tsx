@@ -9,6 +9,7 @@ import { DropsPage } from './Atlas/Drops/DropsPage';
 import { WaystonesPage } from './Atlas/Waystones/WaystonesPage';
 import { BuildsPage } from './Builds/BuildsPage';
 import { CampaignPage } from './Campaign/CampaignPage';
+import { RewardsPage } from './Campaign/Rewards/Checking/RewardsPage';
 import { LevellingPage } from './Campaign/Levelling/LevellingPage';
 import { GearPage } from './Gear/GearPage';
 import { NotebookPage } from './Gear/NotebookPage';
@@ -76,6 +77,7 @@ const App = () => (
                     <Route path='/drops' element={<DropsPage />} />
                     <Route path='/waystones' element={<WaystonesPage />} />
                     <Route path='/campaign' element={<CampaignPage />} />
+                    <Route path='/rewards' element={<RewardsPage />} />
                     <Route path='/levelling' element={<LevellingPage />} />
                     <Route path='/items' element={<NotebookPage />} />
                     <Route path='/gear' element={<GearPage />} />

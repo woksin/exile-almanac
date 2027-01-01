@@ -57,6 +57,7 @@ const Playing = ({ play, now }: { play: SecondScreen; now: number }) => {
                     {isMap && play.earlierRuns === 0 && <span>your first time in this map</span>}
                 </p>
             </div>
+            {play.ongoing && play.openRewardsHere > 0 && <p className='quiet'><Link to='/rewards'>{plural(play.openRewardsHere, 'open permanent reward')} here</Link></p>}
             <dl aria-label='This session'>
                 <div><dt>Session</dt><dd>{clock(secondsBetween(play.sessionStartedAt, play.ongoing ? now : play.lastSeenAt))}</dd></div>
                 <div><dt>Maps</dt><dd>{formatWhole(play.maps)}</dd></div>

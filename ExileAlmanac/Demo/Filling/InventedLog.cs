@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using ExileAlmanac.Campaign.Rewards;
 using ExileAlmanac.Journal.Areas;
 
 namespace ExileAlmanac.Demo.Filling;
@@ -54,23 +55,26 @@ public sealed partial class InventedLog
     ];
 
     readonly DateTime _now;
+    readonly bool _rewardPairs;
     readonly Random _dice;
     readonly List<(DateTime At, string Line)> _lines = [];
     DateTime _at;
 
-    InventedLog(DateTime now, int seed)
+    InventedLog(DateTime now, int seed, bool rewardPairs)
     {
         _now = now;
+        _rewardPairs = rewardPairs;
         _dice = new(seed);
     }
 
     /// <summary>Writes the log.</summary>
     /// <param name="now">The local time the play leads up to.</param>
     /// <param name="seed">Another number gives other play.</param>
+    /// <param name="rewardPairs">Use patch 1.0 reward lines. Older demos keep their original log.</param>
     /// <returns>The lines, oldest first.</returns>
-    public static string[] Write(DateTime now, int seed = 2)
+    public static string[] Write(DateTime now, int seed = 2, bool rewardPairs = true)
     {
-        var log = new InventedLog(now, seed);
+        var log = new InventedLog(now, seed, rewardPairs);
         log.Play();
         return [.. InventedClicks.AddTo([.. log._lines.Where(line => line.At <= now).OrderBy(line => line.At).Select(line => line.Line)])];
     }
@@ -131,6 +135,9 @@ public sealed partial class InventedLog
         for (; exile.Step < _campaign.Length && _at < until; exile.Step++)
         {
             var area = _campaign[exile.Step];
+            // Leave a side area unvisited for the newer character.
+            if (_rewardPairs && exile.Name == Second && area.Code == "G1_13_1")
+                continue;
             var seed = Seed();
             Enter(area.Code, area.Level, seed);
             Pass((int)(170 * exile.Pace), (int)(560 * exile.Pace));
@@ -143,7 +150,12 @@ public sealed partial class InventedLog
                 Enter(area.Code, area.Level, seed);
                 Pass(60, 200);
             }
-            if (_rewards.TryGetValue(exile.Step, out var reward))
+            if (_rewardPairs && RewardCatalog.All.Any(reward => reward.Points && reward.Area == area.Code))
+            {
+                Say($": You have received {RewardCatalog.PassivePoints}.");
+                Say($": You have received {RewardCatalog.WeaponSetPoints}.");
+            }
+            else if (!_rewardPairs && _rewards.TryGetValue(exile.Step, out var reward))
                 Say($": You have received {reward}.");
             if (Chance(0.3) && _towns.TryGetValue(area.Act, out var town))
             {

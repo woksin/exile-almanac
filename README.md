@@ -18,8 +18,9 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 | --- | --- |
 | Today, Sessions | Each day drawn as a line, coloured by where you were. Open a session to see every area. After some hours away, Today starts with what happened since you were last here. |
 | Session plan | Say how long you have and what you want to do, and see whether it fits, judged by your own earlier maps and levels. The log ticks off what it can prove. |
-| Characters, Campaign | Level against time played, act and area times split against your own earlier characters, and permanent rewards one got and another did not. |
-| Levelling guide | Your current character against one you played before, in the order that one went: when it got to each area, at what level, and what it took that this one has not. Notes you write on an area come back when any character enters it. |
+| Characters, Campaign | Level against time played, act and area times against your own earlier characters, and permanent reward checklists side by side. |
+| Permanent rewards | A checklist by character and act. Match passive points from the log and tick the rest yourself. |
+| Levelling guide | Your current character against one you played before, in the order that one went: when it got to each area, at what level, and which permanent rewards are still open along the way. Notes you write on an area come back when any character enters it. |
 | Builds | Versions of a character's build from Path of Building codes: what changed in gems, items and passives, and how you played before and after. The passive tree is drawn too, and a slider over your versions shows it grow. The clicks on the tree in the game log are followed too, with the order you picked passives in. Plan on it: pick the passives you want and see the way there in the fewest points. Download any version or the full history for the in-game Build Planner. |
 | Maps | Every map from first portal to last, with your fastest, usual and latest time in each. Name a strategy and compare maps per hour, deaths and yield. |
 | Boss fights | Every try in a boss arena, with its length, deaths and how your latest tries compare with your first. Mark the wins yourself, since the log never says who won. |

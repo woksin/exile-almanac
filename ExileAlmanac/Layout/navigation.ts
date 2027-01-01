@@ -7,6 +7,7 @@ export const navigation: NavigationGroup[] = [
         { path: '/sessions', label: 'Sessions' },
         { path: '/characters', label: 'Characters' },
         { path: '/campaign', label: 'Campaign' },
+        { path: '/rewards', label: 'Permanent rewards' },
         { path: '/levelling', label: 'Levelling guide' },
         { path: '/builds', label: 'Builds' },
         { path: '/maps', label: 'Maps' },

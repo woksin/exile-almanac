@@ -105,6 +105,7 @@ sealed record Query
     internal static readonly Query Loops = new("market/exchange/looping/loops-above-one");
     internal static readonly Query ItemTrade = new("market/exchange/trading/trade-of-item");
     internal static readonly Query MapPace = new("atlas/bests/pace/pace-per-map");
+    internal static readonly Query Rewards = new("campaign/rewards/checking/my-reward-checklists");
     internal static readonly Query Splits = new("campaign/splits/splits-per-character");
     internal static readonly Query SinceLastHere = new("today/since-last-here/since-last-here");
     internal static readonly Query Story = new("recap/story/story-of-league");

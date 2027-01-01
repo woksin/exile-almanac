@@ -5,6 +5,8 @@ using Cratis.Chronicle.EventSequences;
 using Cratis.Chronicle.Testing;
 using Cratis.Chronicle.Testing.EventSequences;
 using Cratis.Monads;
+using ExileAlmanac.Campaign.Rewards.Taking;
+using ExileAlmanac.Campaign.Rewards.TakingBack;
 using ExileAlmanac.Journal.LogFile.Choosing;
 using ExileAlmanac.Keeping.Exporting;
 using ExileAlmanac.Keeping.Restoring;
@@ -67,6 +69,31 @@ public class when_reading_and_restoring_an_export : Specification
 
         (await restore.Restore(file, CancellationToken.None)).GetError().Kind.ShouldEqual(RestoreRefusal.NotNew);
         (await target.EventLog.GetLatest(10)).Events.Count().ShouldEqual(3);
+    }
+
+    [Fact]
+    async Task should_restore_reward_ticks_and_undos_on_the_same_character_stream()
+    {
+        var cancellation = TestContext.Current.CancellationToken;
+        using var original = new EventScenario();
+        await original.EventLog.AppendMany(new EventForEventSourceId[]
+        {
+            new("Wayfarer", new CampaignRewardTaken("beira", "")),
+            new("Wayfarer", new CampaignRewardTakenBack("beira")),
+            new("Wayfarer", new CampaignRewardTaken("tasalio", "+5% to Cold Resistance"))
+        });
+        var lines = new StringBuilder();
+        await foreach (var line in AlmanacExport.Lines(original.EventLog, _json, _last, cancellation))
+            lines.AppendLine(line);
+        using var target = new EventScenario();
+        var restore = new RestoreAlmanac(target.EventLog, Defaults.Instance.EventTypes, TimeProvider.System);
+        using var input = new MemoryStream(Encoding.UTF8.GetBytes(lines.ToString()));
+        var file = (await ReadingExport.Read(input, restore.KnownTypes, _json, cancellation)).GetResult();
+        (await restore.Restore(file, cancellation)).GetResult().ShouldEqual(3);
+        var restored = (await target.EventLog.GetPage(EventSequencePageRequest.Forward(null, 10))).Events.ToArray();
+        restored.Select(entry => entry.Context.EventSourceId.Value).ShouldEqual(["Wayfarer", "Wayfarer", "Wayfarer"]);
+        restored.Select(entry => entry.Context.EventType.Id.Value).ShouldEqual(["campaign-reward-taken", "campaign-reward-taken-back", "campaign-reward-taken"]);
+        JsonSerializer.SerializeToElement(restored[2].Content, _json).GetProperty("choice").GetString().ShouldEqual("+5% to Cold Resistance");
     }
 
     [Fact]
