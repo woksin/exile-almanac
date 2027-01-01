@@ -41,6 +41,7 @@ Every event is something that happened, in the player's words. What a screen sho
 
 ## Decisions worth knowing
 
+- **Mix your gear records nothing.** It searches the current notebook and uses the same resistance notes as trying one piece on Gear.
 - **Reading a log again adds only what is new.** A session is identified by when it started, and `RecordPlay` leaves out entries that are already recorded.
 - **The player can teach a death line.** The choice is recorded without the character name. Matching notices from claimed characters are added to their sessions. Taking the choice back removes only deaths read using it.
 - **A name is stored only once it is claimed.** The log names party members too. Claiming a character reads the log again and adds what was left out before.

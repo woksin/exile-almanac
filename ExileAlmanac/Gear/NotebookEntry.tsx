@@ -89,7 +89,7 @@ export const NotebookEntry = ({ league, item, money, characters, picked, onPick 
     };
     const worn = item.life.some(moment => moment.kind === ItemMomentKind.putOn);
     return (
-        <li className='offer'>
+        <li className='offer' id={`item-${id}`}>
             <div className='offer-line'>
                 <div>
                     <h3>{item.item.name}</h3>

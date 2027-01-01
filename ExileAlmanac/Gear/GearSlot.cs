@@ -67,6 +67,8 @@ public static class GearSlots
     /// <returns>The slots; none when no slot is known for its class.</returns>
     public static GearSlot[] For(ItemText item) => _slots.GetValueOrDefault(item.Class) ?? [];
 
+    internal static string ClassFor(GearSlot slot) => _slots.FirstOrDefault(pair => pair.Value.Contains(slot)).Key ?? string.Empty;
+
     /// <summary>Says why an item cannot go in a slot.</summary>
     /// <param name="slot">The slot.</param>
     /// <param name="item">The item.</param>

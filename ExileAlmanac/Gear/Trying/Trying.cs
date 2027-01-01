@@ -79,10 +79,7 @@ public record GearTrial(
 
     static ResistanceChange Change(ResistanceTotal before, StatTotal[] gear)
     {
-        // What comes from elsewhere is known by now, so it can be added as if it had been typed that way.
-        var elsewhere = before.FromElsewhere ?? 0;
-        var note = before.FromElsewhere is null ? null : new ResistanceNote(default, false, 0, elsewhere, elsewhere, elsewhere, elsewhere);
-        var after = ResistanceTotals.Build(gear, note, []).First(total => total.Element == before.Element);
+        var after = ResistanceTotals.WithGear(before, gear.Get(before.Element), gear.Get(ResistanceTotals.MaximumStat(before.Element)));
         return new(before, after, before.Missing <= 0 && after.Missing > 0);
     }
 

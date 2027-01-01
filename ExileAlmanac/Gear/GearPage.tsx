@@ -1,11 +1,12 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Route, Routes, useSearchParams } from 'react-router-dom';
 import { Button } from '@cratis/components/Common';
 import { formatDateTime } from '../Ui/format';
 import { Figure, Figures, Page, Section } from '../Ui/Page';
 import { Notice, QueryView } from '../Ui/QueryView';
 import { formatStat, statLabels } from './gearLabels';
 import { HistorySection } from './HistorySection';
+import { MixPage } from './Mixing/MixPage';
 import { GearStat } from './Reading/GearStat';
 import { ResistanceForm } from './ResistanceForm';
 import { ResistanceTable } from './ResistanceTable';
@@ -24,10 +25,12 @@ const noteText = ({ note, noteLevel }: CharacterGear) => {
 };
 
 const Gear = ({ gear }: { gear: CharacterGear }) => {
-    const [typing, setTyping] = useState(false);
+    const [params] = useSearchParams();
+    const [typing, setTyping] = useState(params.get('resistances') === '1');
     const total = (stat: GearStat) => gear.totals.find(one => one.stat === stat)?.value ?? 0;
     return (
         <>
+            <p><Link to={`/gear/mix?character=${encodeURIComponent(gear.id)}`}>Mix your gear</Link></p>
             <Section title='Resistances against the maximum'>
                 <ResistanceTable resistances={gear.resistances} />
                 <p className='quiet' style={{ margin: '0.75rem 0' }}>{noteText(gear)} The maximum is 75%, plus what your gear adds to it. A maximum from passives is not counted.</p>
@@ -44,8 +47,9 @@ const Gear = ({ gear }: { gear: CharacterGear }) => {
     );
 };
 
-export const GearPage = () => {
-    const [chosen, setChosen] = useState('');
+const GearOverview = () => {
+    const [params] = useSearchParams();
+    const [chosen, setChosen] = useState(params.get('character') ?? '');
     const [characters] = GearOfMyCharacters.use();
     const gear = characters.data?.find(one => one.id === chosen) ?? characters.data?.[0];
     return (
@@ -60,3 +64,5 @@ export const GearPage = () => {
         </Page>
     );
 };
+
+export const GearPage = () => <Routes><Route index element={<GearOverview />} /><Route path='mix' element={<MixPage />} /></Routes>;

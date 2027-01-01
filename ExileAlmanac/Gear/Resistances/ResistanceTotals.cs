@@ -25,21 +25,41 @@ public static class ResistanceTotals
     /// <returns>Fire, cold, lightning and chaos.</returns>
     public static ResistanceTotal[] Build(StatTotal[] gear, ResistanceNote? note, StatTotal[] gearThen) =>
     [
-        One(gear, note, gearThen, GearStat.FireResistance, GearStat.MaximumFireResistance, note?.Fire),
-        One(gear, note, gearThen, GearStat.ColdResistance, GearStat.MaximumColdResistance, note?.Cold),
-        One(gear, note, gearThen, GearStat.LightningResistance, GearStat.MaximumLightningResistance, note?.Lightning),
-        One(gear, note, gearThen, GearStat.ChaosResistance, GearStat.MaximumChaosResistance, note?.Chaos)
+        One(gear, note, gearThen, GearStat.FireResistance, note?.Fire),
+        One(gear, note, gearThen, GearStat.ColdResistance, note?.Cold),
+        One(gear, note, gearThen, GearStat.LightningResistance, note?.Lightning),
+        One(gear, note, gearThen, GearStat.ChaosResistance, note?.Chaos)
     ];
 
-    static ResistanceTotal One(StatTotal[] gear, ResistanceNote? note, StatTotal[] gearThen, GearStat element, GearStat maximum, double? typed)
+    internal static ResistanceTotal WithGear(ResistanceTotal before, double fromGear, double maximumFromGear) =>
+        Total(before.Element, before.FromElsewhere, fromGear, maximumFromGear);
+
+    internal static double Effective(double total, double maximumFromGear) => Math.Min(total, Maximum(maximumFromGear));
+
+    internal static GearStat MaximumStat(GearStat element) => element switch
+    {
+        GearStat.FireResistance => GearStat.MaximumFireResistance,
+        GearStat.ColdResistance => GearStat.MaximumColdResistance,
+        GearStat.LightningResistance => GearStat.MaximumLightningResistance,
+        GearStat.ChaosResistance => GearStat.MaximumChaosResistance,
+        _ => GearStat.Unknown
+    };
+
+    static double Maximum(double fromGear) => Math.Min(HighestMaximum, DefaultMaximum + fromGear);
+
+    static ResistanceTotal Total(GearStat element, double? elsewhere, double fromGear, double maximumFromGear)
+    {
+        var total = fromGear + (elsewhere ?? 0);
+        var most = Maximum(maximumFromGear);
+        return new(element, fromGear, elsewhere, total, most, elsewhere is null ? null : most - total);
+    }
+
+    static ResistanceTotal One(StatTotal[] gear, ResistanceNote? note, StatTotal[] gearThen, GearStat element, double? typed)
     {
         // The campaign penalty lowers the elemental resistances only, according to the same page.
         var elsewhere = note is null ? null :
             note.FromPanel ? typed - gearThen.Get(element) :
             element == GearStat.ChaosResistance ? typed : typed - note.Penalty;
-        var fromGear = gear.Get(element);
-        var total = fromGear + (elsewhere ?? 0);
-        var most = Math.Min(HighestMaximum, DefaultMaximum + gear.Get(maximum));
-        return new(element, fromGear, elsewhere, total, most, elsewhere is null ? null : most - total);
+        return Total(element, elsewhere, gear.Get(element), gear.Get(MaximumStat(element)));
     }
 }

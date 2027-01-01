@@ -76,9 +76,11 @@ public record KeptItem(
     /// <param name="atLeast">The least the modifier has to give; 0 for any.</param>
     /// <returns>The items, again after every change.</returns>
     public static ISubject<IEnumerable<KeptItem>> ItemsInNotebook(IReadModels models, string search = "", string mod = "", double atLeast = 0) =>
-        models.Observe<NotebookItem>().CombineLatest(models.Observe<Sale>(), models.Observe<Craft>(), Build)
-            .CombineLatest(models.Observe<WantedItem>(), (items, wishes) => WithWishes(items.Where(item => item.Matches(search, mod, atLeast)), wishes))
+        Observe(models).CombineLatest(models.Observe<WantedItem>(), (items, wishes) => WithWishes(items.Where(item => item.Matches(search, mod, atLeast)), wishes))
             .AsLiveQuery();
+
+    internal static IObservable<KeptItem[]> Observe(IReadModels models) =>
+        models.Observe<NotebookItem>().CombineLatest(models.Observe<Sale>(), models.Observe<Craft>(), Build);
 
     static IEnumerable<KeptItem> WithWishes(IEnumerable<KeptItem> items, IEnumerable<WantedItem> wishes)
     {

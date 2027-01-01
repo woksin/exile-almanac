@@ -28,6 +28,7 @@ const words: Record<string, string[]> = {
     '/goals': ['goal', 'savings', 'save for', 'target', 'afford', 'pace'],
     '/items': ['notebook', 'saved items', 'compare'],
     '/gear': ['equipment', 'resistances', 'worn', 'slots'],
+    '/gear/mix': ['swap gear', 'resistance goals', 'mix equipment'],
     '/wanted': ['wish', 'upgrade', 'wanted gear', 'item modifiers'],
     '/crafts': ['crafting', 'projects', 'craft planner', 'craft cost'],
     '/chances': ['odds', 'probability', 'luck', 'how many tries', 'calculator'],
