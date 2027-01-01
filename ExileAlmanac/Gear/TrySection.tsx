@@ -21,7 +21,7 @@ const Outcome = ({ trial }: { trial: GearTrial }) => (
         <h3>{trial.item}{trial.replaces ? ` in place of ${trial.replaces}` : ' in an empty slot'}</h3>
         {trial.replaces
             ? <ItemNumbersComparison first={trial.replaces} second={trial.item} before={trial.wornNumbers} after={trial.pastedNumbers} />
-            : <ItemNumbersSummary numbers={trial.pastedNumbers} />}
+            : <ItemNumbersSummary explained numbers={trial.pastedNumbers} />}
         {trial.resistances.filter(change => change.fallsBelowMaximum).map(change => (
             <p key={change.after.element} className='bad'>{statLabels[change.after.element]} falls below the maximum: {formatStat(change.after.element, change.after.missing!)} short.</p>
         ))}

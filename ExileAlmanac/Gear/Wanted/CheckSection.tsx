@@ -53,7 +53,7 @@ const Results = ({ check }: { check: WantedItemCheck }) => {
     return (
         <div className='wanted-check'>
             <h3>{check.name}</h3>
-            <ItemNumbersSummary numbers={check.numbers} />
+            <ItemNumbersSummary explained numbers={check.numbers} />
             {check.unidentified && <p className='quiet'>Identify the item and copy it again to check its modifiers.</p>}
             {check.wishes.length === 0 && <p className='quiet'>There are no open wishes to check. Add one below.</p>}
             {matches.length > 0 && <ul className='plain-list'>{matches.map(match => <Match key={String(match.id)} match={match} />)}</ul>}

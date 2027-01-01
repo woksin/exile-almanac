@@ -51,7 +51,7 @@ const Strategies = ({ rows, money }: { rows: StrategyRange[]; money: Money }) =>
                 <div key={String(row.id)}>
                     <dt>{row.name}</dt>
                     <dd>{row.low != null && row.high != null
-                        ? <>Range: {money.format(row.low)} to {money.format(row.high)} per hour over {plural(row.stretches, 'stretch')}.</>
+                        ? <>Range: {money.format(row.low)} to {money.format(row.high)} per hour over {plural(row.stretches, 'stretch', 'stretches')}.</>
                         : <>Needs {plural(row.moreCounts, 'more count', 'more counts')} after playing mostly this strategy.</>}</dd>
                 </div>
             ))}</dl>
@@ -80,7 +80,7 @@ export const HoursPage = () => {
                     </Section>
                     <Section title='Between counts' note='Newest first'>
                         <Stretches rows={report.stretches} money={money} />
-                        <p className='quiet'>Only counted items are included. Count more often to get a clearer picture. Values use the currency setting above.</p>
+                        <p className='quiet' style={{ marginTop: '1rem' }}>Only counted items are included. Count more often to get a clearer picture. Values use the currency setting above.</p>
                         <p className='quiet'>The log and wanted items do not name a league, so play and bought items are matched by time, which is a guess. They are left out when stash or trade history from another league overlaps the stretch.</p>
                         <details className='prose'>
                             <summary>How the numbers fit together</summary>

@@ -59,9 +59,9 @@ public class when_the_demo_is_missing_later_features : Specification
     OpenWaystone[] Waystones => [.. Commands.OfType<OpenWaystone>()];
 
     [Fact] void should_add_only_the_missing_wishes() => Commands.OfType<WantItem>().Select(wish => wish.WishId)
-        .ShouldContainOnly(DemoFiller.WantedHelmet, DemoFiller.WantedBoots);
+        .ShouldContainOnly(DemoFiller.WantedHelmet, DemoFiller.WantedSpear, DemoFiller.WantedBoots);
     [Fact] void should_record_what_the_demo_player_found() => Commands.OfType<FindWantedItem>().Single().WishId.ShouldEqual(DemoFiller.WantedBoots);
-    [Fact] void should_add_nothing_else() => Commands.Length.ShouldEqual(Waystones.Length + 3);
+    [Fact] void should_add_nothing_else() => Commands.Length.ShouldEqual(Waystones.Length + 4);
     [Fact] void should_end_with_the_mark() => Waystones[^1].WaystoneId.Value.ShouldEqual(DemoFiller.LastWaystone);
     [Fact] void should_give_enough_to_compare_every_modifier() => Waystones.SelectMany(waystone => waystone.Modifiers).CountBy(line => line)
         .ShouldEachConformTo(line => line.Value >= ModifierToll.LeastRuns && Waystones.Length - line.Value >= ModifierToll.LeastRuns);

@@ -7,7 +7,7 @@ import { useMarket } from '../Market/useMarket';
 import { plural } from '../Ui/format';
 import { Page, Section } from '../Ui/Page';
 import { Notice, QueryView } from '../Ui/QueryView';
-import { ItemNumbersComparison } from './ItemNumbersSummary';
+import { AboutNumbers, ItemNumbersComparison } from './ItemNumbersSummary';
 import { ComparedLines } from './ComparedLines';
 import { CompareItems } from './Comparing/Comparing';
 import { KeepForm } from './KeepForm';
@@ -61,6 +61,7 @@ export const NotebookPage = () => {
                 >
                     {all => <ul className='offers'>{all.map(item => <NotebookEntry key={String(item.id)} league={league} item={item} money={money} characters={names} picked={isPicked(item.id)} onPick={() => pick(item.id)} />)}</ul>}
                 </QueryView>
+                {items.data?.some(item => item.numbers) && <div style={{ marginTop: '1rem' }}><AboutNumbers /></div>}
                 <p className='quiet' style={{ marginTop: '1rem' }}>Sales and the bases of crafts are matched by the text of the item, so an identical copy counts as the same item.</p>
             </Section>
         </Page>

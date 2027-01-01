@@ -6,7 +6,7 @@ import { formatDateTime } from '../Ui/format';
 import { Section } from '../Ui/Page';
 import { allSlots, formatStat, slotLabels, statLabels } from './gearLabels';
 import type { GearSlot } from './GearSlot';
-import { ItemNumbersSummary } from './ItemNumbersSummary';
+import { AboutNumbers, ItemNumbersSummary } from './ItemNumbersSummary';
 import { ItemsInNotebook, type KeptItem } from './Notebook/Notebook';
 import { TakeOffItem } from './TakingOff/TakingOff';
 import { WearForm } from './WearForm';
@@ -34,7 +34,7 @@ const Slot = ({ character, slot, worn, items }: { character: string; slot: GearS
         <li className='offer'>
             <div className='offer-line'>
                 <div><p className='quiet'>{slotLabels[slot]}</p><h3>{worn?.item.name ?? 'Nothing noted'}</h3></div>
-                <div>{worn && <><p>{worn.gives.map(total => `${statLabels[total.stat]} ${formatStat(total.stat, total.value)}`).join(', ') || 'Adds nothing to the totals'}</p><p className='quiet'>Since {formatDateTime(worn.since)}{worn.level > 0 && `, level ${worn.level}`}</p></>}</div>
+                <div>{worn && <><p>{worn.gives.map(total => `${statLabels[total.stat]} ${formatStat(total.stat, total.value)}`).join(', ') || (worn.numbers ? '' : 'Adds nothing to the totals')}</p><p className='quiet'>Since {formatDateTime(worn.since)}{worn.level > 0 && `, level ${worn.level}`}</p></>}</div>
                 <div className='page-actions'>
                     <Button outlined size='small' label={worn ? 'Change' : 'Fill'} aria-label={`${worn ? 'Change' : 'Fill'} ${slotLabels[slot].toLowerCase()}`} aria-expanded={open} onClick={() => setOpen(!open)} />
                     {worn && <Link to={`/wanted?from=${String(worn.itemId)}&character=${encodeURIComponent(character)}`}>Wish from this item</Link>}
@@ -53,6 +53,7 @@ export const WornSection = ({ gear }: { gear: CharacterGear }) => {
     return (
         <Section title='Worn now' note='Only item classes the almanac knows as worn have a slot here. Flasks, charms, jewels and new classes do not.'>
             <ul className='offers'>{allSlots.map(slot => <Slot key={slot} character={gear.id} slot={slot} worn={gear.worn.find(worn => worn.slot === slot)} items={items.data ?? []} />)}</ul>
+            {gear.worn.some(worn => worn.numbers) && <div style={{ marginTop: '1rem' }}><AboutNumbers /></div>}
         </Section>
     );
 };

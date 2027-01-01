@@ -36,6 +36,7 @@ public class when_the_almanac_is_filled_already : Specification
         models.GetInstances<WantedItem>().Returns([
             new(DemoFiller.WantedRing, null!, default, null, "", null),
             new(DemoFiller.WantedHelmet, null!, default, null, "", null),
+            new(DemoFiller.WantedSpear, null!, default, null, "", null),
             new(DemoFiller.WantedBoots, null!, default, DateTimeOffset.UnixEpoch, "Boots", 0)]);
         models.GetInstances<SessionPlan>().Returns([new SessionPlan(DemoFiller.Plan, default, 90, [], [], null)]);
         models.GetInstances<Sale>().Returns([new Sale(DemoFiller.LastSale, "Invented", null!, SaleState.Offered, [], 0, null)]);

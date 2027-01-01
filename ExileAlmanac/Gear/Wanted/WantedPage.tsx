@@ -58,15 +58,21 @@ const WishRow = ({ wish, paste, money, canConvert, onEdit }: WishMoney & { wish:
     const { details } = wish;
     return (
         <li className='offer' id={`wish-${String(wish.id)}`}>
-            <h3>{details.name}</h3>
-            <p className='quiet'>{details.itemClass}{details.character && ` for ${details.character}`}. {details.reason}</p>
-            {details.damage && <p>Must have: {damageLabels[details.damage.kind]} damage per second, at least {formatDamage(details.damage.minimum)}.</p>}
-            {details.modifiers.length > 0 && <ul>{details.modifiers.map((line, index) => <li key={index}>{line.required ? 'Must have' : 'Nice to have'}: {wishedStat(line.words)}{line.minimum != null && `, at least ${formatAmount(line.minimum)}`}.</li>)}</ul>}
-            <p>{details.budgetDivine == null ? 'No maximum price set' : `${wish.isOpen ? 'Pay' : 'Wanted to pay'} at most ${money.format(details.budgetDivine)}`}
-                {wish.closedAt != null && (wish.paidDivine == null ? ' · No price recorded' : wish.paidDivine === 0 ? ' · Paid nothing' : ` · Paid ${money.format(wish.paidDivine)}`)}</p>
-            {!wish.isOpen ? <p>{wish.foundItem ? `Found ${wish.foundItem}` : 'No longer wanted'} · {wish.daysSearched === 0 ? 'Less than a day' : plural(wish.daysSearched, 'day')} looking</p> : (
-                <div className='page-actions'><Button outlined size='small' label='Edit' onClick={onEdit} /><Button outlined size='small' label='Found it' aria-expanded={finding} onClick={() => setFinding(!finding)} /><Button text size='small' label='No longer wanted' onClick={() => void close()} /></div>
-            )}
+            <div className='offer-line'>
+                <div>
+                    <h3>{details.name}</h3>
+                    <p className='quiet'>{details.itemClass}{details.character && ` for ${details.character}`}. {details.reason}</p>
+                </div>
+                <div>
+                    {details.damage && <p>Must have: {damageLabels[details.damage.kind]} damage per second, at least {formatDamage(details.damage.minimum)}.</p>}
+                    {details.modifiers.length > 0 && <ul className='plain-list'>{details.modifiers.map((line, index) => <li key={index} className={line.required ? undefined : 'quiet'}>{line.required ? 'Must have' : 'Nice to have'}: {wishedStat(line.words)}{line.minimum != null && `, at least ${formatAmount(line.minimum)}`}.</li>)}</ul>}
+                    <p className='quiet'>{details.budgetDivine == null ? 'No maximum price set' : `${wish.isOpen ? 'Pay' : 'Wanted to pay'} at most ${money.format(details.budgetDivine)}`}
+                        {wish.closedAt != null && (wish.paidDivine == null ? ' · No price recorded' : wish.paidDivine === 0 ? ' · Paid nothing' : ` · Paid ${money.format(wish.paidDivine)}`)}</p>
+                </div>
+                {!wish.isOpen ? <p>{wish.foundItem ? `Found ${wish.foundItem}` : 'No longer wanted'} · {wish.daysSearched === 0 ? 'Less than a day' : plural(wish.daysSearched, 'day')} looking</p> : (
+                    <div className='page-actions'><Button outlined size='small' label='Edit' onClick={onEdit} /><Button outlined size='small' label='Found it' aria-expanded={finding} onClick={() => setFinding(!finding)} /><Button text size='small' label='No longer wanted' onClick={() => void close()} /></div>
+                )}
+            </div>
             {wish.isOpen && finding && <FoundForm wish={wish} paste={paste} money={money} canConvert={canConvert} onDone={() => setFinding(false)} />}
             {message && <p className='bad' role='alert'>{message}</p>}
         </li>
