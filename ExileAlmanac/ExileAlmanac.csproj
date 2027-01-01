@@ -26,6 +26,7 @@
         <EmbeddedResource Include="Market/Prices/Collecting/goods.json" LogicalName="ExileAlmanac.Market.Prices.Collecting.goods.json" />
         <EmbeddedResource Include="Builds/Data/passives.json" LogicalName="ExileAlmanac.Builds.Data.passives.json" />
         <EmbeddedResource Include="Builds/Data/passive-tree.json" LogicalName="ExileAlmanac.Builds.Data.passive-tree.json" />
+        <EmbeddedResource Include="Builds/Data/tree-changes.json" LogicalName="ExileAlmanac.Builds.Data.tree-changes.json" />
         <EmbeddedResource Include="Builds/Data/gems.json" LogicalName="ExileAlmanac.Builds.Data.gems.json" />
         <EmbeddedResource Include="Campaign/Rewards/rewards.json" LogicalName="ExileAlmanac.Campaign.Rewards.rewards.json" />
         <Content Remove="Campaign/Rewards/rewards.json;Journal/**/*.json;Market/**/*.json;Builds/Data/*.json" />

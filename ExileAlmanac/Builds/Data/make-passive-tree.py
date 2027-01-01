@@ -58,14 +58,35 @@ def pairs(value: dict | list | None) -> dict:
     return value if isinstance(value, dict) else {}
 
 
-def main(source: Path, patch: str, commit: str) -> None:
-    tree = json.loads(source.read_text(encoding='utf-8'))
-    named = {a['id']: a['name'] for c in tree['classes'] for a in c['ascendancies'] if a['name']}
+def kept_nodes(tree: dict) -> dict:
+    named = {a['id'] for c in tree['classes'] for a in c['ascendancies'] if a['name']}
     # Masteries are only pictures: they have no stats and cannot be taken.
-    kept = {
+    return {
         number: node for number, node in tree['nodes'].items()
         if 'x' in node and not node.get('isMastery') and (not node.get('ascendancyId') or node['ascendancyId'] in named)
     }
+
+
+def node_name(tree: dict, node: dict) -> str:
+    if 'classStartIndex' in node:
+        return 'Start of ' + ' and '.join(tree['classes'][index]['name'] for index in node['classStartIndex'])
+    return node['name']
+
+
+def connections(kept: dict):
+    for number, node in kept.items():
+        given = {connection['to']: connection for connection in node.get('connections', [])}
+        for other in dict.fromkeys([*given, *node['out']]):
+            target = kept.get(other)
+            # A line between an ascendancy and the tree says where it belongs, not where to walk.
+            if not target or other == number or node.get('hideConnection') or target.get('hideConnection') or node.get('ascendancyId') != target.get('ascendancyId'):
+                continue
+            yield number, other, given.get(other)
+
+
+def main(source: Path, patch: str, commit: str) -> None:
+    tree = json.loads(source.read_text(encoding='utf-8'))
+    kept = kept_nodes(tree)
     texts = Texts()
 
     places = {}
@@ -78,10 +99,7 @@ def main(source: Path, patch: str, commit: str) -> None:
         return round((x - middle_x) * scale), round((y - middle_y) * scale)
 
     def words(node: dict) -> list[int]:
-        name = node['name']
-        if 'classStartIndex' in node:
-            name = 'Start of ' + ' and '.join(tree['classes'][index]['name'] for index in node['classStartIndex'])
-        return [kind(node), texts.add(name), texts.add('\n'.join(node.get('stats', [])))]
+        return [kind(node), texts.add(node_name(tree, node)), texts.add('\n'.join(node.get('stats', [])))]
 
     def limited(node: dict) -> str | int:
         # Some passives only an ascendancy can see. Others hang loose, joined to nothing, so a walk through the tree never reaches them.
@@ -92,24 +110,19 @@ def main(source: Path, patch: str, commit: str) -> None:
     nodes = [[int(number), *place(node, node['x'], node['y']), *words(node), node.get('ascendancyId') or 0, limited(node)] for number, node in kept.items()]
 
     links = {}
-    for number, node in kept.items():
-        given = {connection['to']: connection for connection in node.get('connections', [])}
-        for other in dict.fromkeys([*given, *node['out']]):
-            target = kept.get(other)
-            pair = frozenset((number, other))
-            # A line between an ascendancy and the tree says where it belongs, not where to walk.
-            if not target or len(pair) == 1 or node.get('hideConnection') or target.get('hideConnection') or node.get('ascendancyId') != target.get('ascendancyId'):
-                continue
-            centre = None
-            if other in given:
-                if 'orbitX' in given[other]:
-                    centre = (given[other]['orbitX'], given[other]['orbitY'])
-            elif node['group'] == target['group'] and node['orbit'] == target['orbit']:
-                # The export gives no centre when both lie on the same orbit of one group: the line follows that orbit.
-                group = tree['groups'][str(node['group'])]
-                centre = (group['x'], group['y'])
-            if pair not in links or centre and len(links[pair]) == 2:
-                links[pair] = [rows[number], rows[other], *(place(node, *centre) if centre else ())]
+    for number, other, given in connections(kept):
+        node, target = kept[number], kept[other]
+        pair = frozenset((number, other))
+        centre = None
+        if given is not None:
+            if 'orbitX' in given:
+                centre = (given['orbitX'], given['orbitY'])
+        elif node['group'] == target['group'] and node['orbit'] == target['orbit']:
+            # The export gives no centre when both lie on the same orbit of one group: the line follows that orbit.
+            group = tree['groups'][str(node['group'])]
+            centre = (group['x'], group['y'])
+        if pair not in links or centre and len(links[pair]) == 2:
+            links[pair] = [rows[number], rows[other], *(place(node, *centre) if centre else ())]
 
     classes = {
         entry['name']: {

@@ -9,6 +9,7 @@ interface TreeCanvasProps {
     scene: Scene;
     label: string;
     matches: ReadonlySet<TreeNode>;
+    patchMarks?: ReadonlySet<TreeNode>;
     selected?: TreeNode;
     onSelect: (node: TreeNode | undefined) => void;
     ref?: Ref<TreeHandle>;
@@ -25,7 +26,7 @@ export const describeNode = (node: TreeNode) => [
 const furthest = (scene: Scene, size: Size) => wholeTree(scene, size).scale * 0.8;
 
 /** The tree itself: drag to move, wheel (once clicked) or pinch to zoom. It draws once per change and is still otherwise. */
-export const TreeCanvas = ({ scene, label, matches, selected, onSelect, ref }: TreeCanvasProps) => {
+export const TreeCanvas = ({ scene, label, matches, patchMarks, selected, onSelect, ref }: TreeCanvasProps) => {
     const canvas = useRef<HTMLCanvasElement>(null);
     const tip = useRef<HTMLDivElement>(null);
     const view = useRef<View | undefined>(undefined);
@@ -49,8 +50,8 @@ export const TreeCanvas = ({ scene, label, matches, selected, onSelect, ref }: T
     useLayoutEffect(() => {
         paint.current = () => {
             if (!canvas.current || size.current.width === 0) return;
-            view.current ??= takenPart(scene, size.current);
-            draw(canvas.current, scene, view.current, size.current, { matches, selected: chosen });
+            view.current ??= patchMarks ? wholeTree(scene, size.current) : takenPart(scene, size.current);
+            draw(canvas.current, scene, view.current, size.current, { matches, patchMarks, selected: chosen });
             if (!tip.current || !told) return;
             const point = toScreen(told, view.current, size.current);
             const [width, height] = [tip.current.offsetWidth, tip.current.offsetHeight];
@@ -60,7 +61,7 @@ export const TreeCanvas = ({ scene, label, matches, selected, onSelect, ref }: T
             tip.current.style.visibility = point.x < 0 || point.y < 0 || point.x > size.current.width || point.y > size.current.height ? 'hidden' : 'visible';
         };
         redraw();
-    }, [scene, matches, chosen, told, redraw]);
+    }, [scene, matches, patchMarks, chosen, told, redraw]);
 
     const move = useCallback((next: View) => {
         cancelAnimationFrame(glide.current);

@@ -12,6 +12,17 @@ python3 ExileAlmanac/Builds/Data/make-passive-tree.py path/to/tree.json 1.0.1 1a
 
 The last two are the patch and the commit it comes from. The screen shows the patch. The script writes `passive-tree.json`, which the browser fetches when somebody opens the tree. Its file header explains the short rows. The check for a code from another patch is in `Builds/Growing/TreeSection.tsx` (`1_0`) and has to follow a new tree.
 
+Then generate the patch history from the exported files, oldest first. Give each export its patch name, commit and publication time (the Git commit time, **not** when the patch went live). Keep the previous exports in the command, so earlier comparisons are not lost:
+
+```sh
+python3 ExileAlmanac/Builds/Data/make-tree-changes.py \
+  --export path/to/tree-73854d1d.json '1.0.0 preview' 73854d1d 2026-12-11T00:09:41Z \
+  --export path/to/tree-c3f507bf.json 1.0.0c c3f507bf 2026-12-17T03:02:03Z \
+  --export path/to/tree-1a72b08b.json 1.0.1 1a72b08b 2026-12-23T21:32:56Z
+```
+
+Commit the generated `tree-changes.json`. It compares cleaned names and stats, passive kinds and the undirected connections included in the drawing. Stat order, markup and layout alone do not count. The almanac compares **publication** time with the time the build was saved, the time of the log step, or the time the plan was kept. It cannot tell when a code was made or whether a patch went live before the export. Gone passives and passives outside the displayed ascendancy can be listed without being drawn on the current tree.
+
 ## What it draws
 
 - The character's own ascendancy lies in the middle, scaled to fit. The others are left out, and passives taken there are counted and said.

@@ -1,4 +1,5 @@
 using ExileAlmanac.Builds.Listing;
+using ExileAlmanac.Builds.PatchChanges;
 using ExileAlmanac.Builds.TreeFromLog;
 using ExileAlmanac.Builds.TreePlans.Listing;
 
@@ -15,13 +16,20 @@ public record TreePlanProgress(Guid Id, int Taken, int Planned, int Version)
     /// <summary>Gets the passives of its route that were picked after the plan was kept, going by the clicks in the game log.</summary>
     public int[] PickedByLog { get; init; } = [];
 
+    /// <summary>Gets the patches that changed the planned route.</summary>
+    public PlanPatchNotice[] PatchNotices { get; init; } = [];
+
     /// <summary>The progress of every plan for a character.</summary>
     /// <param name="character">The character.</param>
     /// <param name="models">The read models.</param>
     /// <returns>The progress, again after every change.</returns>
     public static ISubject<IEnumerable<TreePlanProgress>> ProgressOfCharacter(string character, IReadModels models) =>
         models.Observe<TreePlan>().CombineLatest(models.Observe<BuildVersion>(), LoggedTree.Observe(character, models), (plans, versions, tree) => (IEnumerable<TreePlanProgress>)[.. plans
-            .Where(plan => plan.Character == character).Select(plan => Of(plan, versions) with { PickedByLog = ByLog(plan, tree) })]).AsLiveQuery();
+            .Where(plan => plan.Character == character).Select(plan => Of(plan, versions) with
+            {
+                PickedByLog = ByLog(plan, tree),
+                PatchNotices = PlanPatchNotice.SinceKept(plan, PatchCatalog.PublishedAfter(plan.KeptAt))
+            })]).AsLiveQuery();
 
     /// <summary>Finds the version saved after the plan that has most of it, the first of them when several have as much.</summary>
     /// <param name="plan">The plan.</param>

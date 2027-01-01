@@ -3,7 +3,7 @@ import { Kind, type NodeState, type Scene, type TreeNode } from './tree';
 /** The point of the tree in the middle of the canvas, and how many pixels a unit of the tree takes. */
 export interface View { x: number; y: number; scale: number }
 export interface Size { width: number; height: number }
-export interface Marks { matches: ReadonlySet<TreeNode>; selected?: TreeNode }
+export interface Marks { matches: ReadonlySet<TreeNode>; patchMarks?: ReadonlySet<TreeNode>; selected?: TreeNode }
 
 export const closest = 0.5;
 const radii = { [Kind.small]: 34, [Kind.notable]: 56, [Kind.keystone]: 80, [Kind.jewelSocket]: 58, [Kind.start]: 80 } as Record<number, number>;
@@ -124,6 +124,7 @@ export const draw = (canvas: HTMLCanvasElement, scene: Scene, view: View, size: 
     const crosses = new Path2D();
     const loose = new Path2D();
     const matches = new Path2D();
+    const patchChanges = new Path2D();
     for (const node of scene.nodes) {
         const { x, y } = screen(node);
         if (!visible([{ x, y }], 50)) continue;
@@ -137,6 +138,10 @@ export const draw = (canvas: HTMLCanvasElement, scene: Scene, view: View, size: 
             const arm = radius * 0.9 + 1;
             crosses.moveTo(x - arm, y - arm); crosses.lineTo(x + arm, y + arm);
             crosses.moveTo(x + arm, y - arm); crosses.lineTo(x - arm, y + arm);
+        }
+        if (marks.patchMarks?.has(node)) {
+            const side = radius * 1.3 + 5;
+            patchChanges.rect(x - side, y - side, side * 2, side * 2);
         }
         if (marks.matches.has(node)) addCircle(matches, x, y, radius * 1.3 + 5);
     }
@@ -154,6 +159,7 @@ export const draw = (canvas: HTMLCanvasElement, scene: Scene, view: View, size: 
     stroke(rings, colour.added, 1.5);
     context.setLineDash([3, 3]);
     stroke(loose, colour.removed, 2);
+    stroke(patchChanges, colour.added, 2);
     context.setLineDash([]);
     stroke(matches, colour.mark, 2);
     if (marks.selected) {

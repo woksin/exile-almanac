@@ -27,6 +27,9 @@ const Kept = ({ plan, progress, onOpen }: { plan: TreePlan; progress?: TreePlanP
             <Button size='small' variant='outline' tone='neutral' label='Open' aria-label={`Open the plan ${plan.name}`} onClick={() => onOpen(plan)} />{' '}
             <Button size='small' text label='Put away' aria-label={`Put the plan ${plan.name} away`} onClick={() => void putAway()} />
             {progress && progress.pickedByLog.length > 0 && <div className='quiet'>{progress.pickedByLog.length} of {progress.planned} picked, by the log: <PassiveNames ids={progress.pickedByLog} /></div>}
+            {progress?.patchNotices.map(patch => <div key={patch.commit}>Patch {patch.name} {patch.lostRoutePart
+                ? 'removed a passive or connection that may affect this route. Reopen the plan to check.'
+                : 'changed a passive on this route.'}</div>)}
             {message && <p role='alert' className='bad'>{message}</p>}
         </li>
     );

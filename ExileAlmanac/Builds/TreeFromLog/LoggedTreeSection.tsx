@@ -6,6 +6,8 @@ import { Section } from '../../Ui/Page';
 import { Notice, QueryView } from '../../Ui/QueryView';
 import { buildScene, loadTree, type TreeData, type TreeNode } from '../Growing/tree';
 import { describeNode, TreeCanvas } from '../Growing/TreeCanvas';
+import { LoggedPatchChanges } from '../PatchChanges/PatchChangesPanel';
+import { PatchTree } from '../PatchChanges/PatchTree';
 import { PassiveNames } from '../PassiveNames';
 import { DoubtKind } from './DoubtKind';
 import { type LoggedTree, type LoggedTreeStep, TreeByLog } from './TreeFromLog';
@@ -16,7 +18,7 @@ const levelText = (level: number) => level > 0 ? `level ${level}` : 'level not k
 const isVersion = (step: LoggedTreeStep) => String(step.versionId) !== nowhere;
 const stepText = (step: LoggedTreeStep) => `${isVersion(step) ? 'Saved version, ' : ''}${levelText(step.level)}, ${formatDateTime(step.at)}`;
 
-const Drawing = ({ logged, step, before }: { logged: LoggedTree; step: LoggedTreeStep; before?: LoggedTreeStep }) => {
+const Drawing = ({ logged, step, before, marks }: { logged: LoggedTree; step: LoggedTreeStep; before?: LoggedTreeStep; marks?: ReadonlySet<number> }) => {
     const [tree, setTree] = useState<TreeData>();
     const [failed, setFailed] = useState(false);
     const [selected, setSelected] = useState<TreeNode>();
@@ -37,6 +39,7 @@ const Drawing = ({ logged, step, before }: { logged: LoggedTree; step: LoggedTre
     const matches = useMemo(() => new Set<TreeNode>(), []);
     if (failed) return <Notice title='The passive tree could not be loaded' failed>Check that the almanac is running, then open this page again.</Notice>;
     if (!scene) return <p className='quiet'>Loading the tree.</p>;
+    if (marks) return <PatchTree scene={scene} numbers={marks} />;
     const told = selected && scene.nodes.find(node => node.id === selected.id);
     return (
         <>
@@ -129,6 +132,7 @@ const Logged = ({ logged }: { logged: LoggedTree }) => {
                 <summary>Draw this tree</summary>
                 {drawn && <Drawing logged={logged} step={step} before={logged.steps[index - 1]} />}
             </details>
+            <LoggedPatchChanges key={index} character={logged.character} step={index} draw={numbers => <Drawing logged={logged} step={step} marks={numbers} />} />
             <Order logged={logged} />
         </>
     );
