@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Column, DataTableForObservableQuery } from '@cratis/components/DataTables';
 import { Section } from '../../Ui/Page';
+import { QueryView } from '../../Ui/QueryView';
 import { useSettled } from '../../Ui/useSettled';
-import { ModifierFamilies, type ModifierFamiliesParameters, type RollableModifier } from './RollableModifier';
+import { ModifierFamilies, type RollableModifier } from './RollableModifier';
 
 interface PoolProps {
     baseId: number;
@@ -14,25 +14,56 @@ interface PoolProps {
     possible?: string[];
 }
 
-export const ModifierPoolView = ({ baseId, itemLevel, prefixes, suffixes, blockedPrefixes, blockedSuffixes, possible }: PoolProps) => {
+interface SideProps {
+    title: string;
+    side: 'prefix' | 'suffix';
+    baseId: number;
+    itemLevel: number;
+    present?: string[];
+    possible?: string[];
+    search: string;
+}
+
+/** What a modifier is about, without its numbers, so that related ones stand together. */
+const subject = (row: RollableModifier) => row.words.replace(/[^\p{L} ]/gu, '').trim().toLowerCase();
+
+const RollableSide = ({ title, side, baseId, itemLevel, present, possible, search }: SideProps) => {
+    const [result] = ModifierFamilies.use({ baseId, itemLevel, side, present: present?.join('|') ?? '', possible: possible?.join('|') ?? '', search });
+    return (
+        <div>
+            <h3>{title}</h3>
+            <QueryView result={result} empty={<p className='quiet'>{search ? 'No modifiers match. Try fewer words.' : 'No more of this kind can roll at this item level.'}</p>}>
+                {rows => (
+                    <ul className='plain-list rollable'>
+                        {[...rows].sort((a, b) => subject(a).localeCompare(subject(b))).map(row => (
+                            <li key={row.id}>
+                                {row.words.split('\n').map((line, index) => <span key={index}>{line}</span>)}
+                                <small className='quiet'>
+                                    {row.tier === 1 ? `Best of ${row.tierCount} tiers` : `Tier ${row.tier} of ${row.tierCount}`}
+                                    {row.nextLevel > 0 && ` · a better tier from item level ${row.nextLevel}`}
+                                    {row.mayAlreadyBeOnItem && ' · may already be on this item'}
+                                </small>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+            </QueryView>
+        </div>
+    );
+};
+
+export const ModifierPoolView = ({ prefixes, suffixes, blockedPrefixes, blockedSuffixes, ...pool }: PoolProps) => {
     const [search, setSearch] = useState('');
     const words = useSettled(search.trim());
-    const args = { baseId, itemLevel, possible: possible?.join('|') ?? '' };
     if (!prefixes && !suffixes) return null;
     return (
         <Section title='What can still roll'>
+            <p className='quiet'>The best roll of each kind at this item level.</p>
             <div className='field'><label htmlFor='modifier-search'>Search modifiers</label><input id='modifier-search' className='plain' maxLength={120} value={search} onChange={event => setSearch(event.target.value)} /></div>
-            {(['prefix', 'suffix'] as const).filter(side => side === 'prefix' ? prefixes : suffixes).map(side => (
-                <div key={side}>
-                    <h3>{side === 'prefix' ? 'Prefixes' : 'Suffixes'}</h3>
-                    <DataTableForObservableQuery<ModifierFamilies, RollableModifier, ModifierFamiliesParameters> key={`${baseId}:${itemLevel}:${words}`} query={ModifierFamilies} queryArguments={{ ...args, side, present: (side === 'prefix' ? blockedPrefixes : blockedSuffixes)?.join('|') ?? '' }}
-                        dataKey='id' mobileLayout='cards' serverQuery={{ toArguments: () => ({ search: words }) }} emptyMessage={words ? 'No modifiers match. Try fewer words.' : 'No more of this kind can roll at this item level.'}>
-                        <Column<RollableModifier> field='words' header='Modifier' sortable body={row => <>{row.words.split('\n').join('; ')}{row.mayAlreadyBeOnItem && <small className='quiet'> (may already be on this item)</small>}</>} />
-                        <Column<RollableModifier> field='tier' header='Best tier here' sortable body={row => `Tier ${row.tier} of ${row.tierCount}`} />
-                        <Column<RollableModifier> field='nextLevel' header='Next better tier' sortable body={row => row.nextLevel ? `Item level ${row.nextLevel}` : 'None'} />
-                    </DataTableForObservableQuery>
-                </div>
-            ))}
+            <div className='affix-columns'>
+                {prefixes && <RollableSide {...pool} title='Prefixes' side='prefix' present={blockedPrefixes} search={words} />}
+                {suffixes && <RollableSide {...pool} title='Suffixes' side='suffix' present={blockedSuffixes} search={words} />}
+            </div>
         </Section>
     );
 };
