@@ -41,7 +41,7 @@ using ExileAlmanac.Workbench.Crafts.Starting;
 namespace ExileAlmanac.Demo.Filling;
 
 /// <summary>
-/// Plays the invented player once: every step is a command a click could have sent, so no rule is skipped. Each part ends
+/// Plays the invented player once, mostly through the same commands as the app. Each part ends
 /// with something it looks for before it starts, so another start adds nothing.
 /// </summary>
 public sealed partial class DemoFiller(
@@ -80,6 +80,7 @@ public sealed partial class DemoFiller(
         progress.Reach(DemoStep.WaitingForPrices);
         if (!(await All<Sale>()).Any(sale => sale.Id.Value == LastSale))
             await Trade(cancellationToken);
+        await WriteDownEarlierCounts(moment, cancellationToken);
         if (!(await All<Drop>()).Any(drop => drop.Id.Value == LastDrop))
         {
             var (league, prices) = await Prices(cancellationToken);
