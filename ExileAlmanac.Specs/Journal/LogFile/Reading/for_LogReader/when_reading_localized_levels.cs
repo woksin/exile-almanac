@@ -28,7 +28,7 @@ public class when_reading_localized_levels : Specification
         var entry = _reader.Sessions.Single().Entries.Single();
         entry.Kind.ShouldEqual(PlayEntryKind.Level);
         entry.Subject.ShouldEqual("Trailkeeper");
-        var reached = (CharacterLevelReached)new RecordPlay(new(Guid.NewGuid()), entry.At, [entry]).Handle(null).Last();
+        var reached = (CharacterLevelReached)new RecordPlay(new(Guid.NewGuid()), entry.At, [entry]).Handle(null, null).Last();
         reached.Level.ShouldEqual(12);
         reached.Class.ShouldEqual(english);
         _reader.Check.Findings.Single().Kind.ShouldEqual(LogFindingKind.NonEnglishLevels);

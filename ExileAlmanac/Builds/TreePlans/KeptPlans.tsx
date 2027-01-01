@@ -6,6 +6,7 @@ import { formatDateTime } from '../../Ui/format';
 import { QueryView } from '../../Ui/QueryView';
 import { DropTreePlan } from './Dropping';
 import { PlansOfCharacter, type TreePlan } from './Listing';
+import { PassiveNames } from '../PassiveNames';
 import { ProgressOfCharacter, type TreePlanProgress } from './Progress';
 
 const progressText = (plan: TreePlan, progress: TreePlanProgress | undefined) => plan.planned.length === 0
@@ -25,6 +26,7 @@ const Kept = ({ plan, progress, onOpen }: { plan: TreePlan; progress?: TreePlanP
             <strong>{plan.name}</strong> <span className='quiet'>{plan.class}, {progressText(plan, progress)}, kept {formatDateTime(plan.keptAt)}</span>{' '}
             <Button size='small' variant='outline' tone='neutral' label='Open' aria-label={`Open the plan ${plan.name}`} onClick={() => onOpen(plan)} />{' '}
             <Button size='small' text label='Put away' aria-label={`Put the plan ${plan.name} away`} onClick={() => void putAway()} />
+            {progress && progress.pickedByLog.length > 0 && <div className='quiet'>{progress.pickedByLog.length} of {progress.planned} picked, by the log: <PassiveNames ids={progress.pickedByLog} /></div>}
             {message && <p role='alert' className='bad'>{message}</p>}
         </li>
     );

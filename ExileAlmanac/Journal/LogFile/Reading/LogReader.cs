@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
+using ExileAlmanac.Journal.Sessions.PassiveClicks;
 using ExileAlmanac.Journal.Sessions.Recording;
 
 namespace ExileAlmanac.Journal.LogFile.Reading;
@@ -9,7 +10,11 @@ namespace ExileAlmanac.Journal.LogFile.Reading;
 /// <param name="LastSeenAt">The time of its last line of any kind.</param>
 /// <param name="Entries">What happened.</param>
 /// <param name="IsLast">Whether the log ends inside this session, so it may still be running.</param>
-public record LoggedSession(DateTimeOffset StartedAt, DateTimeOffset LastSeenAt, IReadOnlyList<PlayEntry> Entries, bool IsLast);
+public record LoggedSession(DateTimeOffset StartedAt, DateTimeOffset LastSeenAt, IReadOnlyList<PlayEntry> Entries, bool IsLast)
+{
+    /// <summary>Gets the clicks on the passive tree.</summary>
+    public IReadOnlyList<PassiveClick> PassiveClicks { get; init; } = [];
+}
 
 /// <summary>A name the log mentions, which may be the player's or a party member's.</summary>
 /// <param name="Name">The name.</param>
@@ -20,8 +25,8 @@ public record LoggedSession(DateTimeOffset StartedAt, DateTimeOffset LastSeenAt,
 public record MentionedName(string Name, string Class, int Level, int Mentions, DateTimeOffset LastSeenAt);
 
 /// <summary>
-/// Reads the game's <c>Client.txt</c> a line at a time and keeps only area loads, level-ups, deaths and permanent
-/// rewards. Chat is never kept. Some announcements are read in the client’s language.
+/// Reads the game's <c>Client.txt</c> a line at a time and keeps only area loads, level-ups, deaths, permanent
+/// rewards and clicks on the passive tree. Chat is never kept. Some announcements are read in the client’s language.
 /// </summary>
 /// <param name="zone">The game machine's time zone; the log writes local times without an offset.</param>
 /// <param name="learnedDeath">The death wording the player taught, if any.</param>
@@ -50,7 +55,7 @@ public partial class LogReader(TimeZoneInfo zone, string? learnedDeath = null)
         {
             lock (_reading)
                 return [.. _sessions.Where(session => session.Entries.Count > 0)
-                    .Select(session => new LoggedSession(session.StartedAt, session.LastSeenAt, [.. session.Entries], session == _sessions[^1]))];
+                    .Select(session => new LoggedSession(session.StartedAt, session.LastSeenAt, [.. session.Entries], session == _sessions[^1]) { PassiveClicks = [.. session.PassiveClicks] })];
         }
     }
 
@@ -109,6 +114,10 @@ public partial class LogReader(TimeZoneInfo zone, string? learnedDeath = null)
             return;
         }
 
+        // A click must not start or stretch a session: sessions are known by when they start, so logs read before would be recorded twice.
+        if (_sessions.Count > 0 && ParseClick(line, at) is { } click)
+            _sessions[^1].PassiveClicks.Add(click);
+
         // Keep the last visit open while the game is in use, but do not count a night left idle in town.
         if (_sessions.Count > 0 && at - _lastActivity <= LongestPause && at > _sessions[^1].LastSeenAt)
             _sessions[^1].LastSeenAt = at;
@@ -127,6 +136,24 @@ public partial class LogReader(TimeZoneInfo zone, string? learnedDeath = null)
 
     [GeneratedRegex(@"^: (\S{1,64}) has received (.{1,200}?)\.$")]
     private static partial Regex NamedReward();
+
+    // The wrapper is English in every client language and the name is translated. The shape is confirmed by several public tools:
+    // github.com/Blitzritze/poe2-armory (_app/tree_log.py) and github.com/26wv/poe2-core (docs/research/client-log.md).
+    [GeneratedRegex(@"^Successfully (un)?allocated passive skill id: ([^\s,]{1,100}), name: ?(.{0,200})$")]
+    private static partial Regex ClickedPassive();
+
+    PassiveClick? ParseClick(string line, DateTimeOffset at)
+    {
+        var end = line.IndexOf("] ", StringComparison.Ordinal);
+        if (end < 20 || !line.AsSpan(end + 2).StartsWith("Successfully ", StringComparison.Ordinal)
+            || ClickedPassive().Match(line[(end + 2)..].TrimEnd()) is not { Success: true } match)
+        {
+            return null;
+        }
+        var takenBack = match.Groups[1].Success;
+        _diagnostics.Seen(takenBack ? LogLineKind.PassiveTakenBack : LogLineKind.PassivePicked, at);
+        return new(takenBack, at, match.Groups[2].Value, match.Groups[3].Value);
+    }
 
     bool TryReadTime(string line, out DateTimeOffset at)
     {
@@ -206,6 +233,7 @@ public partial class LogReader(TimeZoneInfo zone, string? learnedDeath = null)
         public DateTimeOffset StartedAt { get; } = startedAt;
         public DateTimeOffset LastSeenAt { get; set; } = startedAt;
         public List<PlayEntry> Entries { get; } = [];
+        public List<PassiveClick> PassiveClicks { get; } = [];
         public string AreaCode { get; set; } = string.Empty;
     }
 }

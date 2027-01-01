@@ -11,7 +11,7 @@ interface TreeCanvasProps {
     matches: ReadonlySet<TreeNode>;
     selected?: TreeNode;
     onSelect: (node: TreeNode | undefined) => void;
-    ref: Ref<TreeHandle>;
+    ref?: Ref<TreeHandle>;
 }
 
 const stateNames = { free: 'Not taken', kept: 'Taken', added: 'Added', removed: 'Removed' };

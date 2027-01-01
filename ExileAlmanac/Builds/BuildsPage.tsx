@@ -15,6 +15,7 @@ import { PlayAround } from './PlayAround';
 import { PlayInGame } from './Playing/PlayInGame';
 import { SaveForm } from './SaveForm';
 import { VersionTimeline } from './VersionTimeline';
+import { LoggedTreeSection } from './TreeFromLog/LoggedTreeSection';
 import { WholeBuild } from './WholeBuild';
 
 const Version = ({ step, number }: { step: BuildStep; number: number }) => {
@@ -50,11 +51,12 @@ const History = ({ character }: { character: CharacterSummary }) => {
     return (
         <>
             <Section title='Save a version'><SaveForm character={character.id} /></Section>
-            <QueryView result={steps} empty={<div style={{ marginTop: '1.75rem' }}><Notice title={`No versions of ${character.id} yet`}>Paste a code above. Save a new one each time you change the build, and the almanac shows what differs and how you played on either side.</Notice><TreeSection character={character.id} /></div>}>
+            <QueryView result={steps} empty={<div style={{ marginTop: '1.75rem' }}><Notice title={`No versions of ${character.id} yet`}>Paste a code above. Save a new one each time you change the build, and the almanac shows what differs and how you played on either side.</Notice><TreeSection character={character.id} /><LoggedTreeSection character={character.id} /></div>}>
                 {all => (
                     <>
                         <Section title='Level and versions' note='Each numbered line is where a version began.'><VersionTimeline steps={all} curve={character.curve} until={character.lastSeenAt} /><PlayInGame character={character.id} /></Section>
                         <TreeSection character={character.id} />
+                        <LoggedTreeSection character={character.id} />
                         {all.map((step, index) => <Version key={String(step.id)} step={step} number={all.length - index} />)}
                     </>
                 )}

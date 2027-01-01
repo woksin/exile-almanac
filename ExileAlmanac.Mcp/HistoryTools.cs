@@ -21,6 +21,21 @@ sealed class HistoryTools(AlmanacQueries almanac)
         return CitedRows.Page(link, steps.OrderByDescending(step => step.Time("usedFrom")), limit, step => Version(step, link));
     }
 
+    [McpServerTool(Name = "passive_order", ReadOnly = true, Destructive = false, OpenWorld = false, UseStructuredContent = true)]
+    [Description("List the passives a character has by the clicks in the game log, in the order picked, latest first, with the level. The log does not say whether a click was confirmed; doubtfulClicks counts those that do not fit.")]
+    public async Task<JsonObject> PassiveOrder(
+        [Description("Character name from the characters tool.")] string character,
+        int limit = 20, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(character))
+            throw new McpException("Name a character from the characters tool.");
+        var tree = (await almanac.Rows(Query.TreeByLog, cancellationToken, ("character", character.Trim()))).FirstOrDefault();
+        var page = CitedRows.Page(almanac.Link("/builds"), (tree?["order"]).Objects().Reverse(), limit, click => click.Cite(almanac.Link($"/sessions/{click.Text("sessionId")}"), "name", "level", "at"));
+        page["clicks"] = tree?.Number("clicks") ?? 0;
+        page["doubtfulClicks"] = (tree?["doubts"]).Objects().Length;
+        return page;
+    }
+
     [McpServerTool(Name = "gear_history", ReadOnly = true, Destructive = false, OpenWorld = false, UseStructuredContent = true)]
     [Description("List what each character wore in which period, newest first, with levels, seconds played and deaths. It knows only the items the player recorded.")]
     public async Task<JsonObject> GearHistory(string? character = null, int limit = 10, CancellationToken cancellationToken = default)

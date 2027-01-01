@@ -6,7 +6,7 @@ Every event is something that happened, in the player's words. What a screen sho
 | --- | --- | --- |
 | Log file | `LogFileChosen`, `LogFileForgotten`, `DeathLineRecognised`, `DeathLineTakenBack` | Game log screen |
 | Character (its name) | `CharacterClaimed`, `CharacterReleased` | Game log and Character screens |
-| Play session (its start time) | `PlaySessionStarted`, `AreaEntered`, `CharacterLevelReached`, `CharacterSlain`, `DeathsReadFromRecognisedLine`, `RecognisedDeathsTakenBack`, `RewardReceived`, `PlaySessionEnded` | Reading the log |
+| Play session (its start time) | `PlaySessionStarted`, `AreaEntered`, `CharacterLevelReached`, `CharacterSlain`, `DeathsReadFromRecognisedLine`, `RecognisedDeathsTakenBack`, `RewardReceived`, `PassivePicked`, `PassiveTakenBack`, `PlaySessionEnded` | Reading the log |
 | Price source | `LeagueChosen` | Prices screen |
 | Price list (league and category) | `PricesMoved` | Price collector |
 | Price watch | `PriceWatchSet`, `PriceTargetReached`, `PriceWatchDropped` | Price screen; the target by a reactor, when prices move and when a watch is set |
@@ -49,6 +49,7 @@ Every event is something that happened, in the player's words. What a screen sho
 - **A price round is one event, once it is finished.** `PriceRoundFinished` holds each question with the prices it was asked at and the choice. Whether a choice was right, and by how much it was off, is worked out when reading. A round that is stopped leaves nothing.
 - **A map run is not an event.** The same area with the same seed is the same map, so portals are joined when reading. Only what the player adds, the yield and a note, is recorded.
 - **A plan's ticks are worked out from the log.** `PlanStepTicked` is only the player's own word; maps, levels and areas after the plan was made are read from `Timeline`. A plan covers play until it is closed, another is made, or 12 hours pass. Whether it fits is judged by play before it, so the answer does not change afterwards.
+- **`PassivePicked` and `PassiveTakenBack` are clicks, not certainties.** The log has the click but not whether it was confirmed, nor whose it was. The character comes from the session, and the tree, its order and what does not fit are worked out when reading. See [the passive tree](passive-tree.md).
 - **`BuildSaved` holds both the meaning and the code.** What changed between versions is worked out when reading, never recorded. The code is kept so it can go back into Path of Building, and its numbers are Path of Building's own. The in-game Build Planner download is also worked out when reading. It joins the saved versions with the log's levels, and reads gem IDs from the original code for versions saved without them.
 - **Boss tries are read from the log, wins are not.** The log names the arena and the deaths but never who won, so `BossDefeated` is only the player's word. `BossArenas` lists the arenas: those the game's area data (RePoE export) tags `pinnacle_boss`, and side areas whose code names a boss. Citadels are maps and stay on the Maps screen.
 - **A strategy ends when it is stopped or when another starts.** Maps count towards the one that was running when they were opened.

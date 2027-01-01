@@ -48,3 +48,19 @@ What it assumes:
 - How many points a level gives is not in the export. "Short" compares the plan with what the version had taken at its level.
 
 Stat lines are added up when they are equal but for their first number. Lines where that number is a condition, or that say more or less, are listed as they are. That choice is made from the words, so an odd line can be listed apart or added when it should not.
+
+## The tree from the game log
+
+The game writes a line for each click on the tree: `Successfully allocated passive skill id: ranged31, name: Careful Aim`, or `unallocated` when a passive is taken back. The wrapper is English in every client language and the name is translated. The shape is confirmed by public tools: [poe2-armory](https://github.com/Blitzritze/poe2-armory), [poe2-core](https://github.com/26wv/poe2-core) and Exiled-Exchange-2-Expedition-Nahar. The text id is looked up in `Builds/Data/passives.json`, which has the id of every passive drawn, so the tree file does not repeat them.
+
+A click is only a plan in the game until the player confirms it, and the log does not say whether that happened. It also leaves out the weapon set, the attribute chosen on an attribute passive, and the character. The character is the one the session was played with, as everywhere in the almanac.
+
+`Builds/TreeFromLog` replays the clicks from the start of the class. At each saved version it goes on from what the version has, because that is certain. What it makes of clicks that do not fit:
+
+- Picked again without being taken back: the first pick counts as cancelled and the later one stands. It can also be a pick for the other weapon set.
+- Taken back without being picked: left out. Older lines may be missing.
+- Not joined to the start: left out of the tree and listed, as some keystones and jewels do allow it. Loose passives a saved version has are left in peace.
+- Not in the version saved next: left out from there on and listed.
+- Ids that are not on the character's tree, as those of the atlas may be: left out and counted.
+
+It does not check the number of points against the level, because the almanac has no source for how many points a level gives. A cancelled plan that connects to the rest and was never picked again cannot be told apart until a version is saved.
