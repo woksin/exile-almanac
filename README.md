@@ -57,6 +57,8 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 
 | | |
 | --- | --- |
+| ![A copied ring pasted on the Maps page: the wish it meets and how it compares with what is worn](docs/screenshots/paste.png) | ![Modifiers: the tier of each line on a copied ring, the room left and what can still roll](docs/screenshots/modifiers.png) |
+| ![What your hours brought: item change per hour between stash counts](docs/screenshots/hours.png) | ![Builds: what a patch changed on your tree, before and after](docs/screenshots/patch-changes.png) |
 | ![Prices: what rose and fell since yesterday, and the price board](docs/screenshots/prices.png) | ![Maps: how long each map took, and where you died](docs/screenshots/maps.png) |
 | ![One item: its price day by day since the league started](docs/screenshots/price.png) | ![Weeks: each week summed up](docs/screenshots/weeks.png) |
 | ![Deaths: what led up to each one and what it cost](docs/screenshots/deaths.png) | ![Gear: a copied ring measured against the one that is worn](docs/screenshots/gear.png) |
@@ -64,7 +66,7 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 | ![Boss fights: every try in an arena, and how the latest compare with the first](docs/screenshots/bosses.png) | ![Waystones: copied waystones held against your own rules](docs/screenshots/waystones.png) |
 | ![Levelling guide: this character beside one you played before](docs/screenshots/levelling.png) | ![Chances: how likely something is over a number of tries](docs/screenshots/chances.png) |
 | ![Waystones: your own maps with a modifier against those without it](docs/screenshots/waystone-cost.png) | ![Then and now: two characters at the same number of hours in](docs/screenshots/then-and-now.png) |
-| ![Permanent rewards: what a character has taken and what is still open](docs/screenshots/rewards.png) | ![Wanted: a copied ring checked against a wish and the ring that is worn](docs/screenshots/wanted.png) |
+| ![Permanent rewards: what a character has taken and what is still open](docs/screenshots/rewards.png) | ![Wanted: the damage per second of a copied spear checked against a wish and the spear in use](docs/screenshots/wanted.png) |
 | ![Second screen: where you are, in large type](docs/screenshots/now.png) | ![Look back: recent play beside your own usual range](docs/screenshots/look-back.png) |
 | ![Builds: the passive tree read from clicks in the game log](docs/screenshots/logged-tree.png) | |
 

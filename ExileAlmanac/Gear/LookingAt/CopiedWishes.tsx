@@ -25,12 +25,11 @@ export const CopiedWishes = ({ text, market }: { text: string; market: ReturnTyp
             {matching.length > 0 && <div className='offers'>{matching.map(match => {
                 const id = String(match.id);
                 const wish = open.find(wish => String(wish.id) === id);
-                return <ul key={id} className='plain-list'>
-                    <Match match={match} />
-                    {wish && <li>{choosing === id ? <FoundForm wish={wish} paste={text} fixedCopy money={market.money}
+                return <ul key={id} className='plain-list'><Match match={match}>
+                    {wish && (choosing === id ? <FoundForm wish={wish} paste={text} fixedCopy money={market.money}
                         canConvert={unit => priceCanConvert(market.prices.data, unit)} onFound={() => setFound(match.name)} onDone={() => setChoosing('')} /> :
-                        <Button outlined label='Found a wish' aria-label={`Found a wish: ${match.name}`} onClick={() => setChoosing(id)} />}</li>}
-                </ul>;
+                        <Button outlined label='Found it' aria-label={`Found it: ${match.name}`} onClick={() => setChoosing(id)} />)}
+                </Match></ul>;
             })}</div>}
         </Section>
     );

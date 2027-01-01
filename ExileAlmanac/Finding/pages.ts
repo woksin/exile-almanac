@@ -10,6 +10,7 @@ const words: Record<string, string[]> = {
     '/sessions': ['history', 'play time', 'played'],
     '/characters': ['levels', 'class', 'my characters'],
     '/campaign': ['acts', 'story', 'splits'],
+    '/rewards': ['permanent', 'quest rewards', 'passive points', 'checklist'],
     '/plan': ['time', 'goals', 'tonight', 'to do'],
     '/levelling': ['next area', 'alt', 'area notes', 'leveling'],
     '/builds': ['path of building', 'pob', 'passive tree', 'skills'],
@@ -21,6 +22,7 @@ const words: Record<string, string[]> = {
     '/prices': ['currency', 'market', 'value', 'divine', 'exalt', 'watches'],
     '/exchange': ['currency exchange', 'trade', 'flip', 'volume'],
     '/worth': ['net worth', 'stash', 'wealth', 'count'],
+    '/hours': ['per hour', 'profit', 'income', 'earned', 'divines per hour'],
     '/sales': ['sold', 'selling', 'listings', 'offers'],
     '/guess': ['game', 'quiz', 'learn prices', 'worth more', 'practice'],
     '/goals': ['goal', 'savings', 'save for', 'target', 'afford', 'pace'],
@@ -29,6 +31,7 @@ const words: Record<string, string[]> = {
     '/wanted': ['wish', 'upgrade', 'wanted gear', 'item modifiers'],
     '/crafts': ['crafting', 'projects', 'craft planner', 'craft cost'],
     '/chances': ['odds', 'probability', 'luck', 'how many tries', 'calculator'],
+    '/modifiers': ['tiers', 'affixes', 'prefixes', 'suffixes', 'mods', 'rolls', 'item level', 'base'],
     '/searches': ['trade search', 'regex', 'stash search'],
     '/filter': ['loot filter', 'drops'],
     '/look-back': ['compare', 'usual', 'reflect', 'something to try', 'thoughts'],
@@ -55,11 +58,18 @@ const rankOf = (name: string, typed: string) => {
     return 2;
 };
 
+const nearest = (names: string[], typed: string) => Math.min(...names.map(name => rankOf(name, typed)));
+
+const itemWords = ['look at an item', 'item', 'paste', 'copied'];
+
+/** Whether what was typed asks for looking at a copied item. */
+export const asksForItem = (text: string) => text.trim().length > 2 && nearest(itemWords, text.trim().toLowerCase()) < 2;
+
 export const matchingPages = (text: string) => {
     const typed = text.trim().toLowerCase();
     if (!typed) return [];
     return pages
-        .map(page => ({ page, rank: Math.min(...[page.label, ...words[page.path] ?? []].map(name => rankOf(name, typed))) }))
+        .map(page => ({ page, rank: nearest([page.label, ...words[page.path] ?? []], typed) }))
         .filter(match => match.rank < 3)
         .sort((first, second) => first.rank - second.rank)
         .slice(0, 8)

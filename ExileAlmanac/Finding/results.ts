@@ -5,6 +5,9 @@ import type { FoundPage } from './pages';
 
 export interface Result { id: string; kind: string; name: string; detail: string; to: string }
 
+/** Opens the item dialog where the player is, so it leads to no page. */
+export const lookAtItem: Result = { id: 'look-at-item', kind: 'Action', name: 'Look at an item', detail: 'Paste a copied item', to: '' };
+
 export const fromPage = (page: FoundPage): Result => ({ id: `page-${page.path}`, kind: 'Page', name: page.label, detail: page.group, to: page.path });
 
 const area = (thing: FoundThing) => {

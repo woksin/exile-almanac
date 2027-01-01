@@ -6,8 +6,8 @@ import { useMarket } from '../Market/useMarket';
 import { plural } from '../Ui/format';
 import { looksLikeCopy } from './ItemPaste/itemPaste';
 import { MatchingThings } from './Matching/Matching';
-import { matchingPages, recentPages } from './pages';
-import { fromPage, fromThing, type Result } from './results';
+import { asksForItem, matchingPages, recentPages } from './pages';
+import { fromPage, fromThing, lookAtItem, type Result } from './results';
 
 // Every other key is left to the text field.
 const moves: Record<string, (at: number, count: number) => number> = {
@@ -21,7 +21,7 @@ const useResults = (text: string) => {
     const [things] = MatchingThings.use({ text: text.trim(), league });
     const typed = text.trim().length > 0;
     const results: Result[] = typed
-        ? [...matchingPages(text).map(fromPage), ...(Array.isArray(things.data) ? things.data : []).map(fromThing)]
+        ? [...asksForItem(text) ? [lookAtItem] : [], ...matchingPages(text).map(fromPage), ...(Array.isArray(things.data) ? things.data : []).map(fromThing)]
         : recentPages(pathname).map(fromPage);
     return { results, typed, searching: typed && things.isPerforming };
 };
@@ -51,6 +51,7 @@ export const FindDialog = ({ onClose, onItem }: { onClose: () => void; onItem: (
     useEffect(() => { list.current?.children[current]?.scrollIntoView({ block: 'nearest' }); }, [current]);
 
     const open = (result: Result) => {
+        if (result === lookAtItem) return onItem('');
         onClose();
         navigate(result.to);
     };
@@ -93,7 +94,7 @@ export const FindDialog = ({ onClose, onItem }: { onClose: () => void; onItem: (
                     ))}
                 </ul>
                 {typed && !searching && results.length === 0 && <p className='find-note'>Nothing found. Try fewer letters.</p>}
-                <Button outlined label='Look at an item' onClick={() => onItem('')} />
+                {!typed && <Button outlined label={lookAtItem.name} onClick={() => onItem('')} />}
                 <p className='sr-only' role='status'>{announcement(typed, searching, results.length)}</p>
             </div>
         </Dialog>

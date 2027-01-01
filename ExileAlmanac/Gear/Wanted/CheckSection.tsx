@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Guid } from '@cratis/fundamentals';
 import { Button } from '@cratis/components/Common';
@@ -28,7 +28,7 @@ const found = (line: ModifierMatch) => {
     return line.modifier.minimum != null && line.value == null ? `${line.line}, no number to check` : line.line;
 };
 
-export const Match = ({ match, href }: { match: WishMatch; href?: string }) => (
+export const Match = ({ match, href, children }: { match: WishMatch; href?: string; children?: ReactNode }) => (
     <li className='offer'>
         <h3 className={match.meets ? 'good' : match.unidentified ? 'quiet' : 'bad'}>{verdict(match)}</h3>
         <p>{href ? <a href={href}>{match.name}</a> : match.name}{match.character && ` for ${match.character}`}</p>
@@ -46,6 +46,7 @@ export const Match = ({ match, href }: { match: WishMatch; href?: string }) => (
                 </tr>
             ))}</tbody>
         </table></div>}
+        {children}
     </li>
 );
 

@@ -21,7 +21,7 @@ public sealed partial class DemoFiller
                 [new("to Cold Resistance", 35, true), new("to Chaos Resistance", 20, true), new("to maximum Life", 65, false)], 3, "So the other ring can stay.")),
             (WantedHelmet, new("More shield on the helmet", "Helmets", InventedLog.Second,
                 [new("to maximum Energy Shield", 110, true), new("to Lightning Resistance", 25, false)], null, "Keep a little more shield for bosses.")),
-            (WantedSpear, new("A colder spear", "Spears", InventedLog.Second,
+            (WantedSpear, new("An elemental spear", "Spears", InventedLog.Second,
                 [new("increased Attack Speed", 10, false)], 6, "Frost Point is close, but not enough to buy for.", new(DamageKind.Elemental, 80))),
             (WantedBoots, new("Faster boots", "Boots", InventedLog.Second,
                 [new("increased Movement Speed", 30, true), new("to Lightning Resistance", 30, false)], 2, "For the long maps."))
