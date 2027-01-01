@@ -70,6 +70,7 @@ static class PatchCatalog
 
     internal static PassiveChange[] Ordered(IEnumerable<PassiveChange> changes) =>
         [.. changes.OrderByDescending(change => change.IsGone).ThenByDescending(change => change.ConnectionsRemoved.Length > 0)
+            .ThenByDescending(change => !change.StatsBefore.SequenceEqual(change.StatsAfter))
             .ThenBy(change => change.NameAfter.Length > 0 ? change.NameAfter : change.NameBefore, StringComparer.OrdinalIgnoreCase)
             .ThenBy(change => change.Number)];
 
