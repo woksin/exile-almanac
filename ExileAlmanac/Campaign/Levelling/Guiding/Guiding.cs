@@ -1,5 +1,5 @@
 using ExileAlmanac.Atlas.Bests;
-using ExileAlmanac.Campaign.Listing;
+using ExileAlmanac.Campaign.Rewards.Checking;
 using ExileAlmanac.Campaign.Splits;
 using ExileAlmanac.Journal.Sessions;
 
@@ -34,19 +34,21 @@ public record Arrival(int Seconds, int Level);
 /// <param name="Seconds">Time it spent there, all visits together.</param>
 /// <param name="Visits">How many times it went in.</param>
 /// <param name="Deaths">Its deaths there.</param>
-/// <param name="Untaken">Permanent rewards it took there that the current character has not.</param>
+/// <param name="OpenRewards">Permanent rewards still open for the current character.</param>
 /// <param name="Progress">How far the current character is with it.</param>
 /// <param name="ReachedNow">When the current character first came there, if it has.</param>
-public record GuideArea(string Code, string Name, int Act, Arrival Reached, int Seconds, int Visits, int Deaths, string[] Untaken, AreaProgress Progress, Arrival? ReachedNow);
+public record GuideArea(string Code, string Name, int Act, Arrival Reached, int Seconds, int Visits, int Deaths, GuideReward[] OpenRewards, AreaProgress Progress, Arrival? ReachedNow);
 
 /// <summary>The way one earlier character went.</summary>
 /// <param name="Character">The earlier character.</param>
 /// <param name="ReachedMaps">Whether it got to maps.</param>
 /// <param name="Areas">The areas in the order it first entered them.</param>
 /// <param name="NextCode">The area to go to next, or empty when that way has nothing more.</param>
-/// <param name="UntakenElsewhere">Untaken rewards it got outside those areas, such as in a town.</param>
 /// <param name="OnlyNow">Areas the current character entered and the earlier one never did.</param>
-public record GuideRoute(string Character, bool ReachedMaps, GuideArea[] Areas, string NextCode, CampaignReward[] UntakenElsewhere, string[] OnlyNow);
+public record GuideRoute(string Character, bool ReachedMaps, GuideArea[] Areas, string NextCode, string[] OnlyNow);
+
+/// <summary>A checklist reward to look for while levelling.</summary>
+public record GuideReward(string Id, string AreaName, string Text);
 
 /// <summary>The character played last, against each earlier one.</summary>
 /// <param name="Id">The character.</param>
@@ -54,16 +56,18 @@ public record GuideRoute(string Character, bool ReachedMaps, GuideArea[] Areas, 
 /// <param name="AreaCode">The campaign area it was last seen in, towns aside.</param>
 /// <param name="AreaName">Its name.</param>
 /// <param name="Routes">The ways of earlier characters: the one to compare with by default first, then the newest first.</param>
+/// <param name="NearbyRewards">Open rewards in the current area and the next act.</param>
 [ReadModel]
-public record LevellingGuide(string Id, bool ReachedMaps, string AreaCode, string AreaName, GuideRoute[] Routes)
+public record LevellingGuide(string Id, bool ReachedMaps, string AreaCode, string AreaName, GuideRoute[] Routes, GuideReward[] NearbyRewards)
 {
     /// <summary>The guide for the character played last; empty until one has played the campaign.</summary>
     /// <param name="models">The read models.</param>
     /// <returns>At most one, again after every change.</returns>
     public static ISubject<IEnumerable<LevellingGuide>> CurrentGuide(IReadModels models) =>
-        Timeline.Observe(models).CombineLatest(models.Observe<TimeMark>(), Build).AsLiveQuery();
+        RewardPlay.Observe(models).CombineLatest(models.Observe<TimeMark>(),
+            (play, marks) => Build(play.Visits, marks, play.Checklists)).AsLiveQuery();
 
-    internal static IEnumerable<LevellingGuide> Build(Visit[] visits, IEnumerable<TimeMark> marks)
+    internal static IEnumerable<LevellingGuide> Build(Visit[] visits, IEnumerable<TimeMark> marks, RewardChecklist[]? checklists = null)
     {
         var campaigns = CharacterCampaign.Build(visits, marks);
         var own = campaigns.Select(campaign => campaign.Character).ToHashSet();
@@ -74,16 +78,18 @@ public record LevellingGuide(string Id, bool ReachedMaps, string AreaCode, strin
         var current = campaigns.Single(campaign => campaign.Character == played);
         CharacterCampaign[] earlier = [.. campaigns.TakeWhile(campaign => campaign != current)];
         var best = CharacterCampaign.Best(earlier);
-        var rewards = CampaignRun.Build(visits).ToDictionary(run => run.Id, run => run.Rewards);
+        RewardRow[] open = [.. (checklists?.FirstOrDefault(checklist => checklist.Id == played)?.Rows ?? []).Where(row => row.State != RewardState.Taken)];
+        var here = visits.Last(visit => visit.Character == played).Area;
         return
         [
             new(
                 current.Character, current.ReachedMaps, current.LastArea.Code, current.LastArea.Name,
-                [.. earlier.Reverse().OrderByDescending(campaign => campaign == best).Select(campaign => Follow(campaign, current, Untaken(rewards[campaign.Character], rewards[played])))])
+                [.. earlier.Reverse().OrderByDescending(campaign => campaign == best).Select(campaign => Follow(campaign, current, open))],
+                [.. open.Where(row => row.AreaCode == here.Code || row.Act == (here.Act > 0 ? here.Act : current.LastArea.Act) + 1).Select(ToGuideReward)])
         ];
     }
 
-    static GuideRoute Follow(CharacterCampaign earlier, CharacterCampaign current, CampaignReward[] untaken)
+    static GuideRoute Follow(CharacterCampaign earlier, CharacterCampaign current, RewardRow[] open)
     {
         var entered = current.Areas.ToDictionary(area => area.Area.Code);
         var furthest = Array.FindLastIndex(earlier.Areas, area => entered.ContainsKey(area.Area.Code));
@@ -97,11 +103,10 @@ public record LevellingGuide(string Id, bool ReachedMaps, string AreaCode, strin
                     : !current.ReachedMaps && area.Area == current.LastArea ? AreaProgress.Here : AreaProgress.Entered;
                 return new GuideArea(
                     area.Area.Code, area.Area.Name, area.Area.Act, new(area.ReachedSeconds, area.LevelThen), area.Seconds, area.Visits, area.Deaths,
-                    [.. untaken.Where(reward => reward.AreaCode == area.Area.Code).Select(reward => reward.Text)],
+                    [.. open.Where(reward => reward.AreaCode == area.Area.Code).Select(ToGuideReward)],
                     progress, now is null ? null : new(now.ReachedSeconds, now.LevelThen));
             })],
             Next(earlier, current, entered),
-            [.. untaken.Where(reward => !onWay.Contains(reward.AreaCode))],
             [.. current.Areas.Where(area => !onWay.Contains(area.Area.Code)).Select(area => area.Area.Name)]);
     }
 
@@ -118,18 +123,5 @@ public record LevellingGuide(string Id, bool ReachedMaps, string AreaCode, strin
         return earlier.Areas.Skip(last + 1).FirstOrDefault(area => !entered.ContainsKey(area.Area.Code))?.Area.Code ?? string.Empty;
     }
 
-    // The same reward can be given twice in one area, so each one taken makes up for one only.
-    static CampaignReward[] Untaken(CampaignReward[] theirs, CampaignReward[] own)
-    {
-        var taken = own.CountBy(reward => (reward.AreaCode, reward.Text)).ToDictionary();
-        return [.. theirs.Where(reward =>
-        {
-            var key = (reward.AreaCode, reward.Text);
-            if (taken.GetValueOrDefault(key) == 0)
-                return true;
-
-            taken[key]--;
-            return false;
-        })];
-    }
+    static GuideReward ToGuideReward(RewardRow row) => new(row.Id, row.AreaName, row.Gives ?? row.How);
 }

@@ -23,6 +23,4 @@ public class when_the_character_goes_another_way : given.two_characters
     [Fact] void should_tell_skipped_areas_from_those_ahead() => _route.Areas.Select(area => area.Progress).ShouldEqual([AreaProgress.Here, AreaProgress.Skipped, AreaProgress.Entered, AreaProgress.Ahead]);
     [Fact] void should_say_when_the_current_one_came_there() => _route.Areas.Select(area => area.ReachedNow).ShouldEqual([new(0, 1), null, new(15 * 60, 2), null]);
     [Fact] void should_name_areas_only_the_current_one_entered() => _route.OnlyNow.ShouldEqual(["Cave"]);
-    [Fact] void should_count_a_reward_given_twice_once_for_each_time_it_was_taken() => _route.Areas.Select(area => area.Untaken.Length).ShouldEqual([0, 0, 1, 1]);
-    [Fact] void should_not_lose_a_reward_taken_in_town() => _route.UntakenElsewhere.Select(reward => reward.Text).ShouldEqual(["Charm"]);
 }

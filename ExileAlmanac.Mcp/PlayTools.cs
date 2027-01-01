@@ -6,6 +6,19 @@ namespace ExileAlmanac.Mcp;
 
 sealed class PlayTools(AlmanacQueries almanac)
 {
+    [McpServerTool(Name = "permanent_rewards", ReadOnly = true, Destructive = false, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Read a character's campaign reward checklist and totals. Rows distinguish taken, visited and not visited. A log match marked guessed is not a confirmed reward. Defaults to the last played character.")]
+    public async Task<JsonObject> PermanentRewards(string? character = null, int limit = CitedRows.DefaultLimit, CancellationToken cancellationToken = default)
+    {
+        var list = (await almanac.Rows(Query.Rewards, cancellationToken)).FirstOrDefault(row => row.Matches("id", character));
+        var link = almanac.Link("/rewards");
+        var page = CitedRows.Page(link, list?["rows"].Objects() ?? [], limit, row => row.Cite(link,
+            "id", "act", "areaName", "how", "gives", "choices", "state", "choice", "ticked", "guessed", "sessionId"));
+        page["character"] = list?["id"]?.DeepClone();
+        page["totals"] = list?["totals"]?.DeepClone();
+        return page;
+    }
+
     [McpServerTool(Name = "recent_sessions", ReadOnly = true, Destructive = false, OpenWorld = false, UseStructuredContent = true)]
     [Description("List the latest sessions with time per type of area (seconds), maps, deaths and levels. The log cannot say which league was played, and who was playing is inferred.")]
     public async Task<JsonObject> RecentSessions(int limit = CitedRows.DefaultLimit, CancellationToken cancellationToken = default)

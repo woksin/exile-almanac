@@ -37,7 +37,7 @@ const Stop = ({ area, current, next, longest, note }: { area: GuideArea; current
                 <p className='stop-facts'>{stay(area)}{area.deaths > 0 && <>, <span className='bad'>{plural(area.deaths, 'death')}</span></>}</p>
                 <div className='stop-time' aria-hidden='true'><span style={{ width: `${Math.max(0.5, (area.seconds / longest) * 100)}%` }} /></div>
                 {area.reachedNow && <p className='stop-now'>{current} came here {formatArrival(area.reachedNow.seconds, area.reached.seconds)}{area.reachedNow.level > 0 && `, at level ${area.reachedNow.level}`}</p>}
-                {area.untaken.length > 0 && <ul className='takings' aria-label={`Rewards ${current} has not taken here`}>{area.untaken.map((reward, index) => <li key={`${reward}-${index}`}>{reward}</li>)}</ul>}
+                {area.openRewards.length > 0 && <ul className='takings' aria-label='Open rewards here'>{area.openRewards.map(reward => <li key={reward.id}>{reward.text}</li>)}</ul>}
                 <AreaNoteEditor code={area.code} name={area.name} text={note} />
             </div>
         </li>
@@ -60,7 +60,7 @@ export const Road = ({ route, current, notes }: { route: GuideRoute; current: st
     const anyOpen = legs.some(isOpen);
     return (
         <div className='road'>{legs.map((leg, index) => {
-            const untaken = leg.reduce((sum, area) => sum + area.untaken.length, 0);
+            const openRewards = leg.reduce((sum, area) => sum + area.openRewards.length, 0);
             const entered = leg.filter(area => area.reachedNow).length;
             return (
                 <details key={`${route.character}-${leg[0].code}`} open={isOpen(leg) || (!anyOpen && index === 0)}>
@@ -68,7 +68,7 @@ export const Road = ({ route, current, notes }: { route: GuideRoute; current: st
                         <span className='leg-name'>Act {leg[0].act}</span>
                         <span>from {formatClock(leg[0].reached.seconds)}{leg[0].reached.level > 0 && `, level ${leg[0].reached.level}`}</span>
                         <span>{current} has entered {entered} of {plural(leg.length, 'area')}</span>
-                        {untaken > 0 && <span className='leg-takings'>{plural(untaken, 'reward')} not taken</span>}
+                        {openRewards > 0 && <span className='leg-takings'>{plural(openRewards, 'open reward')}</span>}
                     </summary>
                     <ol>{leg.map(area => <Stop key={area.code} area={area} current={current} next={area.code === route.nextCode} longest={longest} note={notes.get(area.code)} />)}</ol>
                 </details>

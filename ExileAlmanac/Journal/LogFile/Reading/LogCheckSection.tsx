@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { Button } from '@cratis/components/Common';
+import { Link } from 'react-router-dom';
 import { formatDateTime, formatWhole } from '../../../Ui/format';
 import { Section } from '../../../Ui/Page';
 import type { LogCheck, LogFinding } from './LogCheck';
@@ -91,7 +92,7 @@ const FileCheck = ({ check, title }: { check: LogCheck; title: string }) => (
 );
 
 export const LogCheckSection = ({ followed, imported, loading, failed }: { followed?: LogCheck; imported?: LogCheck; loading: boolean; failed: boolean }) => (
-    <Section title='Is my log being read right?' note='Every line the almanac knows is counted, also for characters you did not pick. Rewards are read in English only.'>
+    <Section title='Is my log being read right?' note={<>Every line the almanac knows is counted, also for characters you did not pick. Since patch 1.0 the game only logs passive points. Tick the rest on <Link to='/rewards'>Permanent rewards</Link>.</>}>
         {failed && <p role='alert'>The log check could not be loaded. Try reloading this page.</p>}
         {loading && !followed && !imported && <p className='quiet' role='status'>Loading the log check…</p>}
         {!failed && !loading && !followed && !imported && <p className='quiet'>Follow your Client.txt or upload a copy above to check it.</p>}

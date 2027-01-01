@@ -17,6 +17,7 @@ Every event is something that happened, in the player's words. What a screen sho
 | Map run (area and seed) | `RunNoted` | Maps screen |
 | Timed run (a map run, or a character and a campaign area) | `RunTimeCounted`, `RunTimeLeftOut` | Maps and Campaign screens |
 | Area (its code) | `AreaNoted`, `AreaNoteRemoved` | Levelling guide |
+| Character (its claimed name) | `CampaignRewardTaken`, `CampaignRewardTakenBack` | Permanent rewards checklist |
 | Death (character and time) | `DeathExplained` | Deaths screen |
 | Boss try (arena and seed) | `BossDefeated`, `BossDefeatRecordedByMistake` | Boss fights screen |
 | Strategy | `StrategyStarted`, `StrategyEnded` | Maps screen |
@@ -74,3 +75,9 @@ Every event is something that happened, in the player's words. What a screen sho
 - **Looking back records only the player's words.** What stands out is worked out again each time from `Timeline`, map runs and the death patterns, so it is not an event. One rule serves every number: outside the middle 80 percent of earlier stretches of three days with play. A try keeps its start and its number's name, never a result, because later play and corrections change both sides.
 - **A goal keeps only what the player decided.** `SavingStarted` holds the price and the counted worth of that moment, so later changes can be split into items earned, the target's price and the prices of what is held. Having enough is worked out, not recorded: a price move can undo it. A different target is a new goal, which keeps the split honest. The pace is a range over stretches between counts with at least an hour of play, the middle half of the latest ten, and needs three. The log never names a league, so all play counts.
 - **A league start is not an event.** `LeagueStarts` reads it from the prices: a league that had no trade for the first three days or more of the month the almanac looked back over, and has later, started in between. An older league gets no start. The game log lines the almanac reads carry no version, so a game update is not marked on its own.
+
+## Campaign rewards
+
+The checklist catalog uses [Path of Exile 2 quest data](https://poe2db.tw/us/Quest), read 2027-01-01. The game log still supplies `RewardReceived`; since patch 1.0 it only reports passive point grants. Matching a grant to a catalog reward is a guess based on where the character has been, not a new event. A visit alone never means the reward was taken.
+
+The player's own ticks and undos are separate events on the claimed character's stream. They take precedence over log matches and are included in exports and restores. Undoing a tick reveals any match still in the log.

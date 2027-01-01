@@ -8,6 +8,7 @@ using ExileAlmanac.Atlas.Drops.Listing;
 using ExileAlmanac.Atlas.Waystones.Opened;
 using ExileAlmanac.Atlas.Runs.Noting;
 using ExileAlmanac.Campaign.Levelling.Noting;
+using ExileAlmanac.Campaign.Rewards.Taking;
 using ExileAlmanac.Demo.Showing;
 using ExileAlmanac.Gear.Keeping;
 using ExileAlmanac.Gear.PuttingOn;
@@ -58,7 +59,7 @@ public sealed partial class DemoFiller(
         {
             // Take the moment from the path, which holds whole seconds, so the log comes out the same when it is written again.
             path = InventedLogFile.PathFor(clock.GetLocalNow().DateTime);
-            await InventedLogFile.Keep(InventedLogFile.MomentOf(path)!.Value, cancellationToken);
+            await InventedLogFile.Keep(path, InventedLogFile.MomentOf(path)!.Value, cancellationToken);
             await Tell(new ClaimCharacter(InventedLog.First), cancellationToken);
             await Tell(new ClaimCharacter(InventedLog.Second), cancellationToken);
             await Tell(new ChooseLogFile(path), cancellationToken);
@@ -67,28 +68,28 @@ public sealed partial class DemoFiller(
         // Somebody who told the almanac to stop following the log has seen the demo, so leave it as it is.
         if (InventedLogFile.MomentOf(path) is not { } moment)
             return;
-        await InventedLogFile.Keep(moment, cancellationToken);
+        await InventedLogFile.Keep(path, moment, cancellationToken);
 
         if (!(await All<SessionPlan>()).Any(plan => plan.Id.Value == Plan))
             await WriteDownPlay(path, moment, cancellationToken);
         if (!(await All<SealedCapsule>()).Any(capsule => capsule.Id.Value == Capsule))
-            await WriteDownMore(Entries(moment), cancellationToken);
+            await WriteDownMore(Entries(path, moment), cancellationToken);
         if (!(await All<OpenedWaystone>()).Any(waystone => waystone.Id.Value == LastWaystone))
-            await OpenWaystones(Entries(moment), cancellationToken);
+            await OpenWaystones(Entries(path, moment), cancellationToken);
         progress.Reach(DemoStep.WaitingForPrices);
         if (!(await All<Sale>()).Any(sale => sale.Id.Value == LastSale))
             await Trade(cancellationToken);
         if (!(await All<Drop>()).Any(drop => drop.Id.Value == LastDrop))
         {
             var (league, prices) = await Prices(cancellationToken);
-            await TradeMore(league, prices, Entries(moment), cancellationToken);
+            await TradeMore(league, prices, Entries(path, moment), cancellationToken);
         }
     }
 
-    static PlayEntry[] Entries(DateTime moment)
+    static PlayEntry[] Entries(string path, DateTime moment)
     {
         var reader = new LogReader(TimeZoneInfo.Local);
-        foreach (var line in InventedLog.Write(moment))
+        foreach (var line in InventedLog.Write(moment, rewardPairs: InventedLogFile.HasRewardPairs(path)))
             reader.Read(line);
         return [.. reader.Sessions.SelectMany(session => session.Entries)];
     }
@@ -137,13 +138,18 @@ public sealed partial class DemoFiller(
         await library.Status.FirstAsync(status => status.State == LogState.Following && status.Path == path).ToTask(cancellationToken);
         await Until<ClaimedCharacter>(claims => claims.Count(claim => !claim.Released) >= 2, cancellationToken);
 
-        var entries = Entries(moment);
+        var entries = Entries(path, moment);
 
         await ExplainDeaths(entries, cancellationToken);
         await NoteRuns(entries, cancellationToken);
         await NoteBossWins(entries, cancellationToken);
         await Tell(new NoteArea("G1_4", "Took me far too long. Follow the road next time."), cancellationToken);
         await WearGear(cancellationToken);
+        if (InventedLogFile.HasRewardPairs(path))
+        {
+            await Tell(new TakeCampaignReward(InventedLog.Second, "beira", null), cancellationToken);
+            await Tell(new TakeCampaignReward(InventedLog.Second, "tasalio", "+5% to Cold Resistance"), cancellationToken);
+        }
 
         var level = entries.Last(entry => entry.Kind == PlayEntryKind.Level && entry.Subject == InventedLog.Second).Number;
         await Tell(

@@ -29,6 +29,9 @@ public record Visit(
     public TimeSpan Duration => LeftAt - EnteredAt;
 }
 
+/// <summary>One reward notice in the log, with the area and character it can be placed with.</summary>
+internal record RewardNotice(PlaySessionId SessionId, int VisitIndex, string AreaCode, string Character, string Text, DateTimeOffset At);
+
 /// <summary>
 /// Turns recorded sessions into visits. The log never says who is being played when an area loads, so the character is
 /// the one the session last named; before the first mention it is the one named next, and in a session that names nobody
@@ -41,13 +44,16 @@ public static class Timeline
     /// <param name="claims">The claimed names.</param>
     /// <returns>The visits.</returns>
     public static Visit[] Build(IEnumerable<PlaySession> sessions, IEnumerable<ClaimedCharacter> claims)
+        => Build(sessions, claims, null);
+
+    internal static Visit[] Build(IEnumerable<PlaySession> sessions, IEnumerable<ClaimedCharacter> claims, List<RewardNotice>? rewards)
     {
         var own = claims.Where(claim => !claim.Released).Select(claim => claim.Id.Value).ToHashSet(StringComparer.Ordinal);
         var levels = new Dictionary<string, int>(StringComparer.Ordinal);
         var visits = new List<Visit>();
         var previous = string.Empty;
         foreach (var session in sessions.OrderBy(session => session.StartedAt))
-            previous = AddSession(session, own, levels, visits, previous);
+            previous = AddSession(session, own, levels, visits, previous, rewards);
         return [.. visits];
     }
 
@@ -57,12 +63,14 @@ public static class Timeline
     public static IObservable<Visit[]> Observe(IReadModels models) =>
         models.Observe<PlaySession>().CombineLatest(models.Observe<ClaimedCharacter>(), Build);
 
-    static string AddSession(PlaySession session, HashSet<string> own, Dictionary<string, int> levels, List<Visit> visits, string previous)
+    static string AddSession(PlaySession session, HashSet<string> own, Dictionary<string, int> levels, List<Visit> visits, string previous, List<RewardNotice>? rewards)
     {
         // Entries about names that are not (or no longer) claimed say nothing about the player.
         var entries = session.Entries.Where(entry => entry.Kind == PlayEntryKind.Area || entry.Subject.Length == 0 || own.Contains(entry.Subject)).ToArray();
         var named = entries.FirstOrDefault(entry => entry.Kind != PlayEntryKind.Area && entry.Subject.Length > 0)?.Subject;
         var character = named ?? previous;
+        if (rewards is not null)
+            ReadRewards(entries.TakeWhile(entry => entry.Kind != PlayEntryKind.Area), rewards, session.Id, -1, string.Empty, character);
         for (var index = 0; index < entries.Length; index++)
         {
             if (entries[index].Kind != PlayEntryKind.Area)
@@ -79,6 +87,8 @@ public static class Timeline
             if (gained.Length > 0)
                 levels[character] = gained[^1].Level;
 
+            if (rewards is not null)
+                ReadRewards(here, rewards, session.Id, visits.Count, entries[index].Subject, character);
             visits.Add(new(
                 session.Id, AreaCatalog.Find(entries[index].Subject), entries[index].Number, entries[index].Instance,
                 entries[index].At, end < entries.Length ? entries[end].At : session.LastSeenAt,
@@ -88,5 +98,11 @@ public static class Timeline
                 [.. here.Where(entry => entry.Kind == PlayEntryKind.Reward).Select(entry => entry.Detail)]));
         }
         return character;
+    }
+
+    static void ReadRewards(IEnumerable<PlayEntry> entries, List<RewardNotice> rewards, PlaySessionId session, int visitIndex, string area, string character)
+    {
+        foreach (var entry in entries.Where(entry => entry.Kind == PlayEntryKind.Reward))
+            rewards.Add(new(session, visitIndex, area, entry.Subject.Length > 0 ? entry.Subject : character, entry.Detail, entry.At));
     }
 }
