@@ -1,6 +1,8 @@
+import type { PatchResults } from '../../Builds/PatchChanges/PatchChanges';
 import type { FoundThing } from '../../Finding/Matching/Matching';
 import type { KeptItem } from '../../Gear/Notebook/Notebook';
-import { lookAround, sayNotCaptured } from './asides';
+import type { RollableModifier } from '../../Workbench/Modifiers/RollableModifier';
+import { onlySamples, sayNotCaptured } from './asides';
 
 // What demo/web/capture.mjs wrote: the answers of every query, by its arguments. '*' is the answer about something unknown.
 type Answers = Record<string, unknown>;
@@ -40,6 +42,9 @@ const answersOf = async (route: string, key: string): Promise<Answers> => {
 const words = (text: string | null) => (text ?? '').toLowerCase().split(/\s+/).filter(word => word !== '');
 const hasAll = (text: string, sought: string[]) => sought.every(word => text.toLowerCase().includes(word));
 
+/** What the almanac answered when it was asked to read this copied item, or undefined when it never was. */
+export const answerToCopy = async (route: string, text: string) => (await answersOf(route, text))[text];
+
 const mostPerKind = 6;
 const captureDay = 86400;
 
@@ -71,9 +76,17 @@ const lookBack = 'recap/looking-back/comparing/recent-against-usual';
 const priceRound = 'market/guessing/drawing/draw-price-round';
 const capturedRounds = 6;
 
+/** Searches in an answer that was captured whole. */
+const searches: Record<string, (data: unknown, sought: string[]) => unknown> = {
+    'workbench/modifiers/modifier-families': (data, sought) => (data as RollableModifier[]).filter(modifier => hasAll(modifier.words, sought)),
+    'builds/patch-changes/changes-in-patch': (data, sought) => (data as PatchResults[]).map(patch => ({
+        ...patch, changes: patch.changes.filter(change => hasAll(Object.values(change).flat().join(' '), sought))
+    }))
+};
+
 /** Questions the server would have worked out, in the shape its page shows a problem in. */
 const calculations: Record<string, { data: unknown; failed: boolean }> = {
-    'gear/trying/try-item': { data: { stats: [], problem: lookAround }, failed: false },
+    'gear/trying/try-item': { data: { stats: [], problem: onlySamples }, failed: false },
     // Without an answer these pages say themselves that no estimate can be made.
     'journal/plans/foreseeing/preview-of-plan': { data: [], failed: true },
     'workbench/crafts/costs/cost-of-steps': { data: {}, failed: true }
@@ -86,10 +99,14 @@ export const answerTo = async (route: string, parameters: URLSearchParams): Prom
     if (route === lookBack) await closestDay(route, asked);
     if (route === priceRound) asked.set('seed', String(Number(asked.get('seed')) % capturedRounds));
 
+    const sought = route in searches ? words(asked.get('search')) : [];
+    if (sought.length) asked.delete('search');
+
     const key = keyOf(asked);
     const answers = await answersOf(route, key);
     if (key in answers) {
         const data = answers[key];
+        if (sought.length) return { data: searches[route](data, sought), failed: false };
         // The page waits for the round with the number it asked for.
         return { data: route === priceRound ? { ...data as object, seed: Number(parameters.get('seed')) } : data, failed: false };
     }

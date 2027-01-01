@@ -1,6 +1,8 @@
 import { useSyncExternalStore } from 'react';
 
 export const lookAround = 'This is only a look around. Run the almanac to keep something.';
+/** Said where the almanac would have read an item the player pasted. */
+export const onlySamples = 'This demo can only look at the items it came with. Run the almanac to paste your own.';
 const notCaptured = 'This demo holds only a part of the play, and what you asked for is not in it. The page may look empty.';
 
 // Said about one page, and gone when another page is opened.

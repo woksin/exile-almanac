@@ -2,14 +2,15 @@
 //
 //   node demo/web/capture.mjs [http://localhost:5090]
 //
-// It reads a RUNNING demo almanac (Almanac__Demo=true, finished writing) with GET requests only, and replaces
-// demo/web/public/data and demo/web/captured.json. What a page asks is kept under its route and its arguments,
+// It reads a RUNNING demo almanac (Almanac__Demo=true, finished writing) with GET requests and the commands that only
+// read a copied item, and replaces demo/web/public/data and demo/web/captured.json. What a page asks is kept under its route and its arguments,
 // for the arguments the pages link to. Read by ExileAlmanac/Demo/InBrowser/captured.ts.
 //
 // Left out to stay small: decimals after six digits, every second hour of a price's last day, who paid what for all
 // but the most traded items, and all but the largest payments for those.
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { homedir, hostname, userInfo } from 'node:os';
+import { samples } from '../../ExileAlmanac/Demo/InBrowser/samples.ts';
 
 const server = process.argv[2] ?? 'http://localhost:5090';
 const folder = new URL('./public/data/', import.meta.url);
@@ -52,6 +53,14 @@ const capture = async (route, args = {}) => keep(route, keyOf(parametersOf(args)
 
 /** What the almanac says about something it does not know: the page's own empty state. */
 const captureUnknown = async (route, args) => keep(route, '*', await ask(route, args));
+
+/** Asks a command that only reads a copied item. Kept by the item's text. */
+const captureCopy = async (route, text, args = {}) => {
+    const response = await fetch(`${server}/api/${route}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text, ...args }) });
+    const result = await response.json();
+    if (!response.ok || !result.isSuccess) throw new Error(`${route} answered ${response.status}: ${JSON.stringify(result).slice(0, 300)}`);
+    return keep(route, text, result.response ?? null);
+};
 
 const each = async (values, work) => {
     const waiting = [...values];
@@ -150,8 +159,45 @@ await captureUnknown(wishFromItem, { itemId: noId });
 await each(items, ({ id }) => capture(wishFromItem, { itemId: id }));
 await capture('gear/wanted/listing/wishes');
 await capture('gear/wanted/listing/wishes', { openOnly: true });
+
+const copies = new Map([...items.map(({ text }) => text), ...samples.map(({ text }) => text)].map(text => [text, undefined]));
+await each(copies.keys(), async text => copies.set(text, await captureCopy('gear/looking-at', text, { readNotebook: true })));
+const pool = 'workbench/modifiers/modifier-families';
+/** The same questions as ModifierPoolView asks about what an item has room for. */
+const capturePool = async ({ base, itemLevel, slots, possibleGroups, prefixGroupsToExclude, suffixGroupsToExclude }) => {
+    if (!base || !slots) return;
+    for (const [side, room, present] of [['prefix', slots.mostPrefixes, prefixGroupsToExclude], ['suffix', slots.mostSuffixes, suffixGroupsToExclude]]) {
+        if (room > 0) await capture(pool, { baseId: base.id, itemLevel, side, present: present.join('|'), possible: possibleGroups.join('|'), search: '' });
+    }
+};
+await each(copies, async ([text, { slots }]) => {
+    if (text.startsWith('Item Class: Waystones')) await captureCopy('atlas/waystones/checking', text);
+    if (!slots.length) return;
+    await captureCopy('gear/wanted/checking', text);
+    await capturePool(await captureCopy('workbench/modifiers', text));
+    for (const character of characters) for (const slot of slots) await capture('gear/trying/try-item', { character, slot, text });
+});
+await captureUnknown('workbench/modifiers/modifiers-from-item', { itemId: noId });
+await each(items, ({ id }) => capture('workbench/modifiers/modifiers-from-item', { itemId: id }));
+
 await captureUnknown('builds/tree-from-log/tree-by-log', { character: nobody });
 await each(characters, character => capture('builds/tree-from-log/tree-by-log', { character }));
+
+const patchesOfVersion = 'builds/patch-changes/changes-to-version';
+const patchesOfStep = 'builds/patch-changes/changes-to-logged-step';
+const reports = [];
+await captureUnknown(patchesOfVersion, { character: nobody, version: noId });
+await captureUnknown(patchesOfStep, { character: nobody, step: 0 });
+await each(characters, async character => {
+    for (const version of versions) {
+        const report = await ask(patchesOfVersion, { character, version });
+        if (report.length) reports.push(...keep(patchesOfVersion, keyOf(parametersOf({ character, version })), report));
+    }
+    const [logged] = answers.get('builds/tree-from-log/tree-by-log')[keyOf(parametersOf({ character }))];
+    for (const step of logged?.steps.keys() ?? []) reports.push(...await capture(patchesOfStep, { character, step }));
+});
+const patches = new Set(reports.flatMap(({ after, earlier }) => [...after, ...earlier]).map(({ commit }) => commit));
+await each(patches, commit => capture('builds/patch-changes/changes-in-patch', { commit }));
 
 // Finding is free text, so everything that can be found is asked for by its name and kept once.
 const matching = 'finding/matching/matching-things';
