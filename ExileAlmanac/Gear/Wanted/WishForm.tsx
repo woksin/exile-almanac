@@ -27,6 +27,7 @@ export const WishForm = ({ wish, starter, character = '', characters, money, can
     const [damageKind, setDamageKind] = useState(details?.damage?.kind ?? DamageKind.total);
     const [damageMinimum, setDamageMinimum] = useState(details?.damage?.minimum);
     const [reason, setReason] = useState(details?.reason ?? '');
+    const [tradeSearch, setTradeSearch] = useState(details?.tradeSearch ?? '');
     const [amount, setAmount] = useState(details?.budgetDivine == null ? '' : String(details.budgetDivine));
     const [unit, setUnit] = useState<RealUnit>('divine');
     const [modifiers, setModifiers] = useState(() => details?.modifiers.map(line => newLine(line.words, String(line.minimum ?? ''), line.required)) ?? []);
@@ -37,7 +38,7 @@ export const WishForm = ({ wish, starter, character = '', characters, money, can
     const submit = async (event: React.FormEvent) => {
         event.preventDefault();
         if (amount !== '' && !canConvert(unit)) { setMessage('There is no rate for this currency yet. Enter the maximum in Divine Orbs.'); return; }
-        const values = { name, itemClass, character: owner, reason, budgetDivine: amount === '' ? undefined : money.toDivine(Number(amount), unit),
+        const values = { name, itemClass, character: owner, reason, tradeSearch: tradeSearch.trim() || undefined, budgetDivine: amount === '' ? undefined : money.toDivine(Number(amount), unit),
             damage: damageMinimum === undefined ? undefined : { kind: damageKind, minimum: damageMinimum },
             modifiers: modifiers.map(line => ({ words: line.words, minimum: line.minimum === '' ? undefined : Number(line.minimum), required: line.required })) };
         const result = wish
@@ -83,6 +84,11 @@ export const WishForm = ({ wish, starter, character = '', characters, money, can
             <div className='bar'>
                 <PriceInput id='wish-budget' label='Most I would pay (optional)' amount={amount} unit={unit} optional onAmount={setAmount} onUnit={setUnit} />
                 <div className='field' style={{ flex: '1 1 14rem' }}><label htmlFor='wish-reason'>Why (optional)</label><input id='wish-reason' className='plain' value={reason} maxLength={500} onChange={event => setReason(event.target.value)} /></div>
+            </div>
+            <div className='field'>
+                <label htmlFor='wish-trade'>Trade search (optional)</label>
+                <input id='wish-trade' className='plain' type='url' value={tradeSearch} maxLength={2000} placeholder='https://www.pathofexile.com/trade2/search/…' aria-describedby='wish-trade-help' onChange={event => setTradeSearch(event.target.value)} />
+                <p id='wish-trade-help' className='quiet'>Make the search on the trade site and paste its address here. The almanac only opens it; it never looks up listings.</p>
             </div>
             <div className='page-actions'><Button type='submit' label={wish ? 'Save changes' : 'Save wish'} /><Button text type='button' label='Cancel' onClick={onDone} /></div>
             {message && <p className='bad' role='alert'>{message}</p>}

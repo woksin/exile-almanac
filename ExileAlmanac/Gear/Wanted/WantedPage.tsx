@@ -18,6 +18,7 @@ import { FoundForm, priceCanConvert } from './FoundForm';
 import { GiveUpSearch } from './GivingUp/GivingUp';
 import { Wishes, type WantedItem } from './Listing/Listing';
 import { WishFromItem } from './Starting/Starting';
+import { tradeLink } from './tradeLink';
 import { WishForm } from './WishForm';
 
 interface WishMoney { money: Money; canConvert: (unit: RealUnit) => boolean }
@@ -32,6 +33,7 @@ const WishRow = ({ wish, paste, money, canConvert, onEdit }: WishMoney & { wish:
         setMessage(failure(await Object.assign(giveUp, { wishId: wish.id }).execute()));
     };
     const { details } = wish;
+    const trade = tradeLink(details.tradeSearch);
     return (
         <li className='offer' id={`wish-${String(wish.id)}`}>
             <div className='offer-line'>
@@ -46,7 +48,7 @@ const WishRow = ({ wish, paste, money, canConvert, onEdit }: WishMoney & { wish:
                         {wish.closedAt != null && (wish.paidDivine == null ? ' · No price recorded' : wish.paidDivine === 0 ? ' · Paid nothing' : ` · Paid ${money.format(wish.paidDivine)}`)}</p>
                 </div>
                 {!wish.isOpen ? <p>{wish.foundItem ? `Found ${wish.foundItem}` : 'No longer wanted'} · {wish.daysSearched === 0 ? 'Less than a day' : plural(wish.daysSearched, 'day')} looking</p> : (
-                    <div className='page-actions'><Button outlined size='small' label='Edit' onClick={onEdit} /><Button outlined size='small' label='Found it' aria-expanded={finding} onClick={() => setFinding(!finding)} /><Button text size='small' label='No longer wanted' onClick={() => void close()} /></div>
+                    <div className='page-actions'>{trade && <a href={trade} target='_blank' rel='noreferrer' aria-label={`Open the trade search for ${details.name}`}>Open trade search</a>}<Button outlined size='small' label='Edit' onClick={onEdit} /><Button outlined size='small' label='Found it' aria-expanded={finding} onClick={() => setFinding(!finding)} /><Button text size='small' label='No longer wanted' onClick={() => void close()} /></div>
                 )}
             </div>
             {wish.isOpen && finding && <FoundForm wish={wish} paste={paste} money={money} canConvert={canConvert} onDone={() => setFinding(false)} />}

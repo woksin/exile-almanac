@@ -86,7 +86,7 @@ Weapon damage per second is read from the copied properties, not from the modifi
 
 The [Path of Building PoE2 clipboard specs](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/HEAD/spec/System/TestItemParse_spec.lua) and [Exiled Exchange 2 clipboard examples](https://github.com/Kvan7/Exiled-Exchange-2/blob/HEAD/renderer/specs/Parser/items.ts) show the property formats. [Path of Building PoE2's weapon calculation](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/HEAD/src/Classes/Item.lua) multiplies local physical damage by `1 + quality / 100` for ordinary weapon quality. The almanac replaces that factor with `1.20` for the 20% estimate. The copied damage bounds are already rounded, so this is not an exact prediction.
 
-No gear events are needed to calculate these numbers. `ItemWanted` and `WantedItemChanged` may include a minimum for physical, elemental or total damage per second in their wish details. Older wishes have no damage requirement. A copied item without readable attack damage cannot meet a damage requirement.
+No gear events are needed to calculate these numbers. `ItemWanted` and `WantedItemChanged` may include a minimum for physical, elemental or total damage per second in their wish details. Older wishes have no damage requirement. They may also include the address of a trade search the player made; only https addresses under `/trade2/` on pathofexile.com are kept and opened, and the almanac never calls them. A copied item without readable attack damage cannot meet a damage requirement.
 
 ## Campaign rewards
 
