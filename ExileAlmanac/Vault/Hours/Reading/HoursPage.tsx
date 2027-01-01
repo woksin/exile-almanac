@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import { Link } from 'react-router-dom';
 import { UnitPicker } from '../../../Market/UnitPicker';
 import type { Money } from '../../../Market/units';
@@ -29,16 +30,18 @@ const Stretches = ({ rows, money }: { rows: CountStretch[]; money: Money }) => (
                 <th scope='col' className='r'>Item change</th><th scope='col' className='r'>Per hour</th><th scope='col' className='r'>Per map</th><th scope='col' className='r'>Price change</th>
             </tr></thead>
             <tbody>{rows.map(row => (
-                <tr key={row.id}>
-                    <td>
-                        {formatDateTime(row.from)} to {formatDateTime(row.to)}
-                        <div className='quiet'>{parts(row, money)}</div>
-                        {row.strategies.length > 0 && <div className='quiet'>{row.strategies.map(share => `${share.name}: ${played(share.hours)}, ${plural(share.maps, 'map')}`).join(' · ')}</div>}
-                    </td>
-                    <td className='r'>{shown(row.hours, played)}</td><td className='r'>{shown(row.maps, String)}</td>
-                    <td className='r'>{money.format(row.fromItems)}</td><td className='r'>{shown(row.perHour, money.format)}</td>
-                    <td className='r'>{shown(row.perMap, money.format)}</td><td className='r quiet'>{money.format(row.fromPrices)}</td>
-                </tr>
+                <Fragment key={row.id}>
+                    <tr className='has-note'>
+                        <td className='nowrap'>{formatDateTime(row.from)} to {formatDateTime(row.to)}</td>
+                        <td className='r'>{shown(row.hours, played)}</td><td className='r'>{shown(row.maps, String)}</td>
+                        <td className='r'>{money.format(row.fromItems)}</td><td className='r'>{shown(row.perHour, money.format)}</td>
+                        <td className='r'>{shown(row.perMap, money.format)}</td><td className='r quiet'>{money.format(row.fromPrices)}</td>
+                    </tr>
+                    <tr><td colSpan={7} className='quiet'><div className='row-note'>
+                        <p>{parts(row, money)}</p>
+                        {row.strategies.length > 0 && <p>{row.strategies.map(share => `${share.name}: ${played(share.hours)}, ${plural(share.maps, 'map')}`).join(' · ')}</p>}
+                    </div></td></tr>
+                </Fragment>
             ))}</tbody>
         </table>
     </div>

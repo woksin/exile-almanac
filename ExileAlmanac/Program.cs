@@ -55,9 +55,15 @@ builder.Services.AddSwaggerGen(options => options.AddConcepts());
 
 var app = builder.Build();
 
+// The names in /assets change with their content. Everything else is asked for again, or a browser keeps showing the almanac from before an upgrade.
+StaticFileOptions pages = new()
+{
+    OnPrepareResponse = file => file.Context.Response.Headers.CacheControl =
+        file.Context.Request.Path.StartsWithSegments("/assets") ? "public, max-age=31536000, immutable" : "no-cache"
+};
 app.UseRouting();
 app.UseDefaultFiles();
-app.UseStaticFiles();
+app.UseStaticFiles(pages);
 app.UseWebSockets();
 app.MapLogImport();
 app.MapExport();
@@ -72,6 +78,6 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapDefaultEndpoints();
-app.MapFallbackToFile("/index.html");
+app.MapFallbackToFile("/index.html", pages);
 
 await app.RunAsync();

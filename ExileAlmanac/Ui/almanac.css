@@ -212,6 +212,11 @@ pre code { padding: 0; background: none; }
 .bar > .field > :is(input, select).plain { min-height: 2.75rem; }
 .notice + .figures, [role='status']:not(:empty) + .table-scroll, form + .figures { margin-top: 1.75rem; }
 .section + .figures { margin-top: 1rem; }
+
+.nowrap { white-space: nowrap; }
+/* A row whose explanation has a row of its own. The note stays in view when the table scrolls sideways. */
+.ledger tr.has-note td { border-bottom: 0; padding-bottom: 0; }
+.ledger .row-note { position: sticky; left: 0; max-width: calc(100vw - 2rem); }
 .ledger tr.differs td { background: var(--ink-2); }
 .ledger tr.differs td:first-child { box-shadow: inset 3px 0 var(--brass); padding-left: 0.6rem; }
 .item-line small { color: var(--chalk-3); }
