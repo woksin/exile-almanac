@@ -49,10 +49,15 @@ public record WishMatch(WishId Id, string Name, string ItemClass, string Charact
     internal static WaystoneLine[] LinesOf(ItemText item) =>
         [.. ItemReading.ReadSection(item.Lines).Select(line => WaystoneLine.Read(line.Text)).Where(line => line.Pattern.Any(char.IsLetter))];
 
-    static ModifierMatch Against(WantedModifier modifier, WaystoneLine[] lines)
+    internal static WaystoneLine[] ModifierLinesOf(ItemText item) =>
+        [.. ItemReading.ReadSection(item.Lines).Where(line => line.Kind != ItemLineKind.Property && !ItemReading.IsUnidentified(line.Text))
+            .Select(line => WaystoneLine.Read(line.Text)).Where(line => line.Pattern.Any(char.IsLetter))];
+
+    internal static ModifierMatch Against(WantedModifier modifier, WaystoneLine[] lines, bool exact = false)
     {
         // Like a waystone rule, the words may be part of a line, and the minimum refers to its first number.
-        var best = lines.Where(line => line.Pattern.Contains(modifier.Words, StringComparison.OrdinalIgnoreCase))
+        var best = lines.Where(line => exact ? string.Equals(line.Pattern, modifier.Words, StringComparison.OrdinalIgnoreCase)
+            : line.Pattern.Contains(modifier.Words, StringComparison.OrdinalIgnoreCase))
             .MaxBy(line => line.Value ?? double.NegativeInfinity);
         double? shortBy = modifier.Minimum is { } minimum && best?.Value is { } value ? Math.Max(0, minimum - value) : null;
         return new(modifier, best?.Text ?? string.Empty, best?.Value, shortBy);

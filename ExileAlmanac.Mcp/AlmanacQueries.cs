@@ -112,6 +112,7 @@ sealed record Query
     internal static readonly Query SavingsClosed = new("vault/savings/listing/closed-in-league");
     internal static readonly Query TreeByLog = new("builds/tree-from-log/tree-by-log");
     internal static readonly Query PatchChanges = new("builds/patch-changes/changes-to-version");
+    internal static readonly Query FollowedBuild = new("builds/follow/progress/progress-of");
     internal static readonly Query BuildSteps = new("builds/comparing/steps-of-character");
     internal static readonly Query Gear = new("gear/worn/gear-of-my-characters");
     internal static readonly Query GearMix = new("gear/mixing/mix-for");

@@ -41,4 +41,4 @@ jobs:
 
       - name: Build and lint the frontend
         working-directory: ExileAlmanac
-        run: yarn install --immutable && yarn build && yarn lint
+        run: yarn install --immutable && yarn build && yarn lint && yarn test

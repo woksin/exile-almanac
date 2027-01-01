@@ -14,6 +14,7 @@ const words: Record<string, string[]> = {
     '/plan': ['time', 'goals', 'tonight', 'to do'],
     '/levelling': ['next area', 'alt', 'area notes', 'leveling'],
     '/builds': ['path of building', 'pob', 'passive tree', 'skills'],
+    '/follow': ['build guide', 'path of building', 'pob', 'stage', 'next passive', 'gems', 'gear'],
     '/drops': ['loot', 'drop rate', 'luck', 'rates'],
     '/maps': ['atlas', 'runs', 'strategies'],
     '/waystones': ['map', 'modifiers', 'rules', 'avoid', 'paste'],

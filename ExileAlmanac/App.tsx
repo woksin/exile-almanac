@@ -8,6 +8,7 @@ import { BossesPage } from './Atlas/Bosses/BossesPage';
 import { DropsPage } from './Atlas/Drops/DropsPage';
 import { WaystonesPage } from './Atlas/Waystones/WaystonesPage';
 import { BuildsPage } from './Builds/BuildsPage';
+import { FollowPage } from './Builds/Follow/FollowPage';
 import { CampaignPage } from './Campaign/CampaignPage';
 import { RewardsPage } from './Campaign/Rewards/Checking/RewardsPage';
 import { LevellingPage } from './Campaign/Levelling/LevellingPage';
@@ -91,6 +92,7 @@ const App = () => (
                         <Route path='/gear/mix' element={<MixPage />} />
                         <Route path='/wanted' element={<WantedPage />} />
                         <Route path='/builds' element={<BuildsPage />} />
+                        <Route path='/follow' element={<FollowPage />} />
                         <Route path='/crafts' element={<CraftsPage />} />
                         <Route path='/modifiers' element={<ModifiersPage />} />
                         <Route path='/chances' element={<ChancesPage />} />

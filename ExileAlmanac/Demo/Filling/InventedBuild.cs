@@ -60,7 +60,22 @@ internal static class InventedBuild
 
     internal static int[] Ascended(int version) => _ascendancyRoute[..(version == 1 ? 2 : 4)];
 
-    internal static string Code(int version, int level)
+    internal static string GuideCode(int reached)
+    {
+        var final = Math.Min(100, reached + 8);
+        var guide = Sheet(Versions, final);
+        var tree = guide.Element("Tree")!;
+        tree.Element("Spec")!.SetAttributeValue("title", "Into the maps");
+        var early = Sheet(2, Math.Min(52, reached)).Element("Tree")!.Element("Spec")!;
+        early.SetAttributeValue("title", "Through the campaign");
+        tree.AddFirst(early);
+        tree.SetAttributeValue("activeSpec", 2);
+        return Pack(guide);
+    }
+
+    internal static string Code(int version, int level) => Pack(Sheet(version, level));
+
+    static XElement Sheet(int version, int level)
     {
         var nodes = (int[])[ClassStart, AscendancyStart, .. Passives(version, level), .. Ascended(version)];
         var gems = _gems.Take(version + 1).Select(group => new XElement("Skill", new XAttribute("enabled", "true"), group.Select((name, at) => new XElement(
@@ -68,7 +83,7 @@ internal static class InventedBuild
             new XAttribute("nameSpec", name),
             new XAttribute("level", 4 + (version * 4)),
             new XAttribute("gemId", $"Metadata/Items/Gem/{(at == 0 ? "SkillGem" : "SupportGem")}{name.Replace(" ", string.Empty).Replace("of", "Of")}")))));
-        var xml = new XElement(
+        return new XElement(
             "PathOfBuilding2",
             new XElement(
                 "Build",
@@ -84,6 +99,10 @@ internal static class InventedBuild
                 _items.Take(version + 1).Select((item, at) => new XElement("Item", new XAttribute("id", at + 1), item.Text)),
                 new XElement("ItemSet", new XAttribute("id", 1), _items.Take(version + 1).Select((item, at) => new XElement("Slot", new XAttribute("name", item.Slot), new XAttribute("itemId", at + 1))))));
 
+    }
+
+    static string Pack(XElement xml)
+    {
         using var packed = new MemoryStream();
         using (var zip = new ZLibStream(packed, CompressionLevel.SmallestSize, true))
             zip.Write(Encoding.UTF8.GetBytes(xml.ToString()));
