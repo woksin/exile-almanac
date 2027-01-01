@@ -27,6 +27,7 @@ Every event is something that happened, in the player's words. What a screen sho
 | Waystone rule | `WaystoneRuleAdded`, `WaystoneRuleRemoved` | Waystones screen |
 | Opened waystone | `WaystoneOpened`, `WaystoneRunCorrected`, `WaystoneOpenedByMistake` | Waystones screen (what the modifiers cost you), Maps screen |
 | Build version | `BuildSaved`, `BuildDiscarded` | Builds screen |
+| Followed build | `BuildFollowed`, `FollowedBuildRenewed`, `StageChosen`, `BuildLeft` | Follow a build screen; next passive on the second screen |
 | Tree plan | `TreePlanKept`, `TreePlanDropped` | Builds screen, with how much of the route a version saved later has taken |
 | Craft | `CraftPlanned`, `CraftPlanAbandoned`, `CraftStarted`, `CraftBaseChosen`, `CraftMaterialSpent`, `CraftFinished` | Crafts screen |
 | Wanted item | `ItemWanted`, `WantedItemChanged`, `WantedItemFound`, `SearchGivenUp` | Wanted screen |

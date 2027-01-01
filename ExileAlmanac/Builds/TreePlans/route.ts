@@ -198,3 +198,19 @@ export const findRoute = (graph: Graph, wanted: Iterable<number>, exactUpTo = mo
         : improve(graph, here, targets, prune(graph, here, quick, new Set(targets)));
     return { passives: [...passives], points: pointsOf(graph, passives), exact, unreachable: asked.filter(passive => points[passive] >= far) };
 };
+
+/** The nearest wanted point and the points to take in order. Passives at the same distance keep the wanted order. */
+export const nearestPath = (graph: Graph, wanted: Iterable<number>) => {
+    if (graph.here.length === 0) return [];
+    const { points, origins } = distances(graph, graph.here);
+    let nearest = -1;
+    let fewest = far;
+    for (const node of wanted) {
+        if (points[node] > 0 && points[node] < fewest) { nearest = node; fewest = points[node]; }
+    }
+    const path: number[] = [];
+    for (let node = nearest; node >= 0 && origins[node] >= 0; node = origins[node]) {
+        if (graph.cost[node]) path.push(node);
+    }
+    return path.reverse();
+};

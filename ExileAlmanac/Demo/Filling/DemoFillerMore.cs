@@ -4,6 +4,7 @@ using ExileAlmanac.Atlas.Waystones;
 using ExileAlmanac.Atlas.Waystones.Adding;
 using ExileAlmanac.Builds;
 using ExileAlmanac.Builds.Saving;
+using ExileAlmanac.Builds.Follow.Following;
 using ExileAlmanac.Builds.TreePlans;
 using ExileAlmanac.Builds.TreePlans.Keeping;
 using ExileAlmanac.Campaign.Levelling.Noting;
@@ -85,6 +86,8 @@ public sealed partial class DemoFiller
             (used, reached) = (entry.At, entry.Number);
             await Tell(new SaveBuild(Id($"build {at}"), InventedLog.Second, InventedBuild.Code(at + 1, reached), note, used), cancellationToken);
         }
+
+        await Tell(new FollowBuild(InventedLog.Second, "Spark into maps", InventedBuild.GuideCode(reached), "An invented guide for this demo.", null), cancellationToken);
 
         var taken = InventedBuild.Passives(InventedBuild.Versions, reached);
         int[] next = [.. InventedBuild.Route.Where(id => !taken.Contains(id)).Take(8)];

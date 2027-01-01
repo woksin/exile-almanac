@@ -23,7 +23,9 @@ static partial class PobItem
     /// <summary>Reads an item.</summary>
     /// <param name="raw">The text in the code.</param>
     /// <returns>The item, or null when it cannot be read.</returns>
-    public static ItemText? Read(string raw)
+    public static ItemText? Read(string raw) => Read(raw, keepClass: false);
+
+    internal static ItemText? Read(string raw, bool keepClass)
     {
         // ItemText accepts no more than this. Checking first keeps a hostile text from being worked on line by line.
         if (raw.Length > ItemText.MaximumLength * 2)
@@ -45,7 +47,9 @@ static partial class PobItem
         var names = rest[..(hasTitle ? 2 : 1)];
         var modifiers = rest[names.Length..];
         var body = Lines(modifiers).Concat(Runes(modifiers));
+        var itemClass = keepClass ? lines.FirstOrDefault(line => line.StartsWith("Item Class:", StringComparison.Ordinal)) : null;
         return ItemText.Parse($"""
+            {itemClass}
             Rarity: {CultureInfo.InvariantCulture.TextInfo.ToTitleCase(rarity.ToLowerInvariant())}
             {string.Join('\n', names)}
             --------

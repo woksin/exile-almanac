@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
+using ExileAlmanac.Vault.Items;
 
 namespace ExileAlmanac.Builds;
 
@@ -36,26 +37,28 @@ public static partial class PobCode
     /// <summary>Reads a pasted code.</summary>
     /// <param name="code">The pasted text.</param>
     /// <returns>The build, or why the text was refused.</returns>
-    public static PobReading Read(string? code)
+    public static PobReading Read(string? code) => ReadCode(code, From, Refuse);
+
+    static T ReadCode<T>(string? code, Func<XElement, T> read, Func<string, T> refuse)
     {
         if (string.IsNullOrWhiteSpace(code))
-            return Refuse("Paste a code from Path of Building.");
+            return refuse("Paste a code from Path of Building.");
         if (code.Length > MaximumLength)
-            return Refuse(TooLarge);
+            return refuse(TooLarge);
 
         var text = Tidy(code);
         if (Link().IsMatch(text))
-            return Refuse("This is a link. The almanac does not visit build sites, so paste the code itself: in Path of Building, open Import/Export Build, press Generate, then Copy.");
+            return refuse("This is a link. The almanac does not visit build sites, so paste the code itself: in Path of Building, open Import/Export Build, press Generate, then Copy.");
         if (Unpack(text, out var tooLarge) is not { } xml)
-            return Refuse(tooLarge ? TooLarge : Damaged);
+            return refuse(tooLarge ? TooLarge : Damaged);
 
         try
         {
-            return IsBounded(xml) ? From(Load(xml)) : Refuse(TooLarge);
+            return IsBounded(xml) ? read(Load(xml)) : refuse(TooLarge);
         }
         catch (XmlException)
         {
-            return Refuse(Damaged);
+            return refuse(Damaged);
         }
     }
 
@@ -179,22 +182,31 @@ public static partial class PobCode
 
     static XElement[] ReadGroups(XElement? skills)
     {
-        var active = Active(skills, "SkillSet", "activeSkillSet") ?? skills;
-        return [.. (active?.Elements("Skill") ?? []).Where(skill => Text(skill, "removed") != "true")];
+        return GroupsIn(Active(skills, "SkillSet", "activeSkillSet") ?? skills);
     }
 
-    static (WornItem[] Equipment, int Unread) ReadItems(XElement? items, (string Slot, int Id)[] slots)
+    static XElement[] GroupsIn(XElement? set) => [.. (set?.Elements("Skill") ?? []).Where(skill => Text(skill, "removed") != "true")];
+
+    static Dictionary<int, string> ItemTexts(XElement? items) => (items?.Elements("Item") ?? [])
+        .GroupBy(item => Whole(item, "id") ?? 0).ToDictionary(same => same.Key, same => OwnText(same.First()));
+
+    static (WornItem[] Equipment, int Unread) ReadItems(XElement? items, (string Slot, int Id)[] slots) => ReadItems(ItemTexts(items), slots);
+
+    static (WornItem[] Equipment, int Unread) ReadItems(Dictionary<int, string> raw, (string Slot, int Id)[] slots, Dictionary<int, ItemText?>? parsed = null)
     {
-        var raw = (items?.Elements("Item") ?? []).GroupBy(item => Whole(item, "id") ?? 0).ToDictionary(same => same.Key, same => OwnText(same.First()));
         var read = new List<WornItem>();
         var unread = 0;
         foreach (var (slot, id) in slots)
         {
-            if (!raw.TryGetValue(id, out var text))
-                continue;
-            if (PobItem.Read(text) is { } item)
+            var hasText = raw.TryGetValue(id, out var text);
+            if (parsed is null || !parsed.TryGetValue(id, out var item))
+            {
+                item = hasText ? PobItem.Read(text!, keepClass: parsed is not null) : null;
+                parsed?.Add(id, item);
+            }
+            if (item is not null)
                 read.Add(new(slot, item));
-            else
+            else if (hasText || parsed is not null)
                 unread++;
         }
         return ([.. read], unread);

@@ -50,6 +50,7 @@ const History = ({ character }: { character: CharacterSummary }) => {
     const [steps] = StepsOfCharacter.use({ character: character.id });
     return (
         <>
+            <p><Link to={`/follow?character=${encodeURIComponent(character.id)}`}>Follow a build guide for {character.id}</Link></p>
             <Section title='Save a version'><SaveForm character={character.id} /></Section>
             <QueryView result={steps} empty={<div style={{ marginTop: '1.75rem' }}><Notice title={`No versions of ${character.id} yet`}>Paste a code above. Save a new one each time you change the build, and the almanac shows what differs and how you played on either side.</Notice><TreeSection character={character.id} /><LoggedTreeSection character={character.id} /></div>}>
                 {all => (

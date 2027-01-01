@@ -113,6 +113,11 @@ await each([...goods].sort((one, other) => other.volume - one.volume).slice(0, m
 });
 await each([0, 1, 2, 3, 4, 5], seed => capture('market/guessing/drawing/draw-price-round', { league, seed }));
 
+await each(['builds/follow/progress/progress-of', 'builds/follow/equipment/gear-for-guide'], async route => {
+    await captureUnknown(route, { character: nobody });
+    await each(characters, character => capture(route, { character }));
+});
+
 const perCharacter = routes.map(({ route }) => route).filter(route => /-of-character$|planner-history-file$/.test(route));
 await each(perCharacter, async route => {
     await captureUnknown(route, { character: nobody });

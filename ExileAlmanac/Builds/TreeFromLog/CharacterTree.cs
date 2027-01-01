@@ -15,6 +15,7 @@ internal static class CharacterTree
     static readonly FrozenDictionary<int, string> _names = PlannerCatalog.Passives.ToFrozenDictionary(passive => passive.Number, passive => passive.Name);
     static readonly FrozenSet<int> _allStarts;
     static readonly int[] _ascendancyStarts;
+    static readonly FrozenSet<int> _mainPassives;
 
     static CharacterTree()
     {
@@ -26,6 +27,7 @@ internal static class CharacterTree
             .Select(link => (From: nodes[link[0].GetInt32()].Number, To: nodes[link[1].GetInt32()].Number))
             .SelectMany(link => new[] { link, (From: link.To, To: link.From) })
             .GroupBy(link => link.From, link => link.To).ToFrozenDictionary(group => group.Key, group => group.ToArray());
+        _mainPassives = nodes.Where(node => !node.IsStart && !node.IsAscendancy).Select(node => node.Number).ToFrozenSet();
         _allStarts = nodes.Where(node => node.IsStart).Select(node => node.Number).ToFrozenSet();
         _ascendancyStarts = [.. nodes.Where(node => node.IsStart && node.IsAscendancy).Select(node => node.Number)];
 
@@ -58,6 +60,27 @@ internal static class CharacterTree
 
     /// <summary>Gives the one number for passives that share a spot, or null for a start or a passive of another patch.</summary>
     internal static int? Spot(int number) => _drawnAs.TryGetValue(number, out var spot) && !_allStarts.Contains(spot) ? spot : null;
+
+    /// <summary>Counts ordinary points spent, and passives this edition of the tree cannot place.</summary>
+    internal static (int Spent, int Unknown) Points(IEnumerable<AllocatedPassive> passives)
+    {
+        var bySet = new Dictionary<int, HashSet<int>>();
+        var unknown = 0;
+        foreach (var passive in passives)
+        {
+            if (!_drawnAs.TryGetValue(passive.Id, out var spot))
+                unknown++;
+            else if (_mainPassives.Contains(spot))
+            {
+                if (!bySet.TryGetValue(passive.WeaponSet, out var set))
+                    bySet[passive.WeaponSet] = set = [];
+                set.Add(spot);
+            }
+        }
+
+        // PoB's Build.lua EstimatePlayerProgress charges only the most used weapon set.
+        return ((bySet.GetValueOrDefault(0)?.Count ?? 0) + bySet.Where(set => set.Key != 0).Select(set => set.Value.Count).DefaultIfEmpty().Max(), unknown);
+    }
 
     internal static string Name(int number) => _names.GetValueOrDefault(number, string.Empty);
 

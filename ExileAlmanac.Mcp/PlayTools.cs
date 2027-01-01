@@ -6,6 +6,25 @@ namespace ExileAlmanac.Mcp;
 
 sealed class PlayTools(AlmanacQueries almanac)
 {
+    [McpServerTool(Name = "followed_build", ReadOnly = true, Destructive = false, OpenWorld = false, UseStructuredContent = true)]
+    [Description("Read the guide a character follows, its stages and passive counts, and what is known about the character's tree. Defaults to the last played character. A count from the game log is an estimate.")]
+    public async Task<JsonObject> FollowedBuild(string? character = null, CancellationToken cancellationToken = default)
+    {
+        var row = (await almanac.Rows(Query.FollowedBuild, cancellationToken, ("character", character?.Trim() ?? string.Empty))).FirstOrDefault();
+        var name = row?.Text("character") ?? character;
+        var link = almanac.Link(string.IsNullOrEmpty(name) ? "/follow" : $"/follow?character={Uri.EscapeDataString(name)}");
+        if (row is null)
+            return new() { ["link"] = link, ["following"] = false };
+
+        var result = row.Cite(link, "character", "shownStage", "workedOutStage", "chosenStage", "class", "ascendancy", "level", "gemsAt");
+        result["following"] = true;
+        result["guideName"] = row["build"]?["name"]?.DeepClone();
+        result["guide"] = row["build"]?["guide"].Pick("class", "ascendancy", "level", "omittedStages");
+        result["stageChoiceMissing"] = row["build"]?["chosen"] is not null && row["chosenStage"] is null;
+        result["tree"] = row["tree"].Pick("at", "fromLog", "treeVersion", "passives", "unknown");
+        return result.With("stages", row["stages"].Objects(), stage => stage.Pick("title", "passives", "unknown"), max: 32);
+    }
+
     [McpServerTool(Name = "permanent_rewards", ReadOnly = true, Destructive = false, OpenWorld = false, UseStructuredContent = true)]
     [Description("Read a character's campaign reward checklist and totals. Rows distinguish taken, visited and not visited. A log match marked guessed is not a confirmed reward. Defaults to the last played character.")]
     public async Task<JsonObject> PermanentRewards(string? character = null, int limit = CitedRows.DefaultLimit, CancellationToken cancellationToken = default)

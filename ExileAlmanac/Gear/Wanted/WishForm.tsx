@@ -13,23 +13,24 @@ import type { WishStarter } from './Starting/Starting';
 import { WantItem } from './Wanting/Wanting';
 
 interface DraftLine { key: string; words: string; minimum: string; required: boolean }
-interface WishFormProps { wish?: WantedItem; starter?: WishStarter; character?: string; characters: string[]; money: Money; canConvert: (unit: RealUnit) => boolean; onDone: () => void }
+interface WishDraft { name: string; itemClass: string; modifiers: { words: string; minimum?: number | null; required: boolean }[] }
+interface WishFormProps { wish?: WantedItem; draft?: WishDraft; starter?: WishStarter; character?: string; characters: string[]; money: Money; canConvert: (unit: RealUnit) => boolean; onDone: () => void }
 
 const damageOptions = [DamageKind.total, DamageKind.physical, DamageKind.elemental].map(value => ({ value, label: damageLabels[value] }));
 
 const newLine = (words = '', minimum = '', required = true): DraftLine => ({ key: String(Guid.create()), words, minimum, required });
 
-export const WishForm = ({ wish, starter, character = '', characters, money, canConvert, onDone }: WishFormProps) => {
+export const WishForm = ({ wish, draft, starter, character = '', characters, money, canConvert, onDone }: WishFormProps) => {
     const details = wish?.details;
-    const [name, setName] = useState(details?.name ?? (starter ? `Upgrade for ${starter.name}`.slice(0, 80) : ''));
-    const [itemClass, setItemClass] = useState(details?.itemClass ?? starter?.itemClass ?? '');
+    const [name, setName] = useState(details?.name ?? draft?.name ?? (starter ? `Upgrade for ${starter.name}`.slice(0, 80) : ''));
+    const [itemClass, setItemClass] = useState(details?.itemClass ?? draft?.itemClass ?? starter?.itemClass ?? '');
     const [owner, setOwner] = useState(details?.character ?? character);
     const [damageKind, setDamageKind] = useState(details?.damage?.kind ?? DamageKind.total);
     const [damageMinimum, setDamageMinimum] = useState(details?.damage?.minimum);
     const [reason, setReason] = useState(details?.reason ?? '');
     const [amount, setAmount] = useState(details?.budgetDivine == null ? '' : String(details.budgetDivine));
     const [unit, setUnit] = useState<RealUnit>('divine');
-    const [modifiers, setModifiers] = useState(() => details?.modifiers.map(line => newLine(line.words, String(line.minimum ?? ''), line.required)) ?? []);
+    const [modifiers, setModifiers] = useState(() => (details?.modifiers ?? draft?.modifiers)?.map(line => newLine(line.words, String(line.minimum ?? ''), line.required)) ?? []);
     const [save] = WantItem.use();
     const [change] = ChangeWantedItem.use();
     const [message, setMessage] = useState('');
