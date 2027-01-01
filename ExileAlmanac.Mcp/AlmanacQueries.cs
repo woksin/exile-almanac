@@ -89,6 +89,7 @@ sealed record Query
     internal static readonly Query Prices = new("market/prices/listing/prices-in-league");
     internal static readonly Query PriceHistory = new("market/prices/listing/history-of-item");
     internal static readonly Query Worth = new("vault/worth/listing/worth-in-league");
+    internal static readonly Query Hours = new("vault/hours/reading/hours-in-league");
     internal static readonly Query Sales = new("vault/sales/listing/sales-in-league");
     internal static readonly Query SavingsUnderway = new("vault/savings/measuring/progress-in-league");
     internal static readonly Query SavingsClosed = new("vault/savings/listing/closed-in-league");
