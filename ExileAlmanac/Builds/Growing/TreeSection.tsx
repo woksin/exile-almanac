@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { Button } from '@cratis/components/Common';
 import { formatDateTime, formatWhole } from '../../Ui/format';
 import { Section } from '../../Ui/Page';
 import { Notice, QueryView } from '../../Ui/QueryView';
 import { type GrownTree, TreesOfCharacter } from './Growing';
 import { buildScene, Kind, kindNames, loadTree, type NodeState, type Scene, search, type TreeData, type TreeNode } from './tree';
+import { VersionPatchChanges } from '../PatchChanges/PatchChangesPanel';
+import { PatchTree } from '../PatchChanges/PatchTree';
 import { Planner } from '../TreePlans/Planner';
 import { describeNode, TreeCanvas, type TreeHandle } from './TreeCanvas';
 
@@ -42,13 +45,15 @@ const Taken = ({ scene, state, title, selected, onChoose }: { scene: Scene; stat
     );
 };
 
-const Grown = ({ versions, tree, onPlan }: { versions: GrownTree[]; tree: TreeData; onPlan: (version: GrownTree) => void }) => {
-    const [chosenId, setChosenId] = useState('');
+const Grown = ({ character, versions, tree, onPlan }: { character: string; versions: GrownTree[]; tree: TreeData; onPlan: (version: GrownTree) => void }) => {
+    const [request, setRequest] = useSearchParams();
+    const [chosenId, setChosenId] = useState(request.get('version') ?? '');
+    const spotlight = request.get('patch') ?? undefined;
     const [comparedId, setComparedId] = useState('previous');
     const [selected, setSelected] = useState<TreeNode>();
     const [text, setText] = useState('');
     const canvas = useRef<TreeHandle>(null);
-    const found = versions.findIndex(version => String(version.id) === chosenId);
+    const found = versions.findIndex(version => String(version.id) === (request.get('version') ?? chosenId));
     const index = found < 0 ? versions.length - 1 : found;
     const version = versions[index];
     const before = comparedId === 'previous' ? versions[index - 1] : versions.find(candidate => String(candidate.id) === comparedId && candidate !== version);
@@ -74,7 +79,14 @@ const Grown = ({ versions, tree, onPlan }: { versions: GrownTree[]; tree: TreeDa
                     <div className='field tree-slider'>
                         <label htmlFor='tree-version'>{label(version)}</label>
                         <input id='tree-version' type='range' min={1} max={versions.length} step={1} value={index + 1} aria-valuetext={label(version)}
-                            onChange={event => setChosenId(String(versions[Number(event.target.value) - 1].id))} />
+                            onChange={event => {
+                                setChosenId(String(versions[Number(event.target.value) - 1].id));
+                                if (request.has('version') || request.has('patch')) {
+                                    const next = new URLSearchParams(request);
+                                    next.delete('version'); next.delete('patch');
+                                    setRequest(next, { replace: true });
+                                }
+                            }} />
                     </div>
                 )}
                 {versions.length > 1 && (
@@ -115,6 +127,8 @@ const Grown = ({ versions, tree, onPlan }: { versions: GrownTree[]; tree: TreeDa
                 </div>
             </div>
             <p role='status' className={told ? undefined : 'sr-only'}>{told && <><strong>{told.name}</strong> ({describeNode(told).toLowerCase()}){told.stats.length > 0 && `: ${told.stats.join(', ')}`}</>}</p>
+            <VersionPatchChanges key={String(version.id)} character={character} version={version.id} spotlight={spotlight}
+                draw={numbers => <PatchTree scene={scene} numbers={numbers} />} />
             <Doubts scene={scene} version={version} before={before} tree={tree} />
             <p className='quiet'>Tree data: Grinding Gear Games’ own <a href='https://github.com/grindinggear/poe2-skilltree-export' target='_blank' rel='noreferrer'>passive tree export</a>, patch {tree.patch}. The drawing is the almanac’s own, with the ascendancy in the middle.</p>
         </>
@@ -146,17 +160,20 @@ const OpenTree = ({ character }: { character: string }) => {
     }
     return (
         <QueryView result={versions} empty={<><p className='quiet'>Save a version above to see its tree, or plan one from an empty tree.</p><Button size='small' label='Plan on an empty tree' onClick={() => setPlan({})} /></>}>
-            {all => <Grown versions={all} tree={tree} onPlan={from => setPlan({ from })} />}
+            {all => <Grown character={character} versions={all} tree={tree} onPlan={from => setPlan({ from })} />}
         </QueryView>
     );
 };
 
 /** The passive tree of a character's build, loaded when it is first opened. */
 export const TreeSection = ({ character }: { character: string }) => {
-    const [open, setOpen] = useState(false);
+    const [request] = useSearchParams();
+    const patch = request.get('patch');
+    const [open, setOpen] = useState(!!patch);
+    useEffect(() => { if (patch) setOpen(true); }, [patch]);
     return (
         <Section title='Passive tree' note='What each version took, and a plan for what to take next.'>
-            <details onToggle={event => { if (event.target === event.currentTarget) setOpen(event.currentTarget.open); }}>
+            <details open={open} onToggle={event => { if (event.target === event.currentTarget) setOpen(event.currentTarget.open); }}>
                 <summary>Draw the tree or plan on it</summary>
                 {open && <div style={{ marginTop: '0.8rem' }}><OpenTree character={character} /></div>}
             </details>

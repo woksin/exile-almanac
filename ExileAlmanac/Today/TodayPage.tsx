@@ -12,6 +12,7 @@ import { formatDuration, formatWhole } from '../Ui/format';
 import { Figure, Figures, Page, Section } from '../Ui/Page';
 import { QueryView } from '../Ui/QueryView';
 import { SavingLine } from '../Vault/Savings/SavingLine';
+import { PatchNotesSection } from './PatchNotes/PatchNotesSection';
 import { SinceLastHereSection } from './SinceLastHere/SinceLastHereSection';
 
 const week = 7 * 86400000;
@@ -23,6 +24,7 @@ export const TodayPage = () => {
     return (
         <Page title='Today'>
             <SinceLastHereSection />
+            <PatchNotesSection />
             <QueryView result={sessions} empty={<NothingRecorded />}>
                 {rows => {
                     // Measured from the last day played, so coming back after a break still shows something useful.

@@ -21,6 +21,38 @@ sealed class HistoryTools(AlmanacQueries almanac)
         return CitedRows.Page(link, steps.OrderByDescending(step => step.Time("usedFrom")), limit, step => Version(step, link));
     }
 
+    [McpServerTool(Name = "patch_changes", ReadOnly = true, Destructive = false, OpenWorld = false, UseStructuredContent = true)]
+    [Description("For a character's latest saved build, show which passives changed in exports published after it was saved, including old and new stats and gained or lost connections. Published dates are export dates, not patch release dates.")]
+    public async Task<JsonObject> PatchChanges(
+        [Description("Character name from the characters tool.")] string character,
+        int limit = CitedRows.DefaultLimit, CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(character))
+            throw new McpException("Name a character from the characters tool.");
+        var name = character.Trim();
+        var link = almanac.Link($"/builds?character={Uri.EscapeDataString(name)}");
+        var report = (await almanac.Rows(Query.PatchChanges, cancellationToken,
+            ("character", name), ("version", Guid.Empty.ToString()))).FirstOrDefault();
+        var patches = (report?["after"]).Objects();
+        var changes = patches.SelectMany(patch => (patch["changes"]).Objects().Select(change => (Patch: patch, Change: change)));
+        var page = CitedRows.Page(link, changes, limit, match =>
+        {
+            var row = match.Change.Cite(link, "number", "nameBefore", "nameAfter", "kindBefore", "kindAfter", "statsBefore", "statsAfter",
+                "isNew", "isGone", "connectionsAdded", "connectionsRemoved");
+            row["patch"] = match.Patch.Text("name");
+            row["commit"] = match.Patch.Text("commit");
+            row["published"] = match.Patch.Text("published");
+            return row;
+        });
+        page["hasSavedVersion"] = report is not null;
+        return page.With("patchesAfterSave", patches, patch =>
+        {
+            var summary = patch.Cite(link, "name", "commit", "published");
+            summary["changedPassives"] = (patch["changes"]).Objects().Length;
+            return summary;
+        });
+    }
+
     [McpServerTool(Name = "passive_order", ReadOnly = true, Destructive = false, OpenWorld = false, UseStructuredContent = true)]
     [Description("List the passives a character has by the clicks in the game log, in the order picked, latest first, with the level. The log does not say whether a click was confirmed; doubtfulClicks counts those that do not fit.")]
     public async Task<JsonObject> PassiveOrder(

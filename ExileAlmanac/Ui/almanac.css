@@ -364,3 +364,11 @@ ul.ask-examples { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.
 .reward-row > div { flex: 1 1 24rem; min-width: 0; }
 .reward-row form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-width: 0; max-width: 100%; }
 .reward-row form select { flex: 1 1 14rem; width: 18rem; min-width: 0; }
+
+.patch-report { margin-block: 1rem; }
+.patch-passive { border-top: 1px solid var(--rule-strong); padding-block: 0.6rem; overflow-wrap: anywhere; }
+.patch-passive h5 { margin: 0 0 0.4rem; font-size: 1rem; }
+.patch-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 0.5rem 1.5rem; }
+.patch-columns del { color: var(--vermilion); }
+.patch-columns ins { color: var(--verdigris); }
+.tree-legend .patch-change::before { background: none; border: 2px dashed var(--brass); border-radius: 0; }
