@@ -30,6 +30,7 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 | Prices | What people really paid on the currency exchange, with history, and a watch that tells you when an item reaches your price. |
 | Exchange | How the last day on the currency exchange went for an item: which payment got sellers the most, how much is on offer against how much trades, and at what time of day. |
 | Worth, Sales | Count what you own and see whether it grew from items or from prices. Follow what you sell and how long it takes. |
+| What your hours brought | Compare item change per hour or map between stash counts, with prices kept apart. |
 | Saving up | Name something to save for. See how far you are, what is left at your own pace, and how much of the gap is the price moving. |
 | Guess the price | Ten questions on what goods are worth, drawn from the real prices. It shows which categories you misjudge, and whether that changed once there are enough answers. |
 | Wanted | Write down the gear you are looking for, check a copied item against your wishes and what you wear, and record what you found. |

@@ -17,7 +17,7 @@ public record VaultLedger(VaultId Id, VaultCount[] Counts)
     const int KeptCounts = 400;
 
     public static VaultLedger Reduce(VaultCounted counted, VaultLedger? current, EventContext context) =>
-        new(context.EventSourceId.Value, [.. (current?.Counts ?? []).Append(new VaultCount(counted.CountedAt, counted.Items)).TakeLast(KeptCounts)]);
+        new(context.EventSourceId.Value, [.. (current?.Counts ?? []).Append(new VaultCount(counted.CountedAt, counted.Items)).OrderBy(count => count.At).TakeLast(KeptCounts)]);
 }
 
 /// <summary>What the vault was worth at one count, and why that differs from the count before.</summary>
@@ -72,7 +72,7 @@ public record VaultWorth(string Id, double Divine, double SinceCount, WorthPoint
             [.. ledger.Counts.Select((count, index) => Explain(count, index == 0 ? null : ledger.Counts[index - 1]))], held);
     }
 
-    static WorthPoint Explain(VaultCount count, VaultCount? previous)
+    internal static WorthPoint Explain(VaultCount count, VaultCount? previous)
     {
         var worth = count.Items.Sum(item => item.Count * item.DivineEach);
         if (previous is null)
