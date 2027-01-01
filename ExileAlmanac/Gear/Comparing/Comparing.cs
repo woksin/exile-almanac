@@ -19,6 +19,10 @@ public record ComparedLine(string Stat, string First, string Second, double? Dif
 [ReadModel]
 public record ItemComparison(string First, string Second, ComparedLine[] Lines)
 {
+    public ItemNumbers? FirstNumbers { get; init; }
+
+    public ItemNumbers? SecondNumbers { get; init; }
+
     /// <summary>Compares two items in the notebook.</summary>
     /// <param name="first">The first item.</param>
     /// <param name="second">The second item.</param>
@@ -32,7 +36,11 @@ public record ItemComparison(string First, string Second, ComparedLine[] Lines)
             var other = items.FirstOrDefault(item => item.Id == second);
             return new ItemComparison(
                 one?.Item.Name ?? string.Empty, other?.Item.Name ?? string.Empty,
-                ItemLines.Compare(ItemReading.Read(one?.Text ?? string.Empty), ItemReading.Read(other?.Text ?? string.Empty)));
+                ItemLines.Compare(ItemReading.Read(one?.Text ?? string.Empty), ItemReading.Read(other?.Text ?? string.Empty)))
+            {
+                FirstNumbers = ItemNumbers.Of(one?.Item),
+                SecondNumbers = ItemNumbers.Of(other?.Item)
+            };
         }).AsLiveQuery();
 }
 

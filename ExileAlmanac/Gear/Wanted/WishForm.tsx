@@ -1,9 +1,12 @@
 import { useState } from 'react';
 import { Guid } from '@cratis/fundamentals';
-import { Button } from '@cratis/components/Common';
+import { Button, NumericInput } from '@cratis/components/Common';
+import { Dropdown } from '@cratis/components/Dropdown';
 import type { Money } from '../../Market/units';
 import { failure } from '../../Ui/failure';
 import { PriceInput, type RealUnit } from '../../Ui/PriceInput';
+import { DamageKind } from './DamageKind';
+import { damageLabels } from './damageLabels';
 import { ChangeWantedItem } from './Changing/Changing';
 import type { WantedItem } from './Listing/Listing';
 import type { WishStarter } from './Starting/Starting';
@@ -12,6 +15,8 @@ import { WantItem } from './Wanting/Wanting';
 interface DraftLine { key: string; words: string; minimum: string; required: boolean }
 interface WishFormProps { wish?: WantedItem; starter?: WishStarter; character?: string; characters: string[]; money: Money; canConvert: (unit: RealUnit) => boolean; onDone: () => void }
 
+const damageOptions = [DamageKind.total, DamageKind.physical, DamageKind.elemental].map(value => ({ value, label: damageLabels[value] }));
+
 const newLine = (words = '', minimum = '', required = true): DraftLine => ({ key: String(Guid.create()), words, minimum, required });
 
 export const WishForm = ({ wish, starter, character = '', characters, money, canConvert, onDone }: WishFormProps) => {
@@ -19,6 +24,8 @@ export const WishForm = ({ wish, starter, character = '', characters, money, can
     const [name, setName] = useState(details?.name ?? (starter ? `Upgrade for ${starter.name}`.slice(0, 80) : ''));
     const [itemClass, setItemClass] = useState(details?.itemClass ?? starter?.itemClass ?? '');
     const [owner, setOwner] = useState(details?.character ?? character);
+    const [damageKind, setDamageKind] = useState(details?.damage?.kind ?? DamageKind.total);
+    const [damageMinimum, setDamageMinimum] = useState(details?.damage?.minimum);
     const [reason, setReason] = useState(details?.reason ?? '');
     const [amount, setAmount] = useState(details?.budgetDivine == null ? '' : String(details.budgetDivine));
     const [unit, setUnit] = useState<RealUnit>('divine');
@@ -31,6 +38,7 @@ export const WishForm = ({ wish, starter, character = '', characters, money, can
         event.preventDefault();
         if (amount !== '' && !canConvert(unit)) { setMessage('There is no rate for this currency yet. Enter the maximum in Divine Orbs.'); return; }
         const values = { name, itemClass, character: owner, reason, budgetDivine: amount === '' ? undefined : money.toDivine(Number(amount), unit),
+            damage: damageMinimum === undefined ? undefined : { kind: damageKind, minimum: damageMinimum },
             modifiers: modifiers.map(line => ({ words: line.words, minimum: line.minimum === '' ? undefined : Number(line.minimum), required: line.required })) };
         const result = wish
             ? await Object.assign(change, { wishId: wish.id, details: values }).execute()
@@ -45,6 +53,13 @@ export const WishForm = ({ wish, starter, character = '', characters, money, can
                 <div className='field'><label htmlFor='wish-class'>Item class (as copied)</label><input id='wish-class' className='plain' value={itemClass} required maxLength={80} placeholder='Rings' onChange={event => setItemClass(event.target.value)} /></div>
                 <div className='field'><label htmlFor='wish-character'>Character (optional)</label><select id='wish-character' className='plain' value={owner} onChange={event => setOwner(event.target.value)}><option value=''>Any character</option>{[...new Set([...characters, ...(owner ? [owner] : [])])].map(one => <option key={one}>{one}</option>)}</select></div>
             </div>
+            <fieldset>
+                <legend>Weapon damage (optional)</legend>
+                <div className='bar'>
+                    <div className='field'><label htmlFor='wish-damage-kind'>Damage type</label><Dropdown id='wish-damage-kind' options={damageOptions} value={damageKind} onChange={setDamageKind} /></div>
+                    <div className='field'><label htmlFor='wish-damage'>Minimum damage per second</label><NumericInput id='wish-damage' className='plain' min={0} step='any' value={damageMinimum} onChange={setDamageMinimum} /></div>
+                </div>
+            </fieldset>
             {!!starter?.lines.length && (
                 <fieldset>
                     <legend>Lines from {starter.name}</legend>

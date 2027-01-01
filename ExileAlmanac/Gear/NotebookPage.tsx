@@ -7,6 +7,7 @@ import { useMarket } from '../Market/useMarket';
 import { plural } from '../Ui/format';
 import { Page, Section } from '../Ui/Page';
 import { Notice, QueryView } from '../Ui/QueryView';
+import { ItemNumbersComparison } from './ItemNumbersSummary';
 import { ComparedLines } from './ComparedLines';
 import { CompareItems } from './Comparing/Comparing';
 import { KeepForm } from './KeepForm';
@@ -19,7 +20,10 @@ const Comparison = ({ first, second }: { first: Guid; second: Guid }) => {
     const found = comparison.data?.lines ? comparison.data : undefined;
     return (
         <Section title='Side by side' note='Lines that differ are marked.'>
-            {found ? <ComparedLines first={found.first} second={found.second} lines={found.lines} /> : <p className='quiet' role='status'>Loading…</p>}
+            {found ? <>
+                <ItemNumbersComparison first={found.first} second={found.second} before={found.firstNumbers} after={found.secondNumbers} />
+                <ComparedLines first={found.first} second={found.second} lines={found.lines} />
+            </> : <p className='quiet' role='status'>Loading…</p>}
         </Section>
     );
 };

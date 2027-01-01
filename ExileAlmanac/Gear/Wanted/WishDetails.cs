@@ -6,11 +6,25 @@ namespace ExileAlmanac.Gear.Wanted;
 /// <summary>Words from a copied line, with an optional minimum on its first number.</summary>
 public record WantedModifier(string Words, double? Minimum, bool Required);
 
-/// <summary>What the player hopes to find and what they would pay, in Divine Orbs.</summary>
-public record WishDetails(string Name, string ItemClass, string Character, WantedModifier[] Modifiers, double? BudgetDivine, string Reason)
+/// <summary>Which kind of weapon damage a wish asks for.</summary>
+public enum DamageKind
 {
-    internal WishDetails Clean() => new(Name.Trim(), ItemClass.Trim(), Character.Trim(),
-        [.. Modifiers.Select(modifier => modifier with { Words = WaystoneLine.Read(modifier.Words).Pattern })], BudgetDivine, Reason.Trim());
+    Total = 0,
+    Physical = 1,
+    Elemental = 2
+}
+
+/// <summary>The least damage per second the weapon must show.</summary>
+public record WantedDamage(DamageKind Kind, double Minimum);
+
+/// <summary>What the player hopes to find and what they would pay, in Divine Orbs.</summary>
+public record WishDetails(string Name, string ItemClass, string Character, WantedModifier[] Modifiers, double? BudgetDivine, string Reason, WantedDamage? Damage = null)
+{
+    internal WishDetails Clean() => this with
+    {
+        Name = Name.Trim(), ItemClass = ItemClass.Trim(), Character = Character.Trim(), Reason = Reason.Trim(),
+        Modifiers = [.. Modifiers.Select(modifier => modifier with { Words = WaystoneLine.Read(modifier.Words).Pattern })]
+    };
 }
 
 public class WishDetailsValidator : AbstractValidator<WishDetails>
@@ -22,6 +36,12 @@ public class WishDetailsValidator : AbstractValidator<WishDetails>
         RuleFor(details => details.Character).NotNull().MaximumLength(80);
         RuleFor(details => details.Reason).NotNull().MaximumLength(500);
         RuleFor(details => details.BudgetDivine).Must(WishPrice.IsOptionalPrice).WithMessage("Enter a maximum price of zero or more.");
+        RuleFor(details => details.Damage!).ChildRules(damage =>
+        {
+            damage.RuleFor(goal => goal.Kind).IsInEnum();
+            damage.RuleFor(goal => goal.Minimum).Must(value => double.IsFinite(value) && value >= 0)
+                .WithMessage("Enter damage per second of zero or more.");
+        });
         RuleFor(details => details.Modifiers).NotNull();
         RuleForEach(details => details.Modifiers).NotNull().ChildRules(modifier =>
         {

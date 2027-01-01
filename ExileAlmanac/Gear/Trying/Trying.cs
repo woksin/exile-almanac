@@ -38,6 +38,10 @@ public record SpareResistance(GearSlot Slot, string Item, GearStat Element, doub
 public record GearTrial(
     string Problem, string Item, string Replaces, StatChange[] Stats, ResistanceChange[] Resistances, SpareResistance[] Spare, ComparedLine[] Lines)
 {
+    public ItemNumbers? WornNumbers { get; init; }
+
+    public ItemNumbers? PastedNumbers { get; init; }
+
     /// <summary>Tries an item in a slot without recording anything.</summary>
     /// <param name="character">The character.</param>
     /// <param name="slot">The slot.</param>
@@ -66,7 +70,11 @@ public record GearTrial(
             [.. gear.Totals.Zip(after, (before, then) => new StatChange(before.Stat, before.Value, then.Value)).Where(change => change.Before != change.After)],
             resistances,
             [.. gear.Worn.Where(worn => worn.Slot != slot).SelectMany(worn => Spares(worn, resistances))],
-            ItemLines.Compare(current?.Lines ?? [], lines));
+            ItemLines.Compare(current?.Lines ?? [], lines))
+        {
+            WornNumbers = current?.Numbers,
+            PastedNumbers = ItemNumbers.Of(item)
+        };
     }
 
     static ResistanceChange Change(ResistanceTotal before, StatTotal[] gear)

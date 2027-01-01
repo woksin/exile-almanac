@@ -6,6 +6,7 @@ import { formatDateTime } from '../Ui/format';
 import { Section } from '../Ui/Page';
 import { allSlots, formatStat, slotLabels, statLabels } from './gearLabels';
 import type { GearSlot } from './GearSlot';
+import { ItemNumbersSummary } from './ItemNumbersSummary';
 import { ItemsInNotebook, type KeptItem } from './Notebook/Notebook';
 import { TakeOffItem } from './TakingOff/TakingOff';
 import { WearForm } from './WearForm';
@@ -40,6 +41,7 @@ const Slot = ({ character, slot, worn, items }: { character: string; slot: GearS
                     {worn && <Button outlined size='small' label='Take off' aria-label={`Take off ${worn.item.name}`} onClick={() => void takeOff()} />}
                 </div>
             </div>
+            <ItemNumbersSummary numbers={worn?.numbers} />
             {open && <FillSlot character={character} slot={slot} items={items} onDone={() => setOpen(false)} />}
             {message && <p role='alert' className='bad'>{message}</p>}
         </li>
