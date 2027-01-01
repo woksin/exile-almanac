@@ -32,6 +32,7 @@ export const navigation: NavigationGroup[] = [
     ] },
     { title: 'Workbench', items: [
         { path: '/crafts', label: 'Crafts' },
+        { path: '/modifiers', label: 'Modifiers' },
         { path: '/chances', label: 'Chances' },
         { path: '/searches', label: 'Searches' },
         { path: '/filter', label: 'Loot filter' }

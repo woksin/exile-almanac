@@ -5,6 +5,7 @@ import { Button } from '@cratis/components/Common';
 import type { Money } from '../Market/units';
 import { failure } from '../Ui/failure';
 import { formatDateTime } from '../Ui/format';
+import { ModifiersFromItem } from '../Workbench/Modifiers';
 import { type ChosenOrigin, notSaid, originValues } from './chosenOrigin';
 import { CorrectItemOrigin } from './Correcting/Correcting';
 import { DiscardItem } from './Discarding/Discarding';
@@ -13,6 +14,7 @@ import { ItemNumbersSummary } from './ItemNumbersSummary';
 import { ItemLineList } from './ItemLineList';
 import { ItemOrigin } from './Keeping/ItemOrigin';
 import { ItemMomentKind } from './Notebook/ItemMomentKind';
+import type { ItemLine } from './Reading/ItemReading';
 import type { ItemMoment, KeptItem } from './Notebook/Notebook';
 import { NoteItem } from './Noting/Noting';
 import { OriginFields } from './OriginFields';
@@ -44,10 +46,16 @@ const describe = (moment: ItemMoment, item: KeptItem, money: Money) => {
     }
 };
 
+const ReadNotebookLines = ({ itemId, lines }: { itemId: string; lines: ItemLine[] }) => {
+    const [result] = ModifiersFromItem.use({ itemId });
+    return <ItemLineList lines={lines} answer={result.isReady && result.isSuccess ? result.data?.item : undefined} />;
+};
+
 interface NotebookEntryProps { league: string; item: KeptItem; money: Money; characters: string[]; picked: boolean; onPick: () => void }
 
 export const NotebookEntry = ({ league, item, money, characters, picked, onPick }: NotebookEntryProps) => {
     const [open, setOpen] = useState<'wear' | 'note' | 'origin'>();
+    const [reading, setReading] = useState(false);
     const [note, setNote] = useState('');
     const [chosen, setChosen] = useState<ChosenOrigin>(notSaid);
     const [message, setMessage] = useState('');
@@ -97,6 +105,7 @@ export const NotebookEntry = ({ league, item, money, characters, picked, onPick 
                     <label><input type='checkbox' checked={picked} onChange={onPick} aria-label={`Compare ${item.item.name}`} /> Compare</label>
                     {item.slots.length > 0 && <Button outlined size='small' label='Wear' aria-expanded={open === 'wear'} onClick={() => toggle('wear')} />}
                     <Link to={`/wanted?from=${id}`}>Wish from this item</Link>
+                    <Link to={`/modifiers?from=${id}`}>Tiers and open slots</Link>
                     <Button outlined size='small' label='Note' aria-expanded={open === 'note'} onClick={() => toggle('note')} />
                     <Button outlined size='small' label='Origin' aria-expanded={open === 'origin'} onClick={() => toggle('origin')} />
                     {!worn && <Button outlined size='small' label='Remove' onClick={() => void remove()} />}
@@ -119,10 +128,10 @@ export const NotebookEntry = ({ league, item, money, characters, picked, onPick 
                 </form>
             )}
             {message && <p role='alert' className='bad'>{message}</p>}
-            <details>
+            <details onToggle={event => setReading(event.currentTarget.open)}>
                 <summary>Everything on it, and what happened to it</summary>
                 <div className='columns'>
-                    <ItemLineList lines={item.lines} />
+                    {reading ? <ReadNotebookLines itemId={id} lines={item.lines} /> : <ItemLineList lines={item.lines} />}
                     <ul className='facts'>{item.life.map((moment, index) => <li key={index}>{formatDateTime(moment.at)}: {describe(moment, item, money)}</li>)}</ul>
                 </div>
             </details>

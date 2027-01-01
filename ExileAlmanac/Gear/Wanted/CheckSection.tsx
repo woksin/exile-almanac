@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Guid } from '@cratis/fundamentals';
 import { Button } from '@cratis/components/Common';
 import { failure } from '../../Ui/failure';
 import { formatAmount, plural } from '../../Ui/format';
 import { Section } from '../../Ui/Page';
+import { certainTier, useModifierAnswer } from '../../Workbench/Modifiers';
 import { formatDamage, ItemNumbersComparison, ItemNumbersSummary } from '../ItemNumbersSummary';
 import { damageLabels } from './damageLabels';
 import { ComparedLines } from '../ComparedLines';
@@ -68,6 +70,15 @@ const Results = ({ check }: { check: WantedItemCheck }) => {
     );
 };
 
+const ModifierTiers = ({ text }: { text: string }) => {
+    const answer = useModifierAnswer(text)?.answer;
+    if (!answer?.lines.length) return null;
+    return <ul className='plain-list'>{answer.lines.map(line => {
+        const label = certainTier(answer, line.index);
+        return <li key={line.index}>{line.text}{label && <> <small className='quiet'>{label}</small></>}</li>;
+    })}</ul>;
+};
+
 export const CheckSection = ({ league, wishes, text, onText }: { league: string; wishes: WantedItem[]; text: string; onText: (text: string) => void }) => {
     const [answer, setAnswer] = useState<{ text: string; check?: WantedItemCheck; message: string }>();
     const [kept, setKept] = useState({ text: '', message: '', success: false });
@@ -92,7 +103,8 @@ export const CheckSection = ({ league, wishes, text, onText }: { league: string;
             <div className='field'><label htmlFor='wanted-copy'>Copy an item with Ctrl+C in the game, then paste it here.</label><textarea id='wanted-copy' className='plain' rows={4} spellCheck={false} value={text} onChange={event => onText(event.target.value)} /></div>
             {text.trim() && !result && <p className='quiet' role='status'>Checking…</p>}
             {result?.message && <p className='bad' role='alert'>{result.message}</p>}
-            {result?.check && <><Results check={result.check} /><Button outlined label='Keep in the notebook' disabled={kept.text === text && kept.success} onClick={() => void save()} /></>}
+            {result?.check && <><Results check={result.check} /><ModifierTiers text={text} />
+                <p><Link to='/modifiers' state={{ text }}>Tiers and open slots</Link></p><Button outlined label='Keep in the notebook' disabled={kept.text === text && kept.success} onClick={() => void save()} /></>}
             {kept.text === text && kept.success && <p className='quiet' role='status'>Added to the notebook.</p>}
             {kept.text === text && kept.message && <p className='bad' role='alert'>{kept.message}</p>}
         </Section>

@@ -6,7 +6,7 @@ using ModelContextProtocol;
 
 namespace ExileAlmanac.Mcp;
 
-/// <summary>Performs only the query routes the tools name, using Arc's JSON GET contract.</summary>
+/// <summary>Performs only the query routes the tools name, using the local Arc JSON contract.</summary>
 sealed class AlmanacQueries(LoopbackAddress address, HttpMessageHandler? handler = null) : IDisposable
 {
     readonly HttpClient _http = new(handler ?? address.CreateHandler())
@@ -38,20 +38,34 @@ sealed class AlmanacQueries(LoopbackAddress address, HttpMessageHandler? handler
     internal async Task<JsonObject[]> Rows(Query query, CancellationToken cancellationToken, params (string Name, string Value)[] arguments) =>
         (await Read(query, cancellationToken, arguments)).Objects();
 
+    // A JSON body keeps the player's copy out of the URL and can carry a full detailed item.
+    internal async Task<JsonObject> ItemModifiers(string text, CancellationToken cancellationToken)
+    {
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/workbench/modifiers") { Content = JsonContent.Create(new { text }) };
+        var result = await Send(request, cancellationToken);
+        return result.Response as JsonObject ?? throw new McpException("The almanac did not return a modifier answer.");
+    }
+
     async Task<JsonNode?> Read(Query query, CancellationToken cancellationToken, params (string Name, string Value)[] arguments)
     {
         var parameters = arguments.Where(argument => argument.Value.Length > 0)
             .Select(argument => $"{Uri.EscapeDataString(argument.Name)}={Uri.EscapeDataString(argument.Value)}");
         var path = $"{query.Path}?{string.Join('&', parameters.Prepend("waitForFirstResult=true&waitForFirstResultTimeout=8"))}";
+        using var request = new HttpRequestMessage(HttpMethod.Get, path);
+        return (await Send(request, cancellationToken)).Data;
+    }
+
+    async Task<ArcResult> Send(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
         try
         {
-            using var response = await _http.GetAsync(path, cancellationToken);
+            using var response = await _http.SendAsync(request, cancellationToken);
             if (!response.IsSuccessStatusCode)
                 throw new McpException($"The almanac refused its query (HTTP {(int)response.StatusCode}). Check that the running almanac matches this tool server.");
             var result = await response.Content.ReadFromJsonAsync<ArcResult>(cancellationToken);
             if (result is null || !result.IsSuccess)
                 throw new McpException("The almanac could not answer its query. Check that it is ready and try again.");
-            return result.Data;
+            return result;
         }
         catch (HttpRequestException)
         {
@@ -69,7 +83,7 @@ sealed class AlmanacQueries(LoopbackAddress address, HttpMessageHandler? handler
 
     public void Dispose() => _http.Dispose();
 
-    sealed record ArcResult(bool IsSuccess, JsonNode? Data);
+    sealed record ArcResult(bool IsSuccess, JsonNode? Data, JsonNode? Response);
 }
 
 sealed record Query

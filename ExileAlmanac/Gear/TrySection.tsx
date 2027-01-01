@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Guid } from '@cratis/fundamentals';
 import { Button } from '@cratis/components/Common';
 import { useMarket } from '../Market/useMarket';
@@ -74,6 +75,7 @@ const Trial = ({ character, slot, text, onWorn }: { character: string; slot: Gea
     return (
         <>
             <Outcome trial={trial} />
+            <p><Link to='/modifiers' state={{ text }}>Tiers and open slots</Link></p>
             <div className='bar' style={{ marginTop: '1rem' }}>
                 {!kept && <OriginFields id='try' league={league} chosen={chosen} onChange={setChosen} />}
                 <Button label='I wear this now' onClick={() => void wear()} />

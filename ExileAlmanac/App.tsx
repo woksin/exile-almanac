@@ -45,6 +45,7 @@ import { WorthPage } from './Vault/Worth/WorthPage';
 import { ChancesPage } from './Workbench/Chances/ChancesPage';
 import { CraftsPage } from './Workbench/Crafts/CraftsPage';
 import { FilterPage } from './Workbench/Filter/FilterPage';
+import { ModifiersPage } from './Workbench/Modifiers';
 import { SearchesPage } from './Workbench/Searches/SearchesPage';
 
 // The explorer brings its own drawing engine, so it loads only when it is opened.
@@ -86,6 +87,7 @@ const App = () => (
                     <Route path='/wanted' element={<WantedPage />} />
                     <Route path='/builds' element={<BuildsPage />} />
                     <Route path='/crafts' element={<CraftsPage />} />
+                    <Route path='/modifiers' element={<ModifiersPage />} />
                     <Route path='/chances' element={<ChancesPage />} />
                     <Route path='/searches' element={<SearchesPage />} />
                     <Route path='/filter' element={<FilterPage />} />
