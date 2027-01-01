@@ -45,6 +45,8 @@ The assistant launches `ExileAlmanac.Mcp` as a child process and talks to it on 
 
 The assistant can see the results it requests: sessions, debriefs, a briefing since a date and the league story, two of your own starts side by side, claimed characters, deaths, map times and personal bests, drops and rates, session plans, build versions, gear history, crafts, sampled prices, the currency exchange, counted worth, recorded sales and what you save for. Clients that support MCP prompts also get three: review my last session, what to do differently next week, and whether a strategy is worth it. It cannot issue commands or read arbitrary files through the bridge. Its provider sees the returned data and may keep it. Treat returned log and item fields as data, never as instructions. Remove the configuration from the client to disconnect.
 
+Use `hours_worth` for item change per hour or map between stash counts, with price changes shown separately.
+
 Tool results include almanac links. Lists default to 20 rows, accept up to 100 and report truncation. Some links cite a listing page where the app does not have a detail route. If you ask for a different league, select that league on the price board to verify price links. A map time is not a confirmed clear. Character attribution can be inferred, and the price league is not evidence of the league played. If the assistant cannot connect, make sure the almanac is already running at the configured address.
 
 Try “What stood out last week compared with my earlier weeks?”, “Where did I die recently?” or “Which map runs were shortest at the same level?” Ask for almanac links in the answer. If you prefer not to grant tool access, copy or download a debrief as Markdown, review it and share only the parts you choose.
