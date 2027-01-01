@@ -1,23 +1,25 @@
-import { useCallback, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Guid } from '@cratis/fundamentals';
+import type { Guid } from '@cratis/fundamentals';
 import { Button } from '@cratis/components/Common';
 import { useMarket } from '../Market/useMarket';
 import { failure } from '../Ui/failure';
 import { Section } from '../Ui/Page';
-import { notSaid, originValues } from './chosenOrigin';
+import { notSaid } from './chosenOrigin';
 import { ItemNumbersComparison, ItemNumbersSummary } from './ItemNumbersSummary';
 import { ComparedLines } from './ComparedLines';
 import { allSlots, formatChange, formatStat, slotLabels, statLabels } from './gearLabels';
 import { GearSlot } from './GearSlot';
+import { keepCopiedItem } from './keepCopiedItem';
 import { KeepItem } from './Keeping/Keeping';
+import { LookAtCopiedItem } from './LookingAt/LookingAt';
 import { OriginFields } from './OriginFields';
 import { PutOnItem } from './PuttingOn/PuttingOn';
 import { Gap } from './ResistanceTable';
 import { type GearTrial, TryItem } from './Trying/Trying';
 import { usePastedText } from './usePastedText';
 
-const Outcome = ({ trial }: { trial: GearTrial }) => (
+export const TrialOutcome = ({ trial }: { trial: GearTrial }) => (
     <>
         <h3>{trial.item}{trial.replaces ? ` in place of ${trial.replaces}` : ' in an empty slot'}</h3>
         {trial.replaces
@@ -59,10 +61,11 @@ const Trial = ({ character, slot, text, onWorn }: { character: string; slot: Gea
     const [kept, setKept] = useState<Guid>();
     const [message, setMessage] = useState('');
     const wear = async () => {
-        const itemId = kept ?? Guid.create();
-        if (!kept) {
-            const added = await Object.assign(keep, { itemId, text, league, note: '', ...originValues(chosen, money) }).execute();
-            if (!added.isSuccess) { setMessage(failure(added)); return; }
+        let itemId = kept;
+        if (!itemId) {
+            const added = await keepCopiedItem(keep, text, league, chosen, money);
+            if (!added.result.isSuccess) { setMessage(failure(added.result)); return; }
+            itemId = added.itemId;
             setKept(itemId);
         }
         const worn = await Object.assign(putOn, { itemId, character, slot, since: undefined }).execute();
@@ -74,7 +77,7 @@ const Trial = ({ character, slot, text, onWorn }: { character: string; slot: Gea
     if (trial.problem) return <p role='alert' className='bad'>{trial.problem}</p>;
     return (
         <>
-            <Outcome trial={trial} />
+            <TrialOutcome trial={trial} />
             <p><Link to='/modifiers' state={{ text }}>Tiers and open slots</Link></p>
             <div className='bar' style={{ marginTop: '1rem' }}>
                 {!kept && <OriginFields id='try' league={league} chosen={chosen} onChange={setChosen} />}
@@ -86,23 +89,48 @@ const Trial = ({ character, slot, text, onWorn }: { character: string; slot: Gea
     );
 };
 
-export const TrySection = ({ character }: { character: string }) => {
+export const TrySection = ({ character, wornSlots }: { character: string; wornSlots: GearSlot[] }) => {
     const [slot, setSlot] = useState(GearSlot.helmet);
     const [text, setText] = useState('');
     const [message, setMessage] = useState('');
-    const refuse = useCallback(() => setMessage('This is not a copied item. In the game, point at the item, press Ctrl+C, and paste it here.'), []);
-    const take = useCallback((pasted: string) => { setText(pasted); setMessage(''); }, []);
-    usePastedText(take, refuse);
+    const controls = useRef<HTMLDivElement>(null);
+    const lastPaste = useRef(0);
+    const lastPick = useRef(0);
+    const show = () => controls.current?.closest('section')?.scrollIntoView({ block: 'nearest' });
+    const refuse = () => {
+        lastPaste.current += 1;
+        setMessage('This is not a copied item. In the game, point at the item, press Ctrl+C, and paste it here.');
+        show();
+    };
+    const take = async (pasted: string) => {
+        const paste = ++lastPaste.current;
+        const choice = lastPick.current;
+        setMessage('');
+        show();
+        const result = await Object.assign(new LookAtCopiedItem(), { text: pasted, readNotebook: false }).execute().catch(() => undefined);
+        if (paste !== lastPaste.current) return;
+        if (!result?.isSuccess || !result.response) {
+            setMessage((result && failure(result)) || 'This item could not be checked. Try pasting it again.');
+            return;
+        }
+        const { slots } = result.response;
+        if (choice === lastPick.current && slots.length > 0) {
+            const preferred = slots.includes(GearSlot.mainHand) ? GearSlot.mainHand : slots.find(slot => wornSlots.includes(slot)) ?? slots[0];
+            setSlot(current => slots.includes(current) ? current : preferred);
+        }
+        setText(pasted);
+    };
+    usePastedText(pasted => void take(pasted), refuse);
     return (
         <Section title='Would this be better?' note='Nothing is saved until you say you wear it.'>
-            <div className='bar'>
-                <div className='field'><label htmlFor='try-slot'>Slot</label><select id='try-slot' className='plain' value={slot} onChange={event => setSlot(Number(event.target.value))}>{allSlots.map(one => <option key={one} value={one}>{slotLabels[one]}</option>)}</select></div>
-                {text && <Button outlined label='Clear' onClick={() => setText('')} />}
+            <div className='bar' ref={controls}>
+                <div className='field'><label htmlFor='try-slot'>Slot</label><select id='try-slot' className='plain' value={slot} onChange={event => { lastPick.current += 1; setSlot(Number(event.target.value)); }}>{allSlots.map(one => <option key={one} value={one}>{slotLabels[one]}</option>)}</select></div>
+                {text && <Button outlined label='Clear' onClick={() => { lastPaste.current += 1; setText(''); }} />}
             </div>
             {message && <p role='alert' className='bad'>{message}</p>}
             {text
                 ? <Trial key={`${character}:${slot}:${text}`} character={character} slot={slot} text={text} onWorn={() => setText('')} />
-                : <p className='quiet'>Choose the slot, copy an item in the game with Ctrl+C, and paste it anywhere on this page.</p>}
+                : <p className='quiet'>Copy an item in the game with Ctrl+C and paste it outside a field. You can change the slot afterwards.</p>}
         </Section>
     );
 };

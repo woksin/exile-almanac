@@ -51,6 +51,11 @@ const Affix = ({ affix, answer }: { affix: ItemAffix; answer: ModifierAnswer }) 
     </li>
 );
 
+/** The room left in one line, for where the modifiers themselves are not listed by side. */
+export const OpenSlots = ({ slots }: { slots: ModifierSlots }) => slots.lockedBy ? <p>No room to add modifiers because this item is {slots.lockedBy}.</p> : (
+    <p>{room(slots.leastPrefixes, slots.mostPrefixes, 'prefix')} {room(slots.leastSuffixes, slots.mostSuffixes, 'suffix')}</p>
+);
+
 /** Prefixes beside suffixes, because that is how a player counts what is left. */
 const Affixes = ({ affixes, answer, slots }: { affixes: ItemAffix[]; answer: ModifierAnswer; slots?: ModifierSlots }) => (
     <div className='affix-columns'>{sides.filter(({ side }) => slots || affixes.some(affix => affix.side === side)).map(({ side, title }) => (
@@ -127,11 +132,16 @@ const NotebookResult = ({ from }: { from: string }) => {
 };
 
 export const ModifiersPage = () => {
-    const [params, setParams] = useSearchParams();
     const location = useLocation();
-    const from = params.get('from') ?? '';
     const state = location.state as { text?: unknown } | null;
-    const [text, setText] = useState(typeof state?.text === 'string' ? state.text : '');
+    const text = typeof state?.text === 'string' ? state.text : '';
+    return <Modifiers key={text ? location.key : undefined} initialText={text} />;
+};
+
+const Modifiers = ({ initialText }: { initialText: string }) => {
+    const [params, setParams] = useSearchParams();
+    const from = params.get('from') ?? '';
+    const [text, setText] = useState(initialText);
     const [browsing, setBrowsing] = useState(false);
     const result = useModifierAnswer(browsing ? '' : text);
     return (

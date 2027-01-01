@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Button } from '@cratis/components/Common';
+import { usePagePaste } from '../../Finding/ItemPaste/itemPaste';
 import type { PriceLine } from '../../Market/Prices/Listing/Listing';
 import { readCopiedItems } from '../Items/readItem';
 
@@ -12,22 +13,17 @@ export const AddItems = ({ prices, onAdd }: AddItemsProps) => {
     const [message, setMessage] = useState('');
     const byName = useMemo(() => new Map(prices.map(line => [line.name.toLowerCase(), line])), [prices]);
 
-    useEffect(() => {
-        const paste = (event: ClipboardEvent) => {
-            const items = readCopiedItems(event.clipboardData?.getData('text') ?? '');
-            if (items.length === 0) return;
-            event.preventDefault();
-            const known = items.filter(item => byName.has(item.name.toLowerCase()));
-            known.forEach(item => onAdd(byName.get(item.name.toLowerCase())!, item.count, false));
-            const unknown = items.filter(item => !known.includes(item)).map(item => item.name);
-            setMessage([
-                known.length > 0 ? `Added ${known.map(item => `${item.count} × ${item.name}`).join(', ')}.` : '',
-                unknown.length > 0 ? `No price is known for ${unknown.join(', ')}, so it was left out.` : ''
-            ].filter(Boolean).join(' '));
-        };
-        window.addEventListener('paste', paste);
-        return () => window.removeEventListener('paste', paste);
-    }, [byName, onAdd]);
+    usePagePaste(useCallback((text: string) => {
+        const items = readCopiedItems(text);
+        if (items.length === 0) return;
+        const known = items.filter(item => byName.has(item.name.toLowerCase()));
+        known.forEach(item => onAdd(byName.get(item.name.toLowerCase())!, item.count, false));
+        const unknown = items.filter(item => !known.includes(item)).map(item => item.name);
+        setMessage([
+            known.length > 0 ? `Added ${known.map(item => `${item.count} × ${item.name}`).join(', ')}.` : '',
+            unknown.length > 0 ? `No price is known for ${unknown.join(', ')}, so it was left out.` : ''
+        ].filter(Boolean).join(' '));
+    }, [byName, onAdd]));
 
     const submit = (event: React.FormEvent) => {
         event.preventDefault();

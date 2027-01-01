@@ -8,43 +8,19 @@ import { useMarket } from '../../Market/useMarket';
 import { failure } from '../../Ui/failure';
 import { formatAmount, plural } from '../../Ui/format';
 import { Page, Section } from '../../Ui/Page';
-import { PriceInput, type RealUnit } from '../../Ui/PriceInput';
+import { type RealUnit } from '../../Ui/PriceInput';
 import { Notice, QueryView } from '../../Ui/QueryView';
 import { wishedStat } from '../gearLabels';
 import { formatDamage } from '../ItemNumbersSummary';
 import { damageLabels } from './damageLabels';
 import { CheckSection } from './CheckSection';
-import { FindWantedItem } from './Finding/Finding';
+import { FoundForm, priceCanConvert } from './FoundForm';
 import { GiveUpSearch } from './GivingUp/GivingUp';
 import { Wishes, type WantedItem } from './Listing/Listing';
 import { WishFromItem } from './Starting/Starting';
 import { WishForm } from './WishForm';
 
 interface WishMoney { money: Money; canConvert: (unit: RealUnit) => boolean }
-
-const FoundForm = ({ wish, paste, money, canConvert, onDone }: WishMoney & { wish: WantedItem; paste: string; onDone: () => void }) => {
-    const [text, setText] = useState(paste);
-    const [amount, setAmount] = useState('');
-    const [unit, setUnit] = useState<RealUnit>('divine');
-    const [message, setMessage] = useState('');
-    const [find] = FindWantedItem.use();
-    const id = String(wish.id);
-    const submit = async (event: React.FormEvent) => {
-        event.preventDefault();
-        if (amount !== '' && !canConvert(unit)) { setMessage('There is no rate for this currency yet. Enter the price in Divine Orbs.'); return; }
-        const result = await Object.assign(find, { wishId: wish.id, text, paidDivine: amount === '' ? undefined : money.toDivine(Number(amount), unit) }).execute();
-        setMessage(failure(result));
-        if (result.isSuccess) onDone();
-    };
-    return (
-        <form onSubmit={event => void submit(event)}>
-            <div className='field'><label htmlFor={`found-${id}`}>Copied item</label><textarea id={`found-${id}`} className='plain' required rows={4} spellCheck={false} value={text} onChange={event => setText(event.target.value)} /></div>
-            <div className='bar'><PriceInput id={`paid-${id}`} label='Paid (optional)' amount={amount} unit={unit} optional onAmount={setAmount} onUnit={setUnit} />
-                <Button label='Record found item' type='submit' /><Button text type='button' label='Cancel' onClick={onDone} /></div>
-            {message && <p className='bad' role='alert'>{message}</p>}
-        </form>
-    );
-};
 
 const WishRow = ({ wish, paste, money, canConvert, onEdit }: WishMoney & { wish: WantedItem; paste: string; onEdit?: () => void }) => {
     const [finding, setFinding] = useState(false);
@@ -95,7 +71,7 @@ export const WantedPage = () => {
     const closed = rows.filter(wish => !wish.isOpen);
     const editing = open.find(wish => String(wish.id) === draft);
     const linked = rows.find(wish => String(wish.id) === params.get('wish'));
-    const canConvert = (unit: RealUnit) => unit === 'divine' || !!prices.data?.some(line => line.id === (unit === 'chaos' ? 'CurrencyRerollRare' : 'CurrencyAddModToRare') && line.divine > 0);
+    const canConvert = (unit: RealUnit) => priceCanConvert(prices.data, unit);
     const done = () => { setDraft(undefined); if (from) setParams({}, { replace: true }); };
     return (
         <Page title='Wanted' lead='Write down what you are looking for. Check a copied item against your wishes and what you wear.'>

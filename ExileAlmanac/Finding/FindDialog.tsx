@@ -1,8 +1,10 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { Button } from '@cratis/components/Common';
 import { Dialog } from '@cratis/components/Dialogs';
 import { useMarket } from '../Market/useMarket';
 import { plural } from '../Ui/format';
+import { looksLikeCopy } from './ItemPaste/itemPaste';
 import { MatchingThings } from './Matching/Matching';
 import { matchingPages, recentPages } from './pages';
 import { fromPage, fromThing, type Result } from './results';
@@ -30,7 +32,7 @@ const announcement = (typed: boolean, searching: boolean, count: number) => {
     return count ? plural(count, 'result') : 'Nothing found';
 };
 
-export const FindDialog = ({ onClose }: { onClose: () => void }) => {
+export const FindDialog = ({ onClose, onItem }: { onClose: () => void; onItem: (text: string) => void }) => {
     const [text, setText] = useState('');
     const [active, setActive] = useState(0);
     const input = useRef<HTMLInputElement>(null);
@@ -73,6 +75,10 @@ export const FindDialog = ({ onClose }: { onClose: () => void }) => {
                     role='combobox' aria-autocomplete='list' aria-expanded={results.length > 0} aria-controls={listId}
                     aria-activedescendant={results.length ? optionId(current) : undefined}
                     onChange={event => { setText(event.target.value); setActive(0); }} onKeyDown={onKeyDown}
+                    onPaste={event => {
+                        const copy = event.clipboardData.getData('text');
+                        if (looksLikeCopy(copy)) { event.preventDefault(); onItem(copy); }
+                    }}
                 />
                 {!typed && results.length > 0 && <p className='find-note'>Opened last</p>}
                 <ul ref={list} id={listId} role='listbox' aria-label={typed ? 'Results' : 'Pages opened last'} className='find-list'>
@@ -87,6 +93,7 @@ export const FindDialog = ({ onClose }: { onClose: () => void }) => {
                     ))}
                 </ul>
                 {typed && !searching && results.length === 0 && <p className='find-note'>Nothing found. Try fewer letters.</p>}
+                <Button outlined label='Look at an item' onClick={() => onItem('')} />
                 <p className='sr-only' role='status'>{announcement(typed, searching, results.length)}</p>
             </div>
         </Dialog>

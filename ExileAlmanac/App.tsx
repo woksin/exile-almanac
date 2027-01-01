@@ -11,6 +11,7 @@ import { BuildsPage } from './Builds/BuildsPage';
 import { CampaignPage } from './Campaign/CampaignPage';
 import { RewardsPage } from './Campaign/Rewards/Checking/RewardsPage';
 import { LevellingPage } from './Campaign/Levelling/LevellingPage';
+import { ItemPasteProvider } from './Finding/ItemPaste/ItemPasteProvider';
 import { GearPage } from './Gear/GearPage';
 import { NotebookPage } from './Gear/NotebookPage';
 import { WantedPage } from './Gear/Wanted/WantedPage';
@@ -56,54 +57,56 @@ rememberVisits();
 const App = () => (
     <DialogComponents confirmation={ConfirmationDialog} busyIndicator={BusyIndicatorDialog}>
         <BrowserRouter basename={import.meta.env.BASE_URL}>
-            <Routes>
-                <Route path='/now' element={<NowPage />} />
-                <Route element={<AppShell />}>
-                    <Route path='/' element={<TodayPage />} />
-                    <Route path='/plan' element={<PlanPage />} />
-                    <Route path='/sessions' element={<SessionsPage />} />
-                    <Route path='/sessions/:id' element={<SessionPage />} />
-                    <Route path='/characters' element={<CharactersPage />} />
-                    <Route path='/characters/:name' element={<CharacterPage />} />
-                    <Route path='/deaths' element={<DeathsPage />} />
-                    <Route path='/prices' element={<PricesPage />} />
-                    <Route path='/prices/:itemId' element={<PricePage />} />
-                    <Route path='/exchange' element={<ExchangePage />} />
-                    <Route path='/exchange/:itemId' element={<ExchangeItemPage />} />
-                    <Route path='/guess' element={<GuessPage />} />
-                    <Route path='/worth' element={<WorthPage />} />
-                    <Route path='/hours' element={<HoursPage />} />
-                    <Route path='/sales' element={<SalesPage />} />
-                    <Route path='/goals' element={<SavingsPage />} />
-                    <Route path='/maps' element={<AtlasPage />} />
-                    <Route path='/bosses' element={<BossesPage />} />
-                    <Route path='/drops' element={<DropsPage />} />
-                    <Route path='/waystones' element={<WaystonesPage />} />
-                    <Route path='/campaign' element={<CampaignPage />} />
-                    <Route path='/rewards' element={<RewardsPage />} />
-                    <Route path='/levelling' element={<LevellingPage />} />
-                    <Route path='/items' element={<NotebookPage />} />
-                    <Route path='/gear' element={<GearPage />} />
-                    <Route path='/wanted' element={<WantedPage />} />
-                    <Route path='/builds' element={<BuildsPage />} />
-                    <Route path='/crafts' element={<CraftsPage />} />
-                    <Route path='/modifiers' element={<ModifiersPage />} />
-                    <Route path='/chances' element={<ChancesPage />} />
-                    <Route path='/searches' element={<SearchesPage />} />
-                    <Route path='/filter' element={<FilterPage />} />
-                    <Route path='/weeks' element={<RecapPage />} />
-                    <Route path='/hindsight' element={<HindsightPage />} />
-                    <Route path='/ask' element={<AskPage />} />
-                    <Route path='/explorer' element={<Suspense fallback={<main className='page'><p className='quiet' role='status'>Loading…</p></main>}><ExplorerPage /></Suspense>} />
-                    <Route path='/look-back' element={<LookBackPage />} />
-                    <Route path='/league' element={<StoryPage />} />
-                    <Route path='/then-and-now' element={<ThenAndNowPage />} />
-                    <Route path='/capsules' element={<CapsulesPage />} />
-                    <Route path='/keeping' element={<KeepingPage />} />
-                    <Route path='/log' element={<LogPage />} />
-                    <Route path='*' element={<NotFoundPage />} />
-                </Route>
-            </Routes>
+            <ItemPasteProvider>
+                <Routes>
+                    <Route path='/now' element={<NowPage />} />
+                    <Route element={<AppShell />}>
+                        <Route path='/' element={<TodayPage />} />
+                        <Route path='/plan' element={<PlanPage />} />
+                        <Route path='/sessions' element={<SessionsPage />} />
+                        <Route path='/sessions/:id' element={<SessionPage />} />
+                        <Route path='/characters' element={<CharactersPage />} />
+                        <Route path='/characters/:name' element={<CharacterPage />} />
+                        <Route path='/deaths' element={<DeathsPage />} />
+                        <Route path='/prices' element={<PricesPage />} />
+                        <Route path='/prices/:itemId' element={<PricePage />} />
+                        <Route path='/exchange' element={<ExchangePage />} />
+                        <Route path='/exchange/:itemId' element={<ExchangeItemPage />} />
+                        <Route path='/guess' element={<GuessPage />} />
+                        <Route path='/worth' element={<WorthPage />} />
+                        <Route path='/hours' element={<HoursPage />} />
+                        <Route path='/sales' element={<SalesPage />} />
+                        <Route path='/goals' element={<SavingsPage />} />
+                        <Route path='/maps' element={<AtlasPage />} />
+                        <Route path='/bosses' element={<BossesPage />} />
+                        <Route path='/drops' element={<DropsPage />} />
+                        <Route path='/waystones' element={<WaystonesPage />} />
+                        <Route path='/campaign' element={<CampaignPage />} />
+                        <Route path='/rewards' element={<RewardsPage />} />
+                        <Route path='/levelling' element={<LevellingPage />} />
+                        <Route path='/items' element={<NotebookPage />} />
+                        <Route path='/gear' element={<GearPage />} />
+                        <Route path='/wanted' element={<WantedPage />} />
+                        <Route path='/builds' element={<BuildsPage />} />
+                        <Route path='/crafts' element={<CraftsPage />} />
+                        <Route path='/modifiers' element={<ModifiersPage />} />
+                        <Route path='/chances' element={<ChancesPage />} />
+                        <Route path='/searches' element={<SearchesPage />} />
+                        <Route path='/filter' element={<FilterPage />} />
+                        <Route path='/weeks' element={<RecapPage />} />
+                        <Route path='/hindsight' element={<HindsightPage />} />
+                        <Route path='/ask' element={<AskPage />} />
+                        <Route path='/explorer' element={<Suspense fallback={<main className='page'><p className='quiet' role='status'>Loading…</p></main>}><ExplorerPage /></Suspense>} />
+                        <Route path='/look-back' element={<LookBackPage />} />
+                        <Route path='/league' element={<StoryPage />} />
+                        <Route path='/then-and-now' element={<ThenAndNowPage />} />
+                        <Route path='/capsules' element={<CapsulesPage />} />
+                        <Route path='/keeping' element={<KeepingPage />} />
+                        <Route path='/log' element={<LogPage />} />
+                        <Route path='*' element={<NotFoundPage />} />
+                    </Route>
+                </Routes>
+            </ItemPasteProvider>
         </BrowserRouter>
     </DialogComponents>
 );

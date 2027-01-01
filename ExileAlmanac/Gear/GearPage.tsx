@@ -38,7 +38,7 @@ const Gear = ({ gear }: { gear: CharacterGear }) => {
                 <Figures>{figures.map(stat => <Figure key={stat} label={statLabels[stat]} value={formatStat(stat, total(stat))} />)}</Figures>
             </Section>
             <WornSection gear={gear} />
-            <TrySection character={gear.id} />
+            <TrySection character={gear.id} wornSlots={gear.worn.map(item => item.slot)} />
             <HistorySection history={gear.history} />
         </>
     );
