@@ -50,6 +50,7 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 | Second screen | `/now` in large type for a tablet or second monitor on this machine. Add `?transparent=1` for a browser source in OBS. |
 | Find | Ctrl+K (Cmd+K), `/` or the Find button: go to a page, a character, a map, a priced good, a notebook item or a session by its date. |
 | Ask your almanac | Ask on the page with a model you run or choose, off until you set one up. Under each answer are the queries it used, with links to the same figures. Or connect an outside assistant. See [Asking on the page](ExileAlmanac/Ask/asking.md). |
+| All pages | What every page answers. Put the ones you use at the top of the menu and hide the rest. |
 | Keeping | Export everything, restore player history into a new almanac, or see how to start over. |
 
 - **Marked days.** Mark a patch, a new controller or a holiday, and see it on the charts over time. Look back says when one lies inside the play it compares.
