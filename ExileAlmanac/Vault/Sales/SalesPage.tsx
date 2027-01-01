@@ -1,5 +1,4 @@
-import { useMemo, useState } from 'react';
-import { Guid } from '@cratis/fundamentals';
+import { useState } from 'react';
 import { Button } from '@cratis/components/Common';
 import { UnitPicker } from '../../Market/UnitPicker';
 import { useMarket } from '../../Market/useMarket';
@@ -10,43 +9,12 @@ import { Figure, Figures, Page, Section } from '../../Ui/Page';
 import { PriceInput, type RealUnit } from '../../Ui/PriceInput';
 import { Notice, QueryView } from '../../Ui/QueryView';
 import { useNow } from '../../Ui/useNow';
-import { readCopiedItems } from '../Items/readItem';
 import { SalesInLeague, type Sale } from './Listing/Listing';
 import { SaleState } from './Listing/SaleState';
-import { OfferItem } from './Offering/Offering';
+import { OfferForm } from './OfferForm';
 import { RepriceItem } from './Repricing/Repricing';
 import { SellItem } from './Selling/Selling';
 import { WithdrawItem } from './Withdrawing/Withdrawing';
-
-const OfferForm = ({ league, money }: { league: string; money: Money }) => {
-    const [text, setText] = useState('');
-    const [amount, setAmount] = useState('');
-    const [unit, setUnit] = useState<RealUnit>('divine');
-    const [message, setMessage] = useState('');
-    const [command] = OfferItem.use();
-    const item = useMemo(() => readCopiedItems(text)[0], [text]);
-    const submit = async (event: React.FormEvent) => {
-        event.preventDefault();
-        Object.assign(command, { saleId: Guid.create(), league, itemText: text, askingDivine: money.toDivine(Number(amount), unit) });
-        const result = await command.execute();
-        setMessage(failure(result));
-        if (result.isSuccess) { setText(''); setAmount(''); }
-    };
-    return (
-        <form onSubmit={event => void submit(event)}>
-            <div className='field' style={{ marginBottom: '0.9rem' }}>
-                <label htmlFor='offer-text'>The item, copied in the game with Ctrl+C</label>
-                <textarea id='offer-text' className='plain' rows={item ? 4 : 3} required value={text} onChange={event => setText(event.target.value)} />
-                <p className='quiet' role='status'>{item ? `${item.name}${item.base ? `, ${item.base}` : ''} (${item.rarity})` : text ? 'This does not look like a copied item.' : ''}</p>
-            </div>
-            <div className='bar'>
-                <PriceInput id='offer-price' label='Asking price' amount={amount} unit={unit} onAmount={setAmount} onUnit={setUnit} />
-                <Button type='submit' label='Add to sales' disabled={!item} />
-            </div>
-            {message && <p role='alert' className='bad'>{message}</p>}
-        </form>
-    );
-};
 
 const Offer = ({ sale, money, now }: { sale: Sale; money: Money; now: number }) => {
     const asked = sale.asked[sale.asked.length - 1];

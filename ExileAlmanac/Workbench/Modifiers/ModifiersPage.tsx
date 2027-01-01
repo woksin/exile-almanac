@@ -26,7 +26,7 @@ const guidance: Record<string, string> = {
 const room = (least: number, most: number, side: string) => most === 0 ? `No room for another ${side}.` :
     `Room for ${least === most ? most : `${least} to ${most}`} more ${side}${most === 1 ? '' : 'es'}.`;
 
-const OpenSlots = ({ slots }: { slots: ModifierSlots }) => slots.lockedBy ? <p>No room to add modifiers because this item is {slots.lockedBy}.</p> : (
+export const OpenSlots = ({ slots }: { slots: ModifierSlots }) => slots.lockedBy ? <p>No room to add modifiers because this item is {slots.lockedBy}.</p> : (
     <p>{room(slots.leastPrefixes, slots.mostPrefixes, 'prefix')} {room(slots.leastSuffixes, slots.mostSuffixes, 'suffix')}</p>
 );
 
@@ -114,11 +114,16 @@ const NotebookResult = ({ from }: { from: string }) => {
 };
 
 export const ModifiersPage = () => {
-    const [params, setParams] = useSearchParams();
     const location = useLocation();
-    const from = params.get('from') ?? '';
     const state = location.state as { text?: unknown } | null;
-    const [text, setText] = useState(typeof state?.text === 'string' ? state.text : '');
+    const text = typeof state?.text === 'string' ? state.text : '';
+    return <Modifiers key={text ? location.key : undefined} initialText={text} />;
+};
+
+const Modifiers = ({ initialText }: { initialText: string }) => {
+    const [params, setParams] = useSearchParams();
+    const from = params.get('from') ?? '';
+    const [text, setText] = useState(initialText);
     const [browsing, setBrowsing] = useState(!from && !text);
     const result = useModifierAnswer(browsing ? '' : text);
     return (

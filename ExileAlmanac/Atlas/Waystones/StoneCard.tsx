@@ -22,7 +22,7 @@ const verdict = ({ toAvoid, toLookFor, unidentified }: CheckedWaystone, hasRules
 const toneOf = (line: CheckedLine) =>
     line.hits.some(hit => hit.wish === WaystoneWish.avoid) ? 'avoid' : line.hits.length > 0 ? 'look' : '';
 
-const Line = ({ line, toll, onRule }: { line: CheckedLine; toll?: ModifierToll; onRule: (text: string) => void }) => (
+const Line = ({ line, toll, onRule }: { line: CheckedLine; toll?: ModifierToll; onRule?: (text: string) => void }) => (
     <li className={`stone-line ${toneOf(line)}`}>
         <div>
             <span>{line.text}</span>
@@ -33,12 +33,12 @@ const Line = ({ line, toll, onRule }: { line: CheckedLine; toll?: ModifierToll; 
             ))}
             {toll?.enough && <p className='quiet'>Yours: {deathCounts(toll)}. {certainty(toll)}.</p>}
         </div>
-        {line.hits.length === 0 && <Button text size='small' label='Make a rule' aria-label={`Make a rule from ${line.text}`} onClick={() => onRule(line.pattern)} />}
+        {line.hits.length === 0 && onRule && <Button text size='small' label='Make a rule' aria-label={`Make a rule from ${line.text}`} onClick={() => onRule(line.pattern)} />}
     </li>
 );
 
 /** Says the player is opening this waystone, so the next map in the log gets its modifiers. */
-const OpenThis = ({ stone }: { stone: CheckedWaystone }) => {
+const OpenThis = ({ stone, label = 'I am opening this one' }: { stone: CheckedWaystone; label?: string }) => {
     const [message, setMessage] = useState('');
     const [opened, setOpened] = useState(false);
     const [busy, setBusy] = useState(false);
@@ -56,13 +56,13 @@ const OpenThis = ({ stone }: { stone: CheckedWaystone }) => {
         <div role='status'>
             {opened
                 ? <p className='good'>Written down. It belongs to the next new map you open within 15 minutes.</p>
-                : <Button outlined size='small' label='I am opening this one' aria-label={`I am opening ${stone.name}`} disabled={busy} onClick={() => void open()} />}
+                : <Button outlined size='small' label={label} aria-label={label === 'I am opening this one' ? `I am opening ${stone.name}` : label} disabled={busy} onClick={() => void open()} />}
             {message && <p className='bad'>{message}</p>}
         </div>
     );
 };
 
-export const StoneCard = ({ stone, of, hasRules, tolls, onRule }: { stone: CheckedWaystone; of: number; hasRules: boolean; tolls: ModifierToll[]; onRule: (text: string) => void }) => {
+export const StoneCard = ({ stone, of, hasRules, tolls, onRule, openLabel }: { stone: CheckedWaystone; of: number; hasRules: boolean; tolls: ModifierToll[]; onRule?: (text: string) => void; openLabel?: string }) => {
     const { tone, text } = verdict(stone, hasRules);
     const about = [stone.rarity, stone.corrupted && 'corrupted', stone.unidentified && 'not identified'].filter(Boolean).join(', ');
     return (
@@ -84,7 +84,7 @@ export const StoneCard = ({ stone, of, hasRules, tolls, onRule }: { stone: Check
                     <ul aria-label={`Properties of ${stone.name}`}>{stone.properties.map((line, index) => <Line key={index} line={line} onRule={onRule} />)}</ul>
                 </details>
             )}
-            <OpenThis stone={stone} />
+            <OpenThis stone={stone} label={openLabel} />
         </li>
     );
 };

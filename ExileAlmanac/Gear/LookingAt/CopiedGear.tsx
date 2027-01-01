@@ -1,0 +1,41 @@
+import { Link } from 'react-router-dom';
+import { Section } from '../../Ui/Page';
+import { certainTier, useModifierAnswer } from '../../Workbench/Modifiers';
+import { OpenSlots } from '../../Workbench/Modifiers/ModifiersPage';
+import { slotLabels } from '../gearLabels';
+import type { GearSlot } from '../GearSlot';
+import { TrialOutcome } from '../TrySection';
+import { TryItem } from '../Trying/Trying';
+
+export const CopiedModifiers = ({ text, onClose }: { text: string; onClose: () => void }) => {
+    const result = useModifierAnswer(text);
+    const answer = result?.answer;
+    return (
+        <>
+            {!result && <p role='status' className='quiet'>Checking modifiers…</p>}
+            {answer && (answer.lines.length > 0 || answer.slots) && <Section title='Modifiers'>
+                {answer.lines.length > 0 && <ul className='plain-list'>{answer.lines.map(line => {
+                    const tier = certainTier(answer, line.index);
+                    return <li key={line.index}>{line.text}{line.marks && ` (${line.marks})`}{tier && <> <small className='quiet'>{tier}</small></>}</li>;
+                })}</ul>}
+                {answer.slots && <OpenSlots slots={answer.slots} />}
+            </Section>}
+            {answer?.status === 'unidentified' && <p className='quiet'>Identify the item and copy it again to see its modifiers.</p>}
+            {answer?.status === 'ambiguous' && <p className='quiet'>More than one set of modifiers fits. Ctrl+Alt+C shows the game’s tiers.</p>}
+            {result && !answer && <p role='alert' className='bad'>Modifiers could not be checked.</p>}
+            <p><Link to='/modifiers' state={{ text }} onClick={onClose}>Tiers and open slots</Link></p>
+        </>
+    );
+};
+
+export const CopiedTrial = ({ text, slot, character }: { text: string; slot: GearSlot; character: string }) => {
+    const [result] = TryItem.use({ text, slot, character });
+    const trial = result.data?.stats ? result.data : undefined;
+    return (
+        <details>
+            <summary>{slotLabels[slot]}{trial?.replaces && `: ${trial.replaces}`}</summary>
+            {!result.isAuthorized || result.hasExceptions || result.isReady && !result.isSuccess ? <p role='alert' className='bad'>Could not compare this slot.</p> :
+                !trial ? <p role='status' className='quiet'>Comparing…</p> : trial.problem ? <p className='bad'>{trial.problem}</p> : <TrialOutcome trial={trial} />}
+        </details>
+    );
+};

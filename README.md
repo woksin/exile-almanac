@@ -37,6 +37,7 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 | Wanted | Write down what you are looking for, including minimum weapon damage per second. Check a copied item against your wishes and what you wear, then record what you found. |
 | Notebook, Gear | Keep items you copied, find them by modifier, and compare weapon damage per second and armour properties. See what worn gear adds up to, how far each resistance is from its maximum, and what you wore when you died. |
 | [Modifiers](docs/modifiers.md) | See tiers and roll ranges on copied gear, count open slots, and look up which modifiers can still roll at that item level. Plain copies may have more than one explanation. |
+| Paste an item | Paste a game copy outside a field, or choose Look at an item in Find. See what the almanac knows and choose what to record. |
 | Crafts | Plan a craft with your own chances and a limit, see what it may cost and how that compares with buying, then follow what it really cost. |
 | Chances | How likely something is over a number of tries, how many tries it takes, and how lucky a result was. You give the chance. |
 | Searches, Loot filter | Search texts tested on real items, and filter rules that follow prices. |

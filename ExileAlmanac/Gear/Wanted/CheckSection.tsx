@@ -28,10 +28,10 @@ const found = (line: ModifierMatch) => {
     return line.modifier.minimum != null && line.value == null ? `${line.line}, no number to check` : line.line;
 };
 
-const Match = ({ match }: { match: WishMatch }) => (
+export const Match = ({ match, href }: { match: WishMatch; href?: string }) => (
     <li className='offer'>
         <h3 className={match.meets ? 'good' : match.unidentified ? 'quiet' : 'bad'}>{verdict(match)}</h3>
-        <p><a href={`#wish-${String(match.id)}`}>{match.name}</a>{match.character && ` for ${match.character}`}</p>
+        <p>{href ? <a href={href}>{match.name}</a> : match.name}{match.character && ` for ${match.character}`}</p>
         {(match.damage || match.modifiers.length > 0) && <div className='table-scroll'><table className='ledger'>
             <thead><tr><th scope='col'>You want</th><th scope='col'><span className='sr-only'>How much you want it</span></th><th scope='col'>On this item</th></tr></thead>
             <tbody>{match.damage && <tr>
@@ -58,7 +58,7 @@ const Results = ({ check }: { check: WantedItemCheck }) => {
             <ItemNumbersSummary explained numbers={check.numbers} />
             {check.unidentified && <p className='quiet'>Identify the item and copy it again to check its modifiers.</p>}
             {check.wishes.length === 0 && <p className='quiet'>There are no open wishes to check. Add one below.</p>}
-            {matches.length > 0 && <ul className='plain-list'>{matches.map(match => <Match key={String(match.id)} match={match} />)}</ul>}
+            {matches.length > 0 && <ul className='plain-list'>{matches.map(match => <Match key={String(match.id)} match={match} href={`#wish-${String(match.id)}`} />)}</ul>}
             {others > 0 && <p className='quiet'>{matches.length === 0 && 'No wish is for this kind of item. '}{plural(others, 'wish', 'wishes')} for other kinds of items not checked.</p>}
             <h3>Compared with what is worn</h3>
             {check.worn.length === 0 && <p className='quiet'>Nothing in a matching slot. Record what you wear on the Gear page to compare.</p>}

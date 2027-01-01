@@ -39,5 +39,7 @@ export const useFind = () => {
         return () => window.removeEventListener('keydown', onKeyDown);
     }, [openFind]);
 
-    return { finding, openFind, closeFind };
+    const leaveFind = () => { setFinding(false); return came.current; };
+
+    return { finding, openFind, closeFind, leaveFind };
 };
