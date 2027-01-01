@@ -148,8 +148,7 @@ public sealed partial class DemoFiller(
         await WearGear(cancellationToken);
         if (InventedLogFile.HasRewardPairs(path))
         {
-            await Tell(new TakeCampaignReward(InventedLog.Second, "beira", null), cancellationToken);
-            await Tell(new TakeCampaignReward(InventedLog.Second, "tasalio", "+5% to Cold Resistance"), cancellationToken);
+            foreach (var tick in InventedRewards.Ticks) await Tell(tick, cancellationToken);
         }
 
         var level = entries.Last(entry => entry.Kind == PlayEntryKind.Level && entry.Subject == InventedLog.Second).Number;

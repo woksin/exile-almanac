@@ -343,6 +343,9 @@ pre code { padding: 0; background: none; }
 ul.ask-examples { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.7rem; }
 .ask-examples button { white-space: normal; text-align: left; }
 
+.wanted-check { display: grid; gap: 0.8rem; margin: 1.5rem 0; }
+.wanted-check .table-scroll { margin-top: 0.5rem; }
+
 .reward-row {
     border-bottom: 1px solid var(--rule);
     display: flex;

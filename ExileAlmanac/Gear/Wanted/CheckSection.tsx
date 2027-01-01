@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Guid } from '@cratis/fundamentals';
 import { Button } from '@cratis/components/Common';
 import { failure } from '../../Ui/failure';
-import { formatAmount } from '../../Ui/format';
+import { formatAmount, plural } from '../../Ui/format';
 import { Section } from '../../Ui/Page';
 import { ComparedLines } from '../ComparedLines';
 import { slotLabels } from '../gearLabels';
@@ -10,26 +10,53 @@ import { KeepItem } from '../Keeping/Keeping';
 import { ItemOrigin } from '../Keeping/ItemOrigin';
 import { CheckWantedItem, type WantedItemCheck } from './Checking/Checking';
 import type { WantedItem } from './Listing/Listing';
+import type { ModifierMatch, WishMatch } from './WishMatch';
 
-const Results = ({ check }: { check: WantedItemCheck }) => (
-    <>
-        <h3>{check.name}</h3>
-        {check.unidentified && <p className='quiet'>Identify the item and copy it again to check its modifiers.</p>}
-        {check.wishes.length === 0 && <p className='quiet'>There are no open wishes to check. Add one below.</p>}
-        <ul className='plain-list'>{check.wishes.map(match => (
-            <li key={String(match.id)} className='offer'>
-                <a href={`#wish-${String(match.id)}`}>{match.name}</a>{match.character && ` for ${match.character}`}: {match.meets ? 'Meets this wish' : !match.rightClass ? `Different item class (wanted ${match.itemClass})` : match.unidentified ? 'Not identified' : 'Does not meet this wish'}.
-                {match.modifiers.length > 0 && <ul>{match.modifiers.map((line, index) => (
-                    <li key={index}>{line.modifier.required ? 'Must have' : 'Nice to have'}: {line.modifier.words.replace(/^to /, '')}{line.modifier.minimum != null && `, at least ${formatAmount(line.modifier.minimum)}`}.
-                        {' '}{!line.line ? 'Missing' : line.shortBy != null && line.shortBy > 0 ? `${line.line} (short by ${formatAmount(line.shortBy)})` : line.modifier.minimum != null && line.value == null ? `${line.line} (no number to check)` : line.line}</li>
-                ))}</ul>}
-            </li>
-        ))}</ul>
-        <h3>Compared with what is worn</h3>
-        {check.worn.length === 0 && <p className='quiet'>Nothing in a matching slot. Record what you wear on the Gear page to compare.</p>}
-        {check.worn.map(worn => <details key={`${worn.character}-${worn.slot}`}><summary>{worn.character}, {slotLabels[worn.slot]}: {worn.item}</summary><ComparedLines first={worn.item} second={check.name} lines={worn.lines} /></details>)}
-    </>
+const verdict = (match: WishMatch) => {
+    if (match.unidentified) return 'Not identified';
+    const missed = match.modifiers.filter(line => line.modifier.required && !line.met).length;
+    return match.meets ? 'Meets this wish' : `Misses ${plural(missed, 'must-have')}`;
+};
+
+const found = (line: ModifierMatch) => {
+    if (!line.line) return 'Missing';
+    if (line.shortBy != null && line.shortBy > 0) return `${line.line}, short by ${formatAmount(line.shortBy)}`;
+    return line.modifier.minimum != null && line.value == null ? `${line.line}, no number to check` : line.line;
+};
+
+const Match = ({ match }: { match: WishMatch }) => (
+    <li className='offer'>
+        <h3 className={match.meets ? 'good' : match.unidentified ? 'quiet' : 'bad'}>{verdict(match)}</h3>
+        <p><a href={`#wish-${String(match.id)}`}>{match.name}</a>{match.character && ` for ${match.character}`}</p>
+        {match.modifiers.length > 0 && <div className='table-scroll'><table className='ledger'>
+            <thead><tr><th scope='col'>You want</th><th scope='col'><span className='sr-only'>How much you want it</span></th><th scope='col'>On this item</th></tr></thead>
+            <tbody>{match.modifiers.map((line, index) => (
+                <tr key={index}>
+                    <td>{line.modifier.words.replace(/^to /, '')}{line.modifier.minimum != null && `, at least ${formatAmount(line.modifier.minimum)}`}</td>
+                    <td className='quiet'>{line.modifier.required ? 'Must have' : 'Nice to have'}</td>
+                    <td className={line.met ? 'good' : line.modifier.required ? 'bad' : 'quiet'}>{found(line)}</td>
+                </tr>
+            ))}</tbody>
+        </table></div>}
+    </li>
 );
+
+const Results = ({ check }: { check: WantedItemCheck }) => {
+    const matches = check.wishes.filter(match => match.rightClass).sort((one, other) => Number(other.meets) - Number(one.meets));
+    const others = check.wishes.length - matches.length;
+    return (
+        <div className='wanted-check'>
+            <h3>{check.name}</h3>
+            {check.unidentified && <p className='quiet'>Identify the item and copy it again to check its modifiers.</p>}
+            {check.wishes.length === 0 && <p className='quiet'>There are no open wishes to check. Add one below.</p>}
+            {matches.length > 0 && <ul className='plain-list'>{matches.map(match => <Match key={String(match.id)} match={match} />)}</ul>}
+            {others > 0 && <p className='quiet'>{matches.length === 0 && 'No wish is for this kind of item. '}{plural(others, 'wish', 'wishes')} for other kinds of items not checked.</p>}
+            <h3>Compared with what is worn</h3>
+            {check.worn.length === 0 && <p className='quiet'>Nothing in a matching slot. Record what you wear on the Gear page to compare.</p>}
+            {check.worn.map(worn => <details key={`${worn.character}-${worn.slot}`} open={check.worn.length === 1}><summary>{worn.character}, {slotLabels[worn.slot]}: {worn.item}</summary><ComparedLines first={worn.item} second={check.name} lines={worn.lines} /></details>)}
+        </div>
+    );
+};
 
 export const CheckSection = ({ league, wishes, text, onText }: { league: string; wishes: WantedItem[]; text: string; onText: (text: string) => void }) => {
     const [answer, setAnswer] = useState<{ text: string; check?: WantedItemCheck; message: string }>();
