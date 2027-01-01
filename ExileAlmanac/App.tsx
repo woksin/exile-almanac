@@ -86,7 +86,7 @@ const App = () => (
                         <Route path='/rewards' element={<RewardsPage />} />
                         <Route path='/levelling' element={<LevellingPage />} />
                         <Route path='/items' element={<NotebookPage />} />
-                        <Route path='/gear' element={<GearPage />} />
+                        <Route path='/gear/*' element={<GearPage />} />
                         <Route path='/wanted' element={<WantedPage />} />
                         <Route path='/builds' element={<BuildsPage />} />
                         <Route path='/crafts' element={<CraftsPage />} />

@@ -38,6 +38,9 @@ sealed class AlmanacQueries(LoopbackAddress address, HttpMessageHandler? handler
     internal async Task<JsonObject[]> Rows(Query query, CancellationToken cancellationToken, params (string Name, string Value)[] arguments) =>
         (await Read(query, cancellationToken, arguments)).Objects();
 
+    internal async Task<JsonNode?> One(Query query, CancellationToken cancellationToken, params (string Name, string Value)[] arguments) =>
+        await Read(query, cancellationToken, arguments) is { } data ? data as JsonObject ?? data.Objects().FirstOrDefault() : null;
+
     // A JSON body keeps the player's copy out of the URL and can carry a full detailed item.
     internal async Task<JsonObject> ItemModifiers(string text, CancellationToken cancellationToken)
     {
@@ -111,6 +114,7 @@ sealed record Query
     internal static readonly Query PatchChanges = new("builds/patch-changes/changes-to-version");
     internal static readonly Query BuildSteps = new("builds/comparing/steps-of-character");
     internal static readonly Query Gear = new("gear/worn/gear-of-my-characters");
+    internal static readonly Query GearMix = new("gear/mixing/mix-for");
     internal static readonly Query Wishes = new("gear/wanted/listing/wishes");
     internal static readonly Query DropRates = new("atlas/drops/rates/rates-per-map");
     internal static readonly Query ModifierTolls = new("atlas/waystones/toll/toll-of-modifiers");

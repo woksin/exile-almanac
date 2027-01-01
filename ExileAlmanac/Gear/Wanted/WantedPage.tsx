@@ -65,6 +65,7 @@ export const WantedPage = () => {
     const [characters] = MyCharacters.use();
     const [params, setParams] = useSearchParams();
     const from = params.get('from') ?? '';
+    const itemClass = params.get('class') ?? '';
     const [starter] = WishFromItem.when(!!from).use({ itemId: from });
     const [text, setText] = useState('');
     const [draft, setDraft] = useState<string>();
@@ -74,7 +75,7 @@ export const WantedPage = () => {
     const editing = open.find(wish => String(wish.id) === draft);
     const linked = rows.find(wish => String(wish.id) === params.get('wish'));
     const canConvert = (unit: RealUnit) => priceCanConvert(prices.data, unit);
-    const done = () => { setDraft(undefined); if (from) setParams({}, { replace: true }); };
+    const done = () => { setDraft(undefined); if (from || itemClass) setParams({}, { replace: true }); };
     return (
         <Page title='Wanted' lead='Write down what you are looking for. Check a copied item against your wishes and what you wear.'>
             {linked && <p><a href={`#wish-${String(linked.id)}`}>Go to {linked.details.name}</a></p>}
@@ -82,8 +83,8 @@ export const WantedPage = () => {
             <Section title='Wish list'>
                 {from && starter.hasExceptions && <Notice title='Could not load the item' failed>Try again from the Notebook or Gear page.</Notice>}
                 {from && !starter.hasExceptions && (starter.isPerforming ? <p role='status'>Loading the item…</p> : starter.data?.name ? null : <p className='quiet'>That item is not in the notebook. Start a blank wish instead.</p>)}
-                {(draft !== undefined || !!from && !!starter.data?.name) ? (
-                    <WishForm key={draft ?? from} wish={editing} starter={draft === undefined ? starter.data : undefined} character={params.get('character') ?? ''}
+                {(draft !== undefined || !!itemClass || !!from && !!starter.data?.name) ? (
+                    <WishForm key={draft ?? (from || itemClass)} wish={editing} itemClass={itemClass} starter={draft === undefined ? starter.data : undefined} character={params.get('character') ?? ''}
                         characters={characters.data?.map(character => character.id) ?? []} money={money} canConvert={canConvert} onDone={done} />
                 ) : <Button label='New wish' onClick={() => setDraft('')} />}
                 <QueryView result={wishes} empty={<p className='quiet'>No wishes yet. Add one, or start with an item from Notebook or Gear.</p>}>

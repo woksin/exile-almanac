@@ -13,16 +13,16 @@ import type { WishStarter } from './Starting/Starting';
 import { WantItem } from './Wanting/Wanting';
 
 interface DraftLine { key: string; words: string; minimum: string; required: boolean }
-interface WishFormProps { wish?: WantedItem; starter?: WishStarter; character?: string; characters: string[]; money: Money; canConvert: (unit: RealUnit) => boolean; onDone: () => void }
+interface WishFormProps { wish?: WantedItem; starter?: WishStarter; itemClass?: string; character?: string; characters: string[]; money: Money; canConvert: (unit: RealUnit) => boolean; onDone: () => void }
 
 const damageOptions = [DamageKind.total, DamageKind.physical, DamageKind.elemental].map(value => ({ value, label: damageLabels[value] }));
 
 const newLine = (words = '', minimum = '', required = true): DraftLine => ({ key: String(Guid.create()), words, minimum, required });
 
-export const WishForm = ({ wish, starter, character = '', characters, money, canConvert, onDone }: WishFormProps) => {
+export const WishForm = ({ wish, starter, itemClass: preferredClass = '', character = '', characters, money, canConvert, onDone }: WishFormProps) => {
     const details = wish?.details;
     const [name, setName] = useState(details?.name ?? (starter ? `Upgrade for ${starter.name}`.slice(0, 80) : ''));
-    const [itemClass, setItemClass] = useState(details?.itemClass ?? starter?.itemClass ?? '');
+    const [itemClass, setItemClass] = useState(details?.itemClass ?? starter?.itemClass ?? preferredClass);
     const [owner, setOwner] = useState(details?.character ?? character);
     const [damageKind, setDamageKind] = useState(details?.damage?.kind ?? DamageKind.total);
     const [damageMinimum, setDamageMinimum] = useState(details?.damage?.minimum);

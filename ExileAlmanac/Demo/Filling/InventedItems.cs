@@ -34,6 +34,7 @@ internal static class InventedItems
         new(Rare("Rings", "Glyph Loop", "Sapphire Ring", 79, "+28% to Cold Resistance", "+64 to maximum Mana", "+19% to Lightning Resistance"), GearSlot.LeftRing, 6, ItemOrigin.Dropped, 0, ""),
         new(_ring, null, 0, ItemOrigin.Dropped, 0, "Sold it, still miss it"),
         new(Rare("Rings", "Woe Turn", "Amethyst Ring", 82, "+23% to Chaos Resistance", "+41% to Cold Resistance", "+71 to maximum Life"), null, 0, ItemOrigin.Bought, 2.5, "For when the left ring has to go"),
+        new(Rare("Belts", "Ash Lash", "Heavy Belt", 80, "+96 to maximum Life", "+34% to Fire Resistance", "+9% to Lightning Resistance"), null, 0, ItemOrigin.Dropped, 0, "Spare belt for the lightning gap"),
         new(Rare("Spears", "Quartz Point", "Jagged Spear", 71, "Quality: +10% (augmented)", "Physical Damage: 60-100 (augmented)", "Cold Damage: 11-19 (cold)",
             "Critical Hit Chance: 6.50%", "Attacks per Second: 1.40", "--------", "Adds 11 to 19 Cold Damage", "+18 to Dexterity"), GearSlot.MainHand, 4, ItemOrigin.Dropped, 0, ""),
         new(Rare("Spears", "Frost Point", "Jagged Spear", 79, "Quality: +10% (augmented)", "Physical Damage: 60-100 (augmented)", "Cold Damage: 32-58 (cold)",

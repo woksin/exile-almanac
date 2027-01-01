@@ -177,6 +177,9 @@ await each(copies, async ([text, { slots }]) => {
     await capturePool(await captureCopy('workbench/modifiers', text));
     for (const character of characters) for (const slot of slots) await capture('gear/trying/try-item', { character, slot, text });
 });
+await captureUnknown('gear/mixing/mix-for', { character: nobody });
+await each(characters, character => capture('gear/mixing/mix-for', { character }));
+
 await captureUnknown('workbench/modifiers/modifiers-from-item', { itemId: noId });
 await each(items, ({ id }) => capture('workbench/modifiers/modifiers-from-item', { itemId: id }));
 

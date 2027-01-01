@@ -78,6 +78,7 @@ const Trial = ({ character, slot, text, onWorn }: { character: string; slot: Gea
     return (
         <>
             <TrialOutcome trial={trial} />
+            {trial.resistances.some(change => change.fallsBelowMaximum) && <p><Link to={`/gear/mix?character=${encodeURIComponent(character)}`}>See if a mix reaches it</Link>. Keep the copied piece in the notebook first to include it.</p>}
             <p><Link to='/modifiers' state={{ text }}>Tiers and open slots</Link></p>
             <div className='bar' style={{ marginTop: '1rem' }}>
                 {!kept && <OriginFields id='try' league={league} chosen={chosen} onChange={setChosen} />}
