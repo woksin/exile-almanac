@@ -15,7 +15,7 @@ public class when_earlier_counts_are_added_to_an_existing_demo : Specification
     PlayedHours _report = null!;
 
     void Establish() => _almanac.Given.ForEventSource("Invented").Events(
-        [new VaultCounted(_latest.Items, _latest.At), .. DemoFiller.EarlierCounts(_latest, _latest.At)]);
+        [new VaultCounted(_latest.Items, _latest.At), .. DemoFiller.EarlierCounts(_latest, _latest.At, (item, _) => item.DivineEach)]);
 
     async Task Because()
     {

@@ -11,26 +11,33 @@ import { HoursInLeague, type CountStretch, type StrategyRange } from './Reading'
 const played = (hours: number) => `${formatAmount(hours)} h`;
 const shown = (value: number | null | undefined, format: (amount: number) => string) => value == null ? 'Not known' : format(value);
 
+/** The known parts of the item change, only those there were. */
+const parts = (row: CountStretch, money: Money) => {
+    const known = [
+        row.soldDivine !== 0 && `sales brought ${money.format(row.soldDivine)}`,
+        row.craftDivine !== 0 && `crafts cost ${money.format(row.craftDivine)}`,
+        !!row.boughtDivine && `bought items cost ${money.format(row.boughtDivine)}`,
+    ].filter(Boolean);
+    return known.length === 0 ? 'No sales, crafts or bought items recorded.' : `Of that, ${known.join(', ')}, and everything else came to ${money.format(row.everythingElse)}.`;
+};
+
 const Stretches = ({ rows, money }: { rows: CountStretch[]; money: Money }) => (
     <div className='table-scroll' role='region' aria-label='Stash stretches' tabIndex={0}>
         <table className='ledger'>
             <thead><tr>
-                <th scope='col'>Counted from</th><th scope='col'>Counted to</th><th scope='col' className='r'>Hours</th><th scope='col' className='r'>Maps</th>
-                <th scope='col'>By strategy</th><th scope='col' className='r'>Item change</th><th scope='col' className='r'>Price change</th>
-                <th scope='col' className='r'>Sales brought</th><th scope='col' className='r'>Crafts cost</th><th scope='col' className='r'>Bought items cost (guess)</th>
-                <th scope='col' className='r'>Everything else</th><th scope='col' className='r'>Per hour</th><th scope='col' className='r'>Per map</th>
+                <th scope='col'>Between</th><th scope='col' className='r'>Hours</th><th scope='col' className='r'>Maps</th>
+                <th scope='col' className='r'>Item change</th><th scope='col' className='r'>Per hour</th><th scope='col' className='r'>Per map</th><th scope='col' className='r'>Price change</th>
             </tr></thead>
             <tbody>{rows.map(row => (
                 <tr key={row.id}>
-                    <td>{formatDateTime(row.from)}</td><td>{formatDateTime(row.to)}</td>
+                    <td>
+                        {formatDateTime(row.from)} to {formatDateTime(row.to)}
+                        <div className='quiet'>{parts(row, money)}</div>
+                        {row.strategies.length > 0 && <div className='quiet'>{row.strategies.map(share => `${share.name}: ${played(share.hours)}, ${plural(share.maps, 'map')}`).join(' · ')}</div>}
+                    </td>
                     <td className='r'>{shown(row.hours, played)}</td><td className='r'>{shown(row.maps, String)}</td>
-                    <td>{row.strategies.length > 0 && <ul>{row.strategies.map(share => (
-                        <li key={String(share.id)}>{share.name}: {played(share.hours)}, {plural(share.maps, 'map')}</li>
-                    ))}</ul>}</td>
-                    <td className='r'>{money.format(row.fromItems)}</td><td className='r quiet'>{money.format(row.fromPrices)}</td>
-                    <td className='r'>{money.format(row.soldDivine)}</td><td className='r'>{money.format(row.craftDivine)}</td>
-                    <td className='r'>{shown(row.boughtDivine, money.format)}</td><td className='r'>{money.format(row.everythingElse)}</td>
-                    <td className='r'>{shown(row.perHour, money.format)}</td><td className='r'>{shown(row.perMap, money.format)}</td>
+                    <td className='r'>{money.format(row.fromItems)}</td><td className='r'>{shown(row.perHour, money.format)}</td>
+                    <td className='r'>{shown(row.perMap, money.format)}</td><td className='r quiet'>{money.format(row.fromPrices)}</td>
                 </tr>
             ))}</tbody>
         </table>
@@ -71,10 +78,10 @@ export const HoursPage = () => {
                     <Section title='Item change per hour' note='Each bar is as wide as the hours played and as high as the item change per hour. Price moves are left out.'>
                         <HoursChart stretches={report.stretches} money={money} />
                     </Section>
-                    <Section title='Between counts' note='Newest first. Scroll the table to see the breakdown and rates.'>
+                    <Section title='Between counts' note='Newest first'>
                         <Stretches rows={report.stretches} money={money} />
                         <p className='quiet'>Only counted items are included. Count more often to get a clearer picture. Values use the currency setting above.</p>
-                        <p className='quiet'>The log and wanted items do not name a league, so play and bought items are matched by time. They are left out when stash or trade history from another league overlaps the stretch.</p>
+                        <p className='quiet'>The log and wanted items do not name a league, so play and bought items are matched by time, which is a guess. They are left out when stash or trade history from another league overlaps the stretch.</p>
                         <details className='prose'>
                             <summary>How the numbers fit together</summary>
                             <p>Sales can already be in the next count, so they explain part of the item change instead of adding to it. Crafts and bought items explain some of what you spent. Everything else is the item change left after those parts, not a record of drops.</p>

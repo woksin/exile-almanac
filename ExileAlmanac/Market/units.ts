@@ -28,7 +28,7 @@ export const moneyFrom = (lines: Pick<PriceLine, 'id' | 'divine'>[] | undefined,
         format: divine => {
             const wanted = unit === 'auto' ? (Math.abs(divine) >= 1 || worth.exalted === 0 ? 'divine' : 'exalted') : unit;
             const shown = worth[wanted] > 0 ? wanted : 'divine';
-            return `${formatAmount(inUnit(divine, shown))} ${names[shown]}`;
+            return `${formatAmount(inUnit(divine, shown)).replace('-', '−')} ${names[shown]}`;
         }
     };
 };

@@ -205,18 +205,24 @@ public sealed partial class DemoFiller(
     {
         var (league, prices) = await Prices(cancellationToken);
 
+        var craft = Id("craft");
+        await Tell(new StartCraft(craft, league, "Wand with +5 spell skills and cast speed", InventedItems.CraftBase, 3.5), cancellationToken);
+        foreach (var (name, count, note) in InventedItems.CraftMaterials.Where(material => prices.ContainsKey(material.Name)))
+            await Tell(new SpendOnCraft(craft, prices[name].ItemId, count, note), cancellationToken);
+
+        // The count comes before the last sale, which marks that all of this is written down.
+        foreach (var (at, sale) in InventedItems.Sales.Index().SkipLast(1))
+            await Sell(at, sale);
+
         await Tell(new CountVault(league, [.. InventedItems.Vault.Where(item => prices.ContainsKey(item.Name)).Select(item => new ItemCount(prices[item.Name].ItemId, item.Count))]), cancellationToken);
         await Until<VaultLedger>(ledgers => ledgers.Any(ledger => ledger.Id.Value == league), cancellationToken);
         await Tell(new StartSaving(Id("saving"), league, "", 1, "A better wand", 150, []), cancellationToken);
         if (prices.GetValueOrDefault("Omen of Whittling") is { } omen)
             await Tell(new SetPriceWatch(Id("watch"), league, omen.ItemId, omen.Name, PriceDirection.AtMost, Math.Round(omen.Divine * 0.8, 3)), cancellationToken);
 
-        var craft = Id("craft");
-        await Tell(new StartCraft(craft, league, "Wand with +5 spell skills and cast speed", InventedItems.CraftBase, 3.5), cancellationToken);
-        foreach (var (name, count, note) in InventedItems.CraftMaterials.Where(material => prices.ContainsKey(material.Name)))
-            await Tell(new SpendOnCraft(craft, prices[name].ItemId, count, note), cancellationToken);
+        await Sell(InventedItems.Sales.Length - 1, InventedItems.Sales[^1]);
 
-        foreach (var (at, sale) in InventedItems.Sales.Index())
+        async Task Sell(int at, InventedSale sale)
         {
             // A stack that has no price today is offered at one Divine Orb a piece; it is invented either way.
             var worth = sale.Material.Length == 0 ? 1 : sale.Count * (prices.GetValueOrDefault(sale.Material)?.Divine ?? 1);
