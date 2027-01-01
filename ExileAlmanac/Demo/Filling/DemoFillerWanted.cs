@@ -1,0 +1,36 @@
+using ExileAlmanac.Gear.Wanted;
+using ExileAlmanac.Gear.Wanted.Finding;
+using ExileAlmanac.Gear.Wanted.Listing;
+using ExileAlmanac.Gear.Wanted.Wanting;
+
+namespace ExileAlmanac.Demo.Filling;
+
+public sealed partial class DemoFiller
+{
+    internal static readonly WishId WantedRing = Id("wanted ring");
+    internal static readonly WishId WantedHelmet = Id("wanted helmet");
+    internal static readonly WishId WantedBoots = Id("wanted boots");
+
+    async Task WriteDownWishes(CancellationToken cancellationToken)
+    {
+        var wishes = (await All<WantedItem>()).ToDictionary(wish => wish.Id);
+        (WishId Id, WishDetails Details)[] examples =
+        [
+            (WantedRing, new("Cold and chaos on one ring", "Rings", InventedLog.First,
+                [new("to Cold Resistance", 35, true), new("to Chaos Resistance", 20, true), new("to maximum Life", 65, false)], 3, "So the other ring can stay.")),
+            (WantedHelmet, new("More shield on the helmet", "Helmets", InventedLog.First,
+                [new("to maximum Energy Shield", 110, true), new("to Lightning Resistance", 25, false)], null, "Keep a little more shield for bosses.")),
+            (WantedBoots, new("Faster boots", "Boots", InventedLog.First,
+                [new("increased Movement Speed", 30, true), new("to Lightning Resistance", 30, false)], 2, "For the long maps."))
+        ];
+        foreach (var (id, details) in examples.Where(example => !wishes.ContainsKey(example.Id)))
+            await Tell(new WantItem(id, details), cancellationToken);
+
+        if (wishes.GetValueOrDefault(WantedBoots) is null or { IsOpen: true })
+        {
+            await Until<WantedItem>(all => all.Any(wish => wish.Id == WantedBoots), cancellationToken);
+            var boots = InventedItems.Gear.Single(item => item.Slot == Gear.GearSlot.Boots);
+            await Tell(new FindWantedItem(WantedBoots, boots.Text, 0), cancellationToken);
+        }
+    }
+}

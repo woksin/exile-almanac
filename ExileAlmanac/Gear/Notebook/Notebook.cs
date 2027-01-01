@@ -1,5 +1,7 @@
 using ExileAlmanac.Gear.Keeping;
 using ExileAlmanac.Gear.Reading;
+using ExileAlmanac.Gear.Wanted;
+using ExileAlmanac.Gear.Wanted.Listing;
 using ExileAlmanac.Vault.Items;
 using ExileAlmanac.Vault.Sales.Listing;
 using ExileAlmanac.Workbench.Crafts.Listing;
@@ -40,6 +42,9 @@ public enum ItemMomentKind
 /// <param name="Divine">The price or the cost of the craft, in Divine Orbs, or 0.</param>
 public record ItemMoment(DateTimeOffset At, ItemMomentKind Kind, string Character, GearSlot Slot, string Other, double Divine);
 
+/// <summary>A wish this notebook item meets.</summary>
+public record MatchedWish(Guid Id, string Name);
+
 /// <summary>An item in the notebook, with its lines read and everything known about its life.</summary>
 /// <param name="Id">The entry.</param>
 /// <param name="Text">The item as it was copied.</param>
@@ -58,6 +63,9 @@ public record KeptItem(
     NotebookItemId Id, string Text, ItemText Item, ItemLine[] Lines, ItemOrigin Origin, double PaidDivine, string Craft, string Note, DateTimeOffset KeptAt,
     ItemPlace Place, GearSlot[] Slots, ItemMoment[] Life)
 {
+    /// <summary>Open wishes this item meets.</summary>
+    public MatchedWish[] MatchesWishes { get; init; } = [];
+
     /// <summary>The items that match, the latest kept first.</summary>
     /// <param name="models">The read models.</param>
     /// <param name="search">Words that all have to be somewhere in the item or its note, or empty.</param>
@@ -66,7 +74,29 @@ public record KeptItem(
     /// <returns>The items, again after every change.</returns>
     public static ISubject<IEnumerable<KeptItem>> ItemsInNotebook(IReadModels models, string search = "", string mod = "", double atLeast = 0) =>
         models.Observe<NotebookItem>().CombineLatest(models.Observe<Sale>(), models.Observe<Craft>(), Build)
-            .Select(items => (IEnumerable<KeptItem>)[.. items.Where(item => item.Matches(search, mod, atLeast))]).AsLiveQuery();
+            .CombineLatest(models.Observe<WantedItem>(), (items, wishes) => WithWishes(items.Where(item => item.Matches(search, mod, atLeast)), wishes))
+            .AsLiveQuery();
+
+    static IEnumerable<KeptItem> WithWishes(IEnumerable<KeptItem> items, IEnumerable<WantedItem> wishes)
+    {
+        var open = wishes.Where(wish => wish.IsOpen).ToLookup(wish => wish.Details.ItemClass, StringComparer.OrdinalIgnoreCase);
+        foreach (var item in items)
+        {
+            var fitting = open[item.Item.Class];
+            if (!fitting.Any())
+            {
+                yield return item;
+                continue;
+            }
+
+            var lines = WishMatch.LinesOf(item.Item);
+            yield return item with
+            {
+                MatchesWishes = [.. fitting.Where(wish => WishMatch.Of(wish, item.Item, lines).Meets)
+                    .OrderBy(wish => wish.Details.Name, StringComparer.OrdinalIgnoreCase).Select(wish => new MatchedWish(wish.Id.Value, wish.Details.Name))]
+            };
+        }
+    }
 
     internal static KeptItem[] Build(IEnumerable<NotebookItem> items, IEnumerable<Sale> sales, IEnumerable<Craft> crafts)
     {

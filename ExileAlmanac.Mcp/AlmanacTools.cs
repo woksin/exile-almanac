@@ -8,7 +8,7 @@ namespace ExileAlmanac.Mcp;
 static class AlmanacTools
 {
     internal static object[] Groups(AlmanacQueries almanac) =>
-        [new PlayTools(almanac), new DebriefTools(almanac), new MarketTools(almanac), new HistoryTools(almanac), new FarmTools(almanac)];
+        [new PlayTools(almanac), new DebriefTools(almanac), new MarketTools(almanac), new HistoryTools(almanac), new FarmTools(almanac), new WantedTools(almanac)];
 
     internal static IEnumerable<(object Group, MethodInfo Method, McpServerToolAttribute Tool)> In(IEnumerable<object> groups) =>
         from tools in groups

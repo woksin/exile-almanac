@@ -7,6 +7,9 @@ using ExileAlmanac.Atlas.Waystones.Toll;
 using ExileAlmanac.Demo;
 using ExileAlmanac.Demo.Filling;
 using ExileAlmanac.Demo.Showing;
+using ExileAlmanac.Gear.Wanted.Finding;
+using ExileAlmanac.Gear.Wanted.Listing;
+using ExileAlmanac.Gear.Wanted.Wanting;
 using ExileAlmanac.Journal.LogFile.Choosing;
 using ExileAlmanac.Journal.LogFile.Following;
 using ExileAlmanac.Journal.Plans.Listing;
@@ -20,7 +23,7 @@ using NSubstitute;
 
 namespace ExileAlmanac.Specs.Demo.Filling.for_DemoFiller;
 
-public class when_only_the_waystones_are_missing : Specification
+public class when_the_demo_is_missing_later_features : Specification
 {
     readonly string _path = InventedLogFile.PathFor(new(2001, 2, 4, 20, 0, 0));
     readonly ICommandPipeline _pipeline = Substitute.For<ICommandPipeline>();
@@ -34,6 +37,9 @@ public class when_only_the_waystones_are_missing : Specification
     {
         var models = Substitute.For<IReadModels>();
         models.GetInstances<ChosenLogFile>().Returns([new ChosenLogFile("this-machine", _path)]);
+        WantedItem existing = new(DemoFiller.WantedRing, null!, default, null, "", null);
+        WantedItem boots = new(DemoFiller.WantedBoots, null!, default, null, "", null);
+        models.GetInstances<WantedItem>().Returns([existing], [existing, boots]);
         models.GetInstances<SessionPlan>().Returns([new SessionPlan(DemoFiller.Plan, default, 90, [], [], null)]);
         models.GetInstances<Sale>().Returns([new Sale(DemoFiller.LastSale, "Invented", null!, SaleState.Offered, [], 0, null)]);
         models.GetInstances<SealedCapsule>().Returns([new SealedCapsule(DemoFiller.Capsule, "Invented", null!, default, null)]);
@@ -52,7 +58,10 @@ public class when_only_the_waystones_are_missing : Specification
     object?[] Commands => [.. _pipeline.ReceivedCalls().Select(call => call.GetArguments()[0])];
     OpenWaystone[] Waystones => [.. Commands.OfType<OpenWaystone>()];
 
-    [Fact] void should_add_nothing_else() => Commands.Length.ShouldEqual(Waystones.Length);
+    [Fact] void should_add_only_the_missing_wishes() => Commands.OfType<WantItem>().Select(wish => wish.WishId)
+        .ShouldContainOnly(DemoFiller.WantedHelmet, DemoFiller.WantedBoots);
+    [Fact] void should_record_what_the_demo_player_found() => Commands.OfType<FindWantedItem>().Single().WishId.ShouldEqual(DemoFiller.WantedBoots);
+    [Fact] void should_add_nothing_else() => Commands.Length.ShouldEqual(Waystones.Length + 3);
     [Fact] void should_end_with_the_mark() => Waystones[^1].WaystoneId.Value.ShouldEqual(DemoFiller.LastWaystone);
     [Fact] void should_give_enough_to_compare_every_modifier() => Waystones.SelectMany(waystone => waystone.Modifiers).CountBy(line => line)
         .ShouldEachConformTo(line => line.Value >= ModifierToll.LeastRuns && Waystones.Length - line.Value >= ModifierToll.LeastRuns);

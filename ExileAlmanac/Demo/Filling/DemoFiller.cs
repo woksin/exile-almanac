@@ -75,6 +75,7 @@ public sealed partial class DemoFiller(
             await WriteDownMore(Entries(moment), cancellationToken);
         if (!(await All<OpenedWaystone>()).Any(waystone => waystone.Id.Value == LastWaystone))
             await OpenWaystones(Entries(moment), cancellationToken);
+        await WriteDownWishes(cancellationToken);
         progress.Reach(DemoStep.WaitingForPrices);
         if (!(await All<Sale>()).Any(sale => sale.Id.Value == LastSale))
             await Trade(cancellationToken);

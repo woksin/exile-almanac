@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Button } from '@cratis/components/Common';
 import { failure } from '../Ui/failure';
 import { formatDateTime } from '../Ui/format';
@@ -35,6 +36,7 @@ const Slot = ({ character, slot, worn, items }: { character: string; slot: GearS
                 <div>{worn && <><p>{worn.gives.map(total => `${statLabels[total.stat]} ${formatStat(total.stat, total.value)}`).join(', ') || 'Adds nothing to the totals'}</p><p className='quiet'>Since {formatDateTime(worn.since)}{worn.level > 0 && `, level ${worn.level}`}</p></>}</div>
                 <div className='page-actions'>
                     <Button outlined size='small' label={worn ? 'Change' : 'Fill'} aria-label={`${worn ? 'Change' : 'Fill'} ${slotLabels[slot].toLowerCase()}`} aria-expanded={open} onClick={() => setOpen(!open)} />
+                    {worn && <Link to={`/wanted?from=${String(worn.itemId)}&character=${encodeURIComponent(character)}`}>Wish from this item</Link>}
                     {worn && <Button outlined size='small' label='Take off' aria-label={`Take off ${worn.item.name}`} onClick={() => void takeOff()} />}
                 </div>
             </div>

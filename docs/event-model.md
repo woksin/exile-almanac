@@ -28,6 +28,7 @@ Every event is something that happened, in the player's words. What a screen sho
 | Build version | `BuildSaved`, `BuildDiscarded` | Builds screen |
 | Tree plan | `TreePlanKept`, `TreePlanDropped` | Builds screen, with how much of the route a version saved later has taken |
 | Craft | `CraftPlanned`, `CraftPlanAbandoned`, `CraftStarted`, `CraftBaseChosen`, `CraftMaterialSpent`, `CraftFinished` | Crafts screen |
+| Wanted item | `ItemWanted`, `WantedItemChanged`, `WantedItemFound`, `SearchGivenUp` | Wanted screen |
 | Notebook item | `ItemKept`, `ItemNoted`, `ItemOriginCorrected`, `KeptItemDiscarded`, `ItemPutOn`, `ItemTakenOff` | Notebook and Gear screens |
 | Resistances (character name) | `PanelResistancesNoted`, `ResistanceSourcesNoted` | Gear screen |
 | Price round | `PriceRoundFinished` | Guess the price screen |
@@ -53,6 +54,7 @@ Every event is something that happened, in the player's words. What a screen sho
 - **`BuildSaved` holds both the meaning and the code.** What changed between versions is worked out when reading, never recorded. The code is kept so it can go back into Path of Building, and its numbers are Path of Building's own. The in-game Build Planner download is also worked out when reading. It joins the saved versions with the log's levels, and reads gem IDs from the original code for versions saved without them.
 - **Boss tries are read from the log, wins are not.** The log names the arena and the deaths but never who won, so `BossDefeated` is only the player's word. `BossArenas` lists the arenas: those the game's area data (RePoE export) tags `pinnacle_boss`, and side areas whose code names a boss. Citadels are maps and stay on the Maps screen.
 - **A strategy ends when it is stopped or when another starts.** Maps count towards the one that was running when they were opened.
+- **Checking a wish records nothing.** It matches the words on a visible copied line and checks the first number if the wish has a minimum. Nice-to-haves do not block a match. A found item is saved with its copied text and the price the player entered, if any. Prices are not inferred.
 - **A kept item is stored as it was copied.** Lines and totals are read from the text each time, so a better reader also improves old items.
 - **Being replaced is not an event.** `Wardrobe` works it out from the next item put on in the same slot. The gear history joins this with `Timeline` for levels and deaths.
 - **Sales and craft bases are linked by text.** The game gives a copied item no identity, so an identical copy counts as the same item.
