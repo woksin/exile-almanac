@@ -34,3 +34,9 @@ export const formatDifference = (value: number) => formatChange(GearStat.life, v
 
 /** Whether pasted text is an item copied in the game. */
 export const isCopiedItem = (text: string) => /^Rarity:/m.test(text);
+
+/** The words of a wished modifier, such as "to maximum Life", as a name on its own. */
+export const wishedStat = (words: string) => {
+    const name = words.replace(/^to /, '');
+    return name.charAt(0).toUpperCase() + name.slice(1);
+};

@@ -10,6 +10,7 @@ import { formatAmount, plural } from '../../Ui/format';
 import { Page, Section } from '../../Ui/Page';
 import { PriceInput, type RealUnit } from '../../Ui/PriceInput';
 import { Notice, QueryView } from '../../Ui/QueryView';
+import { wishedStat } from '../gearLabels';
 import { CheckSection } from './CheckSection';
 import { FindWantedItem } from './Finding/Finding';
 import { GiveUpSearch } from './GivingUp/GivingUp';
@@ -57,7 +58,7 @@ const WishRow = ({ wish, paste, money, canConvert, onEdit }: WishMoney & { wish:
         <li className='offer' id={`wish-${String(wish.id)}`}>
             <h3>{details.name}</h3>
             <p className='quiet'>{details.itemClass}{details.character && ` for ${details.character}`}. {details.reason}</p>
-            {details.modifiers.length > 0 && <ul>{details.modifiers.map((line, index) => <li key={index}>{line.required ? 'Must have' : 'Nice to have'}: {line.words.replace(/^to /, '')}{line.minimum != null && `, at least ${formatAmount(line.minimum)}`}.</li>)}</ul>}
+            {details.modifiers.length > 0 && <ul>{details.modifiers.map((line, index) => <li key={index}>{line.required ? 'Must have' : 'Nice to have'}: {wishedStat(line.words)}{line.minimum != null && `, at least ${formatAmount(line.minimum)}`}.</li>)}</ul>}
             <p>{details.budgetDivine == null ? 'No maximum price set' : `${wish.isOpen ? 'Pay' : 'Wanted to pay'} at most ${money.format(details.budgetDivine)}`}
                 {wish.closedAt != null && (wish.paidDivine == null ? ' · No price recorded' : wish.paidDivine === 0 ? ' · Paid nothing' : ` · Paid ${money.format(wish.paidDivine)}`)}</p>
             {!wish.isOpen ? <p>{wish.foundItem ? `Found ${wish.foundItem}` : 'No longer wanted'} · {wish.daysSearched === 0 ? 'Less than a day' : plural(wish.daysSearched, 'day')} looking</p> : (

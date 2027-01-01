@@ -131,8 +131,8 @@ await capture('recap/story/story-of-league', { league, since: 0 });
 await captureUnknown('recap/story/story-of-league', { league: nobody, since: Math.round(at / 1000) + day });
 
 const sideBySide = 'recap/then-and-now/side-by-side';
-const [{ choices }] = await capture(sideBySide, { first: '', second: '', clock: 'hours', leagueStart: 0 });
-const starts = ['', ...choices.map(choice => choice.id)];
+const [{ choices }] = await capture(sideBySide, { first: 'default', second: 'default', clock: 'hours', leagueStart: 0 });
+const starts = ['default', ...choices.map(choice => choice.id)];
 await each(starts.flatMap(first => starts.flatMap(second => ['hours', 'days'].map(clock => ({ first, second, clock, leagueStart: 0 })))),
     args => capture(sideBySide, args));
 
@@ -144,6 +144,14 @@ const notebook = 'gear/notebook/items-in-notebook';
 const items = keep(notebook, 'atLeast=0', await capture(notebook));
 await each(items.flatMap(one => items.filter(other => other !== one).map(other => ({ first: one.id, second: other.id }))),
     args => capture('gear/comparing/compare-items', args));
+
+const wishFromItem = 'gear/wanted/starting/wish-from-item';
+await captureUnknown(wishFromItem, { itemId: noId });
+await each(items, ({ id }) => capture(wishFromItem, { itemId: id }));
+await capture('gear/wanted/listing/wishes');
+await capture('gear/wanted/listing/wishes', { openOnly: true });
+await captureUnknown('builds/tree-from-log/tree-by-log', { character: nobody });
+await each(characters, character => capture('builds/tree-from-log/tree-by-log', { character }));
 
 // Finding is free text, so everything that can be found is asked for by its name and kept once.
 const matching = 'finding/matching/matching-things';

@@ -5,7 +5,7 @@ import { failure } from '../../Ui/failure';
 import { formatAmount, plural } from '../../Ui/format';
 import { Section } from '../../Ui/Page';
 import { ComparedLines } from '../ComparedLines';
-import { slotLabels } from '../gearLabels';
+import { slotLabels, wishedStat } from '../gearLabels';
 import { KeepItem } from '../Keeping/Keeping';
 import { ItemOrigin } from '../Keeping/ItemOrigin';
 import { CheckWantedItem, type WantedItemCheck } from './Checking/Checking';
@@ -32,7 +32,7 @@ const Match = ({ match }: { match: WishMatch }) => (
             <thead><tr><th scope='col'>You want</th><th scope='col'><span className='sr-only'>How much you want it</span></th><th scope='col'>On this item</th></tr></thead>
             <tbody>{match.modifiers.map((line, index) => (
                 <tr key={index}>
-                    <td>{line.modifier.words.replace(/^to /, '')}{line.modifier.minimum != null && `, at least ${formatAmount(line.modifier.minimum)}`}</td>
+                    <td>{wishedStat(line.modifier.words)}{line.modifier.minimum != null && `, at least ${formatAmount(line.modifier.minimum)}`}</td>
                     <td className='quiet'>{line.modifier.required ? 'Must have' : 'Nice to have'}</td>
                     <td className={line.met ? 'good' : line.modifier.required ? 'bad' : 'quiet'}>{found(line)}</td>
                 </tr>
