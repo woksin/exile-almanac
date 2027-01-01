@@ -4,6 +4,7 @@ import { certainTier, useModifierAnswer } from '../../Workbench/Modifiers';
 import { OpenSlots } from '../../Workbench/Modifiers/ModifiersPage';
 import { formatChange, slotLabels, statLabels } from '../gearLabels';
 import type { GearSlot } from '../GearSlot';
+import { damageChange } from '../ItemNumbersSummary';
 import { TrialOutcome } from '../TrySection';
 import { TryItem } from '../Trying/Trying';
 
@@ -28,15 +29,22 @@ export const CopiedModifiers = ({ text, onClose }: { text: string; onClose: () =
     );
 };
 
-export const CopiedTrial = ({ text, slot, character }: { text: string; slot: GearSlot; character: string }) => {
+export const CopiedTrial = ({ text, slot, character, onlyIfFilled }: { text: string; slot: GearSlot; character: string; onlyIfFilled?: boolean }) => {
     const [result] = TryItem.use({ text, slot, character });
     const trial = result.data?.stats ? result.data : undefined;
+    // A weapon is held against the one in the main hand. An empty other hand has nothing to compare with.
+    if (onlyIfFilled && (!trial || !trial.problem && !trial.replaces)) return null;
+    const damage = damageChange(trial?.wornNumbers, trial?.pastedNumbers);
     return (
         <details className='slot-trial'>
             <summary>{slotLabels[slot]}: {trial?.replaces || (trial ? 'nothing noted' : '…')}
-                {trial && !trial.problem && <small className='changes'>{trial.stats.length === 0 ? <span>None of the totals change</span> : trial.stats.map(change => (
-                    <span key={change.stat} className={change.after > change.before ? 'good' : 'bad'}>{statLabels[change.stat]} {formatChange(change.stat, change.after - change.before)}</span>
-                ))}</small>}
+                {trial && !trial.problem && <small className='changes'>
+                    {damage && <span className={damage.more ? 'good' : 'bad'}>{damage.text}</span>}
+                    {trial.stats.map(change => (
+                        <span key={change.stat} className={change.after > change.before ? 'good' : 'bad'}>{statLabels[change.stat]} {formatChange(change.stat, change.after - change.before)}</span>
+                    ))}
+                    {!damage && trial.stats.length === 0 && <span>None of the totals change</span>}
+                </small>}
             </summary>
             {!result.isAuthorized || result.hasExceptions || result.isReady && !result.isSuccess ? <p role='alert' className='bad'>Could not compare this slot.</p> :
                 !trial ? <p role='status' className='quiet'>Comparing…</p> : trial.problem ? <p className='bad'>{trial.problem}</p> : <TrialOutcome trial={trial} />}

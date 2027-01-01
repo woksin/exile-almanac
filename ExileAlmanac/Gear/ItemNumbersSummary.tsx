@@ -48,6 +48,13 @@ export const ItemNumbersSummary = ({ numbers, explained = false }: { numbers?: I
     </>
 ) : null;
 
+/** The change in one phrase, or nothing when either of them has no damage or it stays the same. */
+export const damageChange = (before?: ItemNumbers, after?: ItemNumbers) => {
+    if (!before?.damage || !after?.damage) return undefined;
+    const by = after.damage.total - before.damage.total;
+    return Math.abs(by) < 1e-9 ? undefined : { more: by > 0, text: `${by > 0 ? '+' : '−'}${roundDamage(Math.abs(by))} damage per second` };
+};
+
 const DamageChange = ({ first, second }: { first: WeaponDamage; second: WeaponDamage }) => {
     const difference = second.total - first.total;
     const changed = damageParts.filter(([key]) => Math.abs(second[key] - first[key]) > 1e-9);

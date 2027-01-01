@@ -5,6 +5,7 @@ import { MyCharacters } from '../../Journal/Characters/Listing/Listing';
 import { useMarket } from '../../Market/useMarket';
 import { Section } from '../../Ui/Page';
 import { useSettled } from '../../Ui/useSettled';
+import { GearSlot } from '../GearSlot';
 import { ItemNumbersSummary } from '../ItemNumbersSummary';
 import { CopiedModifiers, CopiedTrial } from './CopiedGear';
 import { CopiedItemActions } from './CopiedItemActions';
@@ -32,6 +33,7 @@ const Details = ({ answer, text, onClose }: { answer: CopiedItemAnswer; text: st
     const prices = waystone || item.rarity.toLowerCase() === 'rare' ? [] : market.prices.data?.filter(line => line.name.toLowerCase() === item.name.toLowerCase()) ?? [];
     const price = prices.length === 1 ? prices[0] : undefined;
     const about = [item.base, item.rarity, item.class, item.level > 0 && `item level ${item.level}`, item.stack > 1 && `${item.stack} in this stack`].filter(Boolean).join(' · ');
+    const actions = <CopiedItemActions text={text} existing={answer.kept} market={market} character={character} slots={answer.slots} />;
     return (
         <>
             {!waystone && <Section title={item.name} note={about}>
@@ -41,7 +43,7 @@ const Details = ({ answer, text, onClose }: { answer: CopiedItemAnswer; text: st
                     {kind === CopiedItemKind.stack ? 'No sampled exchange price is known for this item.' : 'The almanac has nothing more on this kind of item.'}
                 </p>}
             </Section>}
-            <CopiedItemActions text={text} existing={answer.kept} market={market} character={character} slots={answer.slots} />
+            {gear && actions}
             {gear && <>
                 <CopiedWishes text={text} market={market} />
                 {character && <Section title='Compared with what is worn'>
@@ -50,12 +52,13 @@ const Details = ({ answer, text, onClose }: { answer: CopiedItemAnswer; text: st
                             {names.map(name => <option key={name}>{name}</option>)}
                         </select>
                     </div>
-                    {answer.slots.map(slot => <CopiedTrial key={`${character}:${slot}`} slot={slot} text={text} character={character} />)}
+                    {answer.slots.map(slot => <CopiedTrial key={`${character}:${slot}`} slot={slot} text={text} character={character} onlyIfFilled={slot === GearSlot.offHand && answer.slots.length > 1} />)}
                 </Section>}
                 <CopiedModifiers text={text} onClose={onClose} />
             </>}
             {waystone && <CopiedWaystone text={text} />}
             {price && <CopiedPrice key={price.id} line={price} count={item.stack} market={market} onClose={onClose} />}
+            {!gear && actions}
         </>
     );
 };

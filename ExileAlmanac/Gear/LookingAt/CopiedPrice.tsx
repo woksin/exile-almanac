@@ -16,7 +16,7 @@ export const CopiedPrice = ({ line, count, market, onClose }: { line: PriceLine;
     const { league, money } = market;
     const watching = watches.data?.filter(watch => watch.league === league && watch.itemId === line.id).length;
     return (
-        <Section title='Currency exchange price'>
+        <Section title='Currency exchange price' note='Changes are against the Divine Orb.'>
             <Figures>
                 <Figure label='Now' value={money.format(line.divine)} />
                 <Figure label='Since yesterday' value={formatPercent(line.dayChange)} />

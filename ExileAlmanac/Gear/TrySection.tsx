@@ -96,7 +96,7 @@ export const TrySection = ({ character, wornSlots }: { character: string; wornSl
     const controls = useRef<HTMLDivElement>(null);
     const lastPaste = useRef(0);
     const lastPick = useRef(0);
-    const show = () => controls.current?.closest('section')?.scrollIntoView({ block: 'nearest' });
+    const show = () => controls.current?.closest('section')?.scrollIntoView({ block: 'start' });
     const refuse = () => {
         lastPaste.current += 1;
         setMessage('This is not a copied item. In the game, point at the item, press Ctrl+C, and paste it here.');
