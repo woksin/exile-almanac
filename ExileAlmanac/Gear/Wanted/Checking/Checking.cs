@@ -20,10 +20,11 @@ public record CheckWantedItem(string Text)
         var notebook = await models.GetInstances<NotebookItem>();
         var characters = await models.GetInstances<ClaimedCharacter>();
         var lines = WishMatch.LinesOf(item);
+        var numbers = ItemNumbers.Of(item);
         return new(item.Name, item.Class, item.Lines.Any(ItemReading.IsUnidentified),
-            [.. wishes.Where(wish => wish.IsOpen).Select(wish => WishMatch.Of(wish, item, lines)).OrderByDescending(match => match.Meets)
+            [.. wishes.Where(wish => wish.IsOpen).Select(wish => WishMatch.Of(wish, item, lines, numbers?.Damage)).OrderByDescending(match => match.Meets)
                 .ThenByDescending(match => match.RightClass).ThenBy(match => match.Name, StringComparer.OrdinalIgnoreCase)],
-            CompareWorn(item, notebook, characters));
+            CompareWorn(item, notebook, characters)) { Numbers = numbers };
     }
 
     WornComparison[] CompareWorn(ItemText item, IEnumerable<NotebookItem> notebook, IEnumerable<ClaimedCharacter> characters)
@@ -37,7 +38,10 @@ public record CheckWantedItem(string Text)
         return [.. characters.Where(character => !character.Released).OrderBy(character => character.Id.Value, StringComparer.OrdinalIgnoreCase)
             .SelectMany(character => Wardrobe.WornAt(changes, character.Id.Value, DateTimeOffset.MaxValue))
             .Where(worn => slots.Contains(worn.Slot)).Select(worn => new WornComparison(
-                worn.Character, worn.Slot, worn.Item!.Item.Name, ItemLines.Compare(ItemReading.Read(worn.Item.Text), lines)))];
+                worn.Character, worn.Slot, worn.Item!.Item.Name, ItemLines.Compare(ItemReading.Read(worn.Item.Text), lines))
+            {
+                Numbers = ItemNumbers.Of(worn.Item.Item)
+            })];
     }
 }
 
@@ -48,7 +52,13 @@ public class CheckWantedItemValidator : CommandValidator<CheckWantedItem>
 }
 
 /// <summary>One worn item that could be replaced by the pasted one.</summary>
-public record WornComparison(string Character, GearSlot Slot, string Item, ComparedLine[] Lines);
+public record WornComparison(string Character, GearSlot Slot, string Item, ComparedLine[] Lines)
+{
+    public ItemNumbers? Numbers { get; init; }
+}
 
 /// <summary>What the copied item meets and how it compares to what is worn.</summary>
-public record WantedItemCheck(string Name, string ItemClass, bool Unidentified, WishMatch[] Wishes, WornComparison[] Worn);
+public record WantedItemCheck(string Name, string ItemClass, bool Unidentified, WishMatch[] Wishes, WornComparison[] Worn)
+{
+    public ItemNumbers? Numbers { get; init; }
+}

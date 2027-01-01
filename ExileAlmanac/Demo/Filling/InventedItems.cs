@@ -28,12 +28,16 @@ internal static class InventedItems
     internal static readonly InventedGear[] Gear =
     [
         new(Rare("Helmets", "Pale Crest", "Hallowed Crown", 78, "+94 to maximum Energy Shield", "+38% to Fire Resistance", "+22% to Lightning Resistance"), GearSlot.Helmet, 6, ItemOrigin.Dropped, 0, ""),
-        new(Rare("Body Armours", "Rime Shroud", "Vile Robe", 81, "+142 to maximum Energy Shield", "+97 to maximum Life", "+31% to Cold Resistance"), GearSlot.BodyArmour, 4, ItemOrigin.Bought, 4, "Bought the evening the gloves sold"),
+        new(Rare("Body Armours", "Rime Shroud", "Vile Robe", 81, "Energy Shield: 280 (augmented)", "--------", "+142 to maximum Energy Shield", "+97 to maximum Life", "+31% to Cold Resistance"), GearSlot.BodyArmour, 4, ItemOrigin.Bought, 4, "Bought the evening the gloves sold"),
         new(Rare("Boots", "Fleet Stride", "Sandsworn Sandals", 80, "30% increased Movement Speed", "+36% to Lightning Resistance", "+17% to Chaos Resistance"), GearSlot.Boots, 3, ItemOrigin.Dropped, 0, "From a corrupted map"),
         new(Rare("Belts", "Storm Cord", "Heavy Belt", 77, "+118 to maximum Life", "+29% to Fire Resistance"), GearSlot.Belt, 5, ItemOrigin.Crafted, 0, ""),
         new(Rare("Rings", "Glyph Loop", "Sapphire Ring", 79, "+28% to Cold Resistance", "+64 to maximum Mana", "+19% to Lightning Resistance"), GearSlot.LeftRing, 6, ItemOrigin.Dropped, 0, ""),
         new(_ring, null, 0, ItemOrigin.Dropped, 0, "Sold it, still miss it"),
-        new(Rare("Rings", "Woe Turn", "Amethyst Ring", 82, "+23% to Chaos Resistance", "+41% to Cold Resistance", "+71 to maximum Life"), null, 0, ItemOrigin.Bought, 2.5, "For when the left ring has to go")
+        new(Rare("Rings", "Woe Turn", "Amethyst Ring", 82, "+23% to Chaos Resistance", "+41% to Cold Resistance", "+71 to maximum Life"), null, 0, ItemOrigin.Bought, 2.5, "For when the left ring has to go"),
+        new(Rare("Spears", "Quartz Point", "Jagged Spear", 71, "Quality: +10% (augmented)", "Physical Damage: 60-100 (augmented)", "Cold Damage: 10-20 (cold)",
+            "Critical Hit Chance: 6.50%", "Attacks per Second: 1.40", "--------", "Adds 10 to 20 Cold Damage"), GearSlot.MainHand, 4, ItemOrigin.Dropped, 0, ""),
+        new(Rare("Spears", "Frost Point", "Jagged Spear", 79, "Quality: +10% (augmented)", "Physical Damage: 60-100 (augmented)", "Cold Damage: 30-60 (cold)",
+            "Critical Hit Chance: 6.50%", "Attacks per Second: 1.40", "--------", "Adds 30 to 60 Cold Damage"), null, 0, ItemOrigin.Dropped, 0, "Compare with Quartz Point")
     ];
 
     internal static readonly (string Name, int Count)[] Vault =

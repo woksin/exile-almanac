@@ -37,7 +37,7 @@ sealed class HistoryTools(AlmanacQueries almanac)
     }
 
     [McpServerTool(Name = "gear_history", ReadOnly = true, Destructive = false, OpenWorld = false, UseStructuredContent = true)]
-    [Description("List what each character wore in which period, newest first, with levels, seconds played and deaths. It knows only the items the player recorded.")]
+    [Description("List what each character wore in which period, newest first, with levels, seconds played and deaths. It knows only recorded items. Weapon damage per second is from copied properties, without skill, passive or support gem effects.")]
     public async Task<JsonObject> GearHistory(string? character = null, int limit = 10, CancellationToken cancellationToken = default)
     {
         var link = almanac.Link("/gear");
@@ -194,6 +194,8 @@ sealed class HistoryTools(AlmanacQueries almanac)
             {
                 var slot = worn.Pick("slot")!.Say("slot", Words.GearSlot);
                 slot["item"] = worn["item"].Pick("name", "base");
+                if (worn["numbers"] is JsonObject numbers)
+                    slot["numbers"] = numbers.DeepClone();
                 return slot;
             })
             .With("resistances", period["resistances"].Objects(), resistance => resistance.Pick("element", "total", "maximum", "missing")!.Say("element", Words.GearStat))

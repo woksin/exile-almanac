@@ -16,7 +16,11 @@ namespace ExileAlmanac.Gear.Worn;
 /// <param name="Level">The character's level then, or 0 when not known.</param>
 /// <param name="Gives">What it adds to the totals.</param>
 /// <param name="Lines">Its lines.</param>
-public record WornItem(GearSlot Slot, NotebookItemId ItemId, ItemText Item, DateTimeOffset Since, int Level, StatTotal[] Gives, ItemLine[] Lines);
+public record WornItem(GearSlot Slot, NotebookItemId ItemId, ItemText Item, DateTimeOffset Since, int Level, StatTotal[] Gives, ItemLine[] Lines)
+{
+    /// <summary>Weapon damage and defences from the copied properties.</summary>
+    public ItemNumbers? Numbers => ItemNumbers.Of(Item);
+}
 
 /// <summary>One slot that changed.</summary>
 /// <param name="Slot">The slot.</param>

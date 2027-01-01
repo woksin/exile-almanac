@@ -9,6 +9,7 @@ import { type ChosenOrigin, notSaid, originValues } from './chosenOrigin';
 import { CorrectItemOrigin } from './Correcting/Correcting';
 import { DiscardItem } from './Discarding/Discarding';
 import { placeLabels, slotLabels } from './gearLabels';
+import { ItemNumbersSummary } from './ItemNumbersSummary';
 import { ItemLineList } from './ItemLineList';
 import { ItemOrigin } from './Keeping/ItemOrigin';
 import { ItemMomentKind } from './Notebook/ItemMomentKind';
@@ -101,6 +102,7 @@ export const NotebookEntry = ({ league, item, money, characters, picked, onPick 
                     {!worn && <Button outlined size='small' label='Remove' onClick={() => void remove()} />}
                 </div>
             </div>
+            <ItemNumbersSummary numbers={item.numbers} />
             {open === 'wear' && (characters.length > 0
                 ? <WearForm itemId={item.id} characters={characters} slots={item.slots} onDone={() => setOpen(undefined)} />
                 : <p className='quiet'>First say which character is yours on the <Link to='/log'>Game log</Link> page.</p>)}

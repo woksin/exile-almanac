@@ -80,6 +80,14 @@ Every event is something that happened, in the player's words. What a screen sho
 - **A goal keeps only what the player decided.** `SavingStarted` holds the price and the counted worth of that moment, so later changes can be split into items earned, the target's price and the prices of what is held. Having enough is worked out, not recorded: a price move can undo it. A different target is a new goal, which keeps the split honest. The pace is a range over stretches between counts with at least an hour of play, the middle half of the latest ten, and needs three. The log never names a league, so all play counts.
 - **A league start is not an event.** `LeagueStarts` reads it from the prices: a league that had no trade for the first three days or more of the month the almanac looked back over, and has later, started in between. An older league gets no start. The game log lines the almanac reads carry no version, so a game update is not marked on its own.
 
+## Copied gear numbers
+
+Weapon damage per second is read from the copied properties, not from the modifier lines: average each damage range, multiply by attacks per second, then add physical, elemental and chaos damage. Some elemental ranges are not labelled by type. Those still count towards elemental and total damage. Critical hit chance is shown separately and is not part of the calculation. The number does not include reloads, skills, passives or support gems. Spell weapons without attack properties have no number. Armour, evasion and energy shield are copied separately.
+
+The [Path of Building PoE2 clipboard specs](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/HEAD/spec/System/TestItemParse_spec.lua) and [Exiled Exchange 2 clipboard examples](https://github.com/Kvan7/Exiled-Exchange-2/blob/HEAD/renderer/specs/Parser/items.ts) show the property formats. [Path of Building PoE2's weapon calculation](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2/blob/HEAD/src/Classes/Item.lua) multiplies local physical damage by `1 + quality / 100` for ordinary weapon quality. The almanac replaces that factor with `1.20` for the 20% estimate. The copied damage bounds are already rounded, so this is not an exact prediction.
+
+No gear events are needed to calculate these numbers. `ItemWanted` and `WantedItemChanged` may include a minimum for physical, elemental or total damage per second in their wish details. Older wishes have no damage requirement. A copied item without readable attack damage cannot meet a damage requirement.
+
 ## Campaign rewards
 
 The checklist catalog uses [Path of Exile 2 quest data](https://poe2db.tw/us/Quest), read 2027-01-01. The game log still supplies `RewardReceived`; since patch 1.0 it only reports passive point grants. Matching a grant to a catalog reward is a guess based on where the character has been, not a new event. A visit alone never means the reward was taken.

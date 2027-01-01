@@ -33,8 +33,8 @@ This product isn't affiliated with or endorsed by Grinding Gear Games in any way
 | What your hours brought | Compare item change per hour or map between stash counts, with prices kept apart. |
 | Saving up | Name something to save for. See how far you are, what is left at your own pace, and how much of the gap is the price moving. |
 | Guess the price | Ten questions on what goods are worth, drawn from the real prices. It shows which categories you misjudge, and whether that changed once there are enough answers. |
-| Wanted | Write down the gear you are looking for, check a copied item against your wishes and what you wear, and record what you found. |
-| Notebook, Gear | Keep items you copied, find them by modifier, and compare two. See what worn gear adds up to, how far each resistance is from its maximum, and what you wore when you died. |
+| Wanted | Write down what you are looking for, including minimum weapon damage per second. Check a copied item against your wishes and what you wear, then record what you found. |
+| Notebook, Gear | Keep items you copied, find them by modifier, and compare weapon damage per second and armour properties. See what worn gear adds up to, how far each resistance is from its maximum, and what you wore when you died. |
 | Crafts | Plan a craft with your own chances and a limit, see what it may cost and how that compares with buying, then follow what it really cost. |
 | Chances | How likely something is over a number of tries, how many tries it takes, and how lucky a result was. You give the chance. |
 | Searches, Loot filter | Search texts tested on real items, and filter rules that follow prices. |

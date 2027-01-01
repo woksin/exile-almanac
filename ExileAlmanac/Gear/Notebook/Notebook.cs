@@ -63,6 +63,9 @@ public record KeptItem(
     NotebookItemId Id, string Text, ItemText Item, ItemLine[] Lines, ItemOrigin Origin, double PaidDivine, string Craft, string Note, DateTimeOffset KeptAt,
     ItemPlace Place, GearSlot[] Slots, ItemMoment[] Life)
 {
+    /// <summary>Weapon damage and defences from the copied properties.</summary>
+    public ItemNumbers? Numbers => ItemNumbers.Of(Item);
+
     /// <summary>Open wishes this item meets.</summary>
     public MatchedWish[] MatchesWishes { get; init; } = [];
 
@@ -90,9 +93,10 @@ public record KeptItem(
             }
 
             var lines = WishMatch.LinesOf(item.Item);
+            var damage = item.Numbers?.Damage;
             yield return item with
             {
-                MatchesWishes = [.. fitting.Where(wish => WishMatch.Of(wish, item.Item, lines).Meets)
+                MatchesWishes = [.. fitting.Where(wish => WishMatch.Of(wish, item.Item, lines, damage).Meets)
                     .OrderBy(wish => wish.Details.Name, StringComparer.OrdinalIgnoreCase).Select(wish => new MatchedWish(wish.Id.Value, wish.Details.Name))]
             };
         }

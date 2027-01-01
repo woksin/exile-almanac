@@ -5,6 +5,7 @@ import { useMarket } from '../Market/useMarket';
 import { failure } from '../Ui/failure';
 import { Section } from '../Ui/Page';
 import { notSaid, originValues } from './chosenOrigin';
+import { ItemNumbersComparison, ItemNumbersSummary } from './ItemNumbersSummary';
 import { ComparedLines } from './ComparedLines';
 import { allSlots, formatChange, formatStat, slotLabels, statLabels } from './gearLabels';
 import { GearSlot } from './GearSlot';
@@ -18,6 +19,9 @@ import { usePastedText } from './usePastedText';
 const Outcome = ({ trial }: { trial: GearTrial }) => (
     <>
         <h3>{trial.item}{trial.replaces ? ` in place of ${trial.replaces}` : ' in an empty slot'}</h3>
+        {trial.replaces
+            ? <ItemNumbersComparison first={trial.replaces} second={trial.item} before={trial.wornNumbers} after={trial.pastedNumbers} />
+            : <ItemNumbersSummary numbers={trial.pastedNumbers} />}
         {trial.resistances.filter(change => change.fallsBelowMaximum).map(change => (
             <p key={change.after.element} className='bad'>{statLabels[change.after.element]} falls below the maximum: {formatStat(change.after.element, change.after.missing!)} short.</p>
         ))}
