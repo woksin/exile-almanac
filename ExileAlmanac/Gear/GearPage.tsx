@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { Link, Route, Routes, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Button } from '@cratis/components/Common';
 import { formatDateTime } from '../Ui/format';
 import { Figure, Figures, Page, Section } from '../Ui/Page';
 import { Notice, QueryView } from '../Ui/QueryView';
 import { formatStat, statLabels } from './gearLabels';
 import { HistorySection } from './HistorySection';
-import { MixPage } from './Mixing/MixPage';
 import { GearStat } from './Reading/GearStat';
 import { ResistanceForm } from './ResistanceForm';
 import { ResistanceTable } from './ResistanceTable';
@@ -47,7 +46,7 @@ const Gear = ({ gear }: { gear: CharacterGear }) => {
     );
 };
 
-const GearOverview = () => {
+export const GearPage = () => {
     const [params] = useSearchParams();
     const [chosen, setChosen] = useState(params.get('character') ?? '');
     const [characters] = GearOfMyCharacters.use();
@@ -64,5 +63,3 @@ const GearOverview = () => {
         </Page>
     );
 };
-
-export const GearPage = () => <Routes><Route index element={<GearOverview />} /><Route path='mix' element={<MixPage />} /></Routes>;

@@ -13,6 +13,7 @@ import { RewardsPage } from './Campaign/Rewards/Checking/RewardsPage';
 import { LevellingPage } from './Campaign/Levelling/LevellingPage';
 import { ItemPasteProvider } from './Finding/ItemPaste/ItemPasteProvider';
 import { GearPage } from './Gear/GearPage';
+import { MixPage } from './Gear/Mixing/MixPage';
 import { NotebookPage } from './Gear/NotebookPage';
 import { WantedPage } from './Gear/Wanted/WantedPage';
 import { CharacterPage } from './Journal/Characters/CharacterPage';
@@ -86,7 +87,8 @@ const App = () => (
                         <Route path='/rewards' element={<RewardsPage />} />
                         <Route path='/levelling' element={<LevellingPage />} />
                         <Route path='/items' element={<NotebookPage />} />
-                        <Route path='/gear/*' element={<GearPage />} />
+                        <Route path='/gear' element={<GearPage />} />
+                        <Route path='/gear/mix' element={<MixPage />} />
                         <Route path='/wanted' element={<WantedPage />} />
                         <Route path='/builds' element={<BuildsPage />} />
                         <Route path='/crafts' element={<CraftsPage />} />
