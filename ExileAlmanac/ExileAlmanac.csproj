@@ -28,6 +28,8 @@
         <EmbeddedResource Include="Builds/Data/passive-tree.json" LogicalName="ExileAlmanac.Builds.Data.passive-tree.json" />
         <EmbeddedResource Include="Builds/Data/gems.json" LogicalName="ExileAlmanac.Builds.Data.gems.json" />
         <EmbeddedResource Include="Campaign/Rewards/rewards.json" LogicalName="ExileAlmanac.Campaign.Rewards.rewards.json" />
+        <EmbeddedResource Include="Workbench/Modifiers/Data/modifiers.json" LogicalName="ExileAlmanac.Workbench.Modifiers.Data.modifiers.json" />
+        <Content Remove="Workbench/Modifiers/Data/modifiers.json" />
         <Content Remove="Campaign/Rewards/rewards.json;Journal/**/*.json;Market/**/*.json;Builds/Data/*.json" />
         <InternalsVisibleTo Include="ExileAlmanac.Specs" />
     </ItemGroup>
