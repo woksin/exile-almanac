@@ -9,7 +9,9 @@ RUN dotnet restore ExileAlmanac/ExileAlmanac.csproj
 COPY ExileAlmanac/ ExileAlmanac/
 COPY ExileAlmanac.Infrastructure/ ExileAlmanac.Infrastructure/
 COPY ExileAlmanac.Mcp/ ExileAlmanac.Mcp/
-RUN dotnet publish ExileAlmanac/ExileAlmanac.csproj --no-restore -c Release -o /app/publish
+# A release passes its tag. Chronicle uses the version to tell an older almanac from a newer one.
+ARG VERSION=0.0.0
+RUN dotnet publish ExileAlmanac/ExileAlmanac.csproj --no-restore -c Release -p:Version="${VERSION#v}" -o /app/publish
 
 FROM --platform=$BUILDPLATFORM node:24-bookworm-slim AS frontend
 WORKDIR /src/ExileAlmanac
